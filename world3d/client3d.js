@@ -32,7 +32,7 @@ import { planChunks, genChunkVeg, isApronChunk, VEG_TREES, settlements, chunkWat
 import { farRangeData } from './farrange.js';
 import { NearUpgrader } from './nearveg.js';
 import { waterChunkData } from './watermesh.js';
-import { IceBuffer, nextRetryDelay, voiceUiState, ESTABLISH_TIMEOUT_MS } from './voiceutil.js';
+import { IceBuffer, nextRetryDelay, ESTABLISH_TIMEOUT_MS, GenGuard, DiagLog, peerShouldCreate, peerShouldKeep, micStateOf, peerStateOf, remoteAudioStateOf, overallVoiceState } from './voiceutil.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skelClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -4134,9 +4134,19 @@ function tickPerf() {
  * driven by 3d distance. radius 36 units = the 2d world's 360px
  * at this world's scale. the roster is server-side and zone-
  * filtered, so voice can never cross zones or reach players the
- * server does not place near you. */
+ * server does not place near you.
+ * RELIABILITY OVERHAUL (v603): separated state model (mic /
+ * peer / remote-audio / overall, all derived in voiceutil.js —
+ * 'live' requires measured remote audio; mic-ready alone reads
+ * 'waiting'), per-peer generations + pairing ids in signaling
+ * (stale offers/answers/candidates can never touch a new peer),
+ * classified failures instead of swallowed catches, lifecycle-
+ * guarded bounded signal retries, 36/42u proximity hysteresis,
+ * selected-candidate-pair route diagnostics, and a bounded
+ * per-peer diag log in __w3state (vc.diag). */
 const VOICE_R = 36;
-let vcOn3 = false, vcMuted = false, vcStream = null, vcCtx3 = null, vcAn3 = null, vcTalk3 = false;
+let vcOn3 = false, vcMuted = false, vcStream = null, vcCtx3 = null, vcAn3 = null, vcTalk3 = false, vcTalkAt = 0;
+let vcMicErr = null; // DOMException name from the last getUserMedia failure ('NotAllowedError', 'NotFoundError', ...)
 const vcPeers = {};
 const vcRetry3 = {};
 const vcFails3 = {};
@@ -4144,28 +4154,68 @@ function vcNoteFail3(u) {
   vcFails3[u] = (vcFails3[u] || 0) + 1;
   vcRetry3[u] = Date.now() + nextRetryDelay(vcFails3[u]);
 }
+/* classified failure recording (overhaul §3C): every WebRTC /
+ * signaling / audio failure lands in the peer's bounded diag
+ * with a category instead of a swallowed catch. categories:
+ * OFFER_CREATION_FAILED, LOCAL_DESCRIPTION_FAILED,
+ * REMOTE_DESCRIPTION_FAILED, ICE_CANDIDATE_FAILED,
+ * SIGNAL_SEND_FAILED, PEER_CONNECTION_FAILED,
+ * AUDIO_PLAYBACK_FAILED, MICROPHONE_FAILED. */
+function vcFail(p, cat, op, e) {
+  const msg = (e && (e.name || e.message)) || String(e || '');
+  if (p) { p.lastErr = { cat, op, msg: String(msg).slice(0, 80), at: Date.now() }; if (p.diag) p.diag.push('err', cat + ':' + op); }
+  console.warn('[vc] ' + cat + ' (' + op + '):', msg);
+}
+/* the separated state model (voiceutil): mic state, per-peer
+ * connection state, per-peer remote-audio state — the overall
+ * UI state derives from those, never from button presses. */
+function vcMicState() {
+  const tracks = vcStream ? vcStream.getAudioTracks() : [];
+  return micStateOf({ on: vcOn3, pending: vcPending3, hasStream: !!vcStream, muted: vcMuted, errName: vcMicErr, trackEnded: tracks.length > 0 && tracks.every((t) => t.readyState === 'ended') });
+}
+function vcPeerDerived(p) {
+  return {
+    peer: peerStateOf(p.pc.connectionState, p.pc.iceConnectionState),
+    audio: remoteAudioStateOf({ hasTrack: p.hasTrack, trackMuted: p.trackMuted, trackEnded: p.trackEnded, active: Date.now() - (p.lastActiveAt || 0) < 1200, gainVal: p.gain ? p.gain.gain.value : 0, ctxState: vcCtx3 ? vcCtx3.state : 'running' }),
+  };
+}
+function vcOverall() {
+  return overallVoiceState({ mic: vcMicState(), peers: Object.values(vcPeers).map(vcPeerDerived), anyFail: Object.keys(vcFails3).length > 0 });
+}
 const RTC_CFG3 = {
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
     { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }].concat(window.W3ICE || [])
 };
-function vcSend3(to, data, isRetry) {
-  // a dropped offer/answer/candidate used to vanish silently —
-  // the peer then sat in 'new' forever. one retry, then a real
-  // console warning instead of a swallowed catch.
+function vcSend3(to, data, guard, isRetry) {
+  // bounded retry (one, 600ms) and ONLY while the guard says
+  // the sending peer is still the live one — a retry must never
+  // deliver a stale offer/answer for a closed or replaced peer.
+  // final failure is classified onto the peer, not swallowed.
   fetch('/api/world3d/signal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to, data }) })
-    .then((r) => { if (!r.ok) throw new Error('signal http ' + r.status); })
+    .then((r) => { if (!r.ok) throw new Error('signal http ' + r.status); return r.json().catch(() => ({ ok: true })); })
+    .then((j) => {
+      // a server refusal (pair no longer eligible) is a final,
+      // expected outcome — recorded in diag, never retried,
+      // never warned: the watchdog/backoff owns recovery
+      if (j && j.ok === false) { const p = vcPeers[to]; if (p && p.diag) p.diag.push('signal-refused', data.t); }
+    })
     .catch((e) => {
-      if (!isRetry) setTimeout(() => vcSend3(to, data, true), 600);
-      else console.warn('[vc] signal send failed (' + data.t + ' -> ' + to + '):', e && e.message ? e.message : e);
+      if (!isRetry && (!guard || guard())) { setTimeout(() => { if (!guard || guard()) vcSend3(to, data, guard, true); }, 600); return; }
+      const p = vcPeers[to];
+      if (p && (!guard || guard())) vcFail(p, 'SIGNAL_SEND_FAILED', data.t, e);
     });
 }
 function vcClosePeer(u) {
   const p = vcPeers[u];
   if (!p) return;
+  p.gen++; // invalidate every in-flight callback for this peer
+  if (p.guard) p.guard.invalidate();
   if (p.discT) { clearTimeout(p.discT); p.discT = 0; }
   if (p.ice) p.ice.close(); // buffered candidates can never apply to a dead peer
+  if (p.track) { p.track.onmute = null; p.track.onunmute = null; p.track.onended = null; }
+  if (p.diag) p.diag.push('close', p.pc.connectionState);
   try { p.pc.close(); } catch (e) { }
   try { if (p.src) p.src.disconnect(); } catch (e) { }
   try { if (p.an) p.an.disconnect(); } catch (e) { }
@@ -4175,66 +4225,101 @@ function vcClosePeer(u) {
   if (rm && rm.group.userData.label) rm.group.userData.label.material.color.setHex(0xffffff);
 }
 function vcEnsurePeer(u, initiator) {
-  if (vcPeers[u] || u === me) return;
-  if (vcRetry3[u] && Date.now() < vcRetry3[u]) return;
+  if (vcPeers[u] || u === me) return vcPeers[u] || null;
+  if (vcRetry3[u] && Date.now() < vcRetry3[u]) return null;
   if (!vcCtx3) { try { vcCtx3 = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
   if (vcCtx3 && vcCtx3.state === 'suspended') vcCtx3.resume();
   let pc;
-  try { pc = new RTCPeerConnection(RTC_CFG3); } catch (e) { return; }
+  try { pc = new RTCPeerConnection(RTC_CFG3); } catch (e) { return null; }
   let gain = null;
   if (vcCtx3) { gain = vcCtx3.createGain(); gain.gain.value = 0; gain.connect(vcCtx3.destination); }
-  const p = { pc, gain, an: null, speaking: false, src: null, discT: 0, bornAt: Date.now(), via: null };
-  p.ice = new IceBuffer((c) => pc.addIceCandidate(new RTCIceCandidate(c)));
+  const guard = new GenGuard();
+  const p = {
+    pc, gain, an: null, speaking: false, src: null, discT: 0, bornAt: Date.now(), via: null, route: null,
+    guard, gen: guard.next(), // every callback captures this; close/replace invalidates it
+    pair: initiator ? Math.random().toString(36).slice(2, 10) : null, // pairing id: the initiator mints it, the offer carries it, every later message echoes it
+    diag: new DiagLog(10), lastErr: null, answered: false,
+    hasTrack: false, track: null, trackMuted: false, trackEnded: false, lastActiveAt: 0, spokeAt: 0,
+  };
+  p.ice = new IceBuffer((c) => pc.addIceCandidate(new RTCIceCandidate(c)).catch((e) => vcFail(p, 'ICE_CANDIDATE_FAILED', 'add', e)));
   vcPeers[u] = p;
+  p.diag.push('create', initiator ? 'initiator' : 'answerer');
+  const live = () => vcPeers[u] === p && p.guard.isCurrent(p.gen);
+  const sendGuard = () => live();
   if (vcStream) vcStream.getTracks().forEach((t) => { try { pc.addTrack(t, vcStream); } catch (e) { } });
   else { try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (e) { } }
-  pc.onicecandidate = (e) => { if (e.candidate) vcSend3(u, { t: 'ice', c: e.candidate }); };
+  pc.onicecandidate = (e) => {
+    if (!live()) return;
+    if (e.candidate) vcSend3(u, { t: 'ice', c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate, s: p.pair }, sendGuard);
+    else if (p.ice) p.ice.endOfCandidates(); // local only — the server's strict shape rejects empty candidates, and nothing needs the wire EOC to connect
+  };
   pc.ontrack = (e) => {
-    if (!vcCtx3 || vcPeers[u] !== p) return; // a closed/replaced peer's late track is inert
+    if (!vcCtx3 || !live()) return; // a closed/replaced peer's late track is inert
     if (vcCtx3.state === 'suspended') vcCtx3.resume();
+    const track = e.track;
+    if (p.track === track && p.src) { p.trackMuted = !!track.muted; return; } // same track re-fired: refresh state, never a second audio path
     try {
       if (p.src) { try { p.src.disconnect(); } catch (err) { } }
       if (p.an) { try { p.an.disconnect(); } catch (err) { } p.an = null; }
       if (!p.gain) { p.gain = vcCtx3.createGain(); p.gain.gain.value = 0; p.gain.connect(vcCtx3.destination); } // gain fallback — a track must never dead-end
-      const ms = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+      const ms = (e.streams && e.streams[0]) || new MediaStream([track]);
       const src = vcCtx3.createMediaStreamSource(ms);
       p.src = src;
       src.connect(p.gain);
       p.an = vcCtx3.createAnalyser(); p.an.fftSize = 512; src.connect(p.an);
-    } catch (err) { console.warn('[vc] ontrack wiring failed for ' + u + ':', err && err.message ? err.message : err); }
+      p.track = track; p.hasTrack = true; p.trackEnded = false; p.trackMuted = !!track.muted;
+      p.diag.push('track', track.muted ? 'muted' : 'live');
+      track.onmute = () => { if (live()) { p.trackMuted = true; p.diag.push('track-mute', ''); } };
+      track.onunmute = () => { if (live()) { p.trackMuted = false; p.diag.push('track-unmute', ''); } };
+      track.onended = () => { if (live()) { p.trackEnded = true; p.diag.push('track-ended', ''); } };
+    } catch (err) { vcFail(p, 'AUDIO_PLAYBACK_FAILED', 'ontrack', err); }
   };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'failed') { vcNoteFail3(u); vcClosePeer(u); }
+    if (!live()) return; // an OLD peer's late state change must never fail/close the NEW peer for this user
+    if (pc.connectionState === 'failed') { vcFail(p, 'PEER_CONNECTION_FAILED', 'connectionState', new Error('failed')); vcNoteFail3(u); vcClosePeer(u); }
     else if (pc.connectionState === 'closed') vcClosePeer(u);
     else if (pc.connectionState === 'connected') {
       delete vcRetry3[u]; vcFails3[u] = 0;
       if (p.discT) { clearTimeout(p.discT); p.discT = 0; }
-      // record HOW the pair connected (host/srflx/relay) once —
-      // this is what proves TURN actually carried a call when
-      // it had to; surfaced in __w3state as vc.via
-      if (!p.via && pc.getStats) {
+      p.diag.push('connected', '');
+      // record the SELECTED candidate pair (via the transport's
+      // selectedCandidatePairId, falling back to a nominated
+      // succeeded pair): local + remote types — this is what
+      // proves TURN actually carried a call when it had to
+      if (!p.route && pc.getStats) {
         pc.getStats().then((rep) => {
-          rep.forEach((r) => {
-            if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.localCandidateId) {
-              const lc = rep.get(r.localCandidateId);
-              if (lc && lc.candidateType) p.via = lc.candidateType;
-            }
-          });
+          if (!live()) return;
+          let pair = null;
+          rep.forEach((r) => { if (!pair && r.type === 'transport' && r.selectedCandidatePairId) pair = rep.get(r.selectedCandidatePairId) || null; });
+          if (!pair) rep.forEach((r) => { if (!pair && r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) pair = r; });
+          if (!pair) rep.forEach((r) => { if (!pair && r.type === 'candidate-pair' && r.state === 'succeeded') pair = r; });
+          if (pair) {
+            const lc = pair.localCandidateId ? rep.get(pair.localCandidateId) : null;
+            const rc = pair.remoteCandidateId ? rep.get(pair.remoteCandidateId) : null;
+            p.route = { local: lc ? lc.candidateType : null, remote: rc ? rc.candidateType : null, state: pair.state };
+            p.via = p.route.local;
+            p.diag.push('route', (p.route.local || '?') + '/' + (p.route.remote || '?'));
+          }
         }).catch(() => { });
       }
     } else if (pc.connectionState === 'disconnected') {
       if (p.discT) clearTimeout(p.discT);
       p.discT = setTimeout(() => {
-        if (vcPeers[u] === p && pc.connectionState !== 'connected' && pc.connectionState !== 'closed') { vcNoteFail3(u); vcClosePeer(u); }
+        if (live() && pc.connectionState !== 'connected' && pc.connectionState !== 'closed') { vcNoteFail3(u); vcClosePeer(u); }
       }, 2600);
     }
   };
   if (initiator) {
     pc.onnegotiationneeded = () => {
-      pc.createOffer().then((of) => pc.setLocalDescription(of))
-        .then(() => vcSend3(u, { t: 'offer', sdp: pc.localDescription })).catch(() => { });
+      if (!live()) return;
+      let stage = 'createOffer';
+      pc.createOffer()
+        .then((of) => { if (!live()) throw new Error('stale'); stage = 'setLocal'; return pc.setLocalDescription(of); })
+        .then(() => { if (live()) vcSend3(u, { t: 'offer', sdp: pc.localDescription, s: p.pair }, sendGuard); })
+        .catch((e) => { if (!live() || (e && e.message === 'stale')) return; vcFail(p, stage === 'createOffer' ? 'OFFER_CREATION_FAILED' : 'LOCAL_DESCRIPTION_FAILED', stage, e); });
     };
   }
+  return p;
 }
 function vcFlushIce(p) {
   if (p.ice) p.ice.setReady();
@@ -4242,20 +4327,36 @@ function vcFlushIce(p) {
 function vcHandleSignal(from, data) {
   if (!data || !vcOn3) return;
   if (data.t === 'offer') {
-    vcEnsurePeer(from, false);
-    const p = vcPeers[from]; if (!p) return;
+    let p = vcPeers[from];
+    // pairing discipline: an offer carrying a NEW pairing id
+    // means the initiator rebuilt its peer — our old one is
+    // stale, replace it. an offer repeating the pairing we
+    // already answered is a mailbox duplicate — drop it. an
+    // unpaired (older-client) offer is answered on the
+    // existing peer while it is still stable.
+    if (p && data.s && p.pair && data.s !== p.pair) { vcClosePeer(from); p = null; }
+    if (p && p.answered && (!data.s || data.s === p.pair)) return;
+    if (!p) p = vcEnsurePeer(from, false);
+    if (!p) return;
+    if (data.s && !p.pair) p.pair = data.s; // adopt the initiator's pairing id
+    if (p.pc.signalingState !== 'stable' && p.answered) return;
+    let stage = 'setRemote';
     p.pc.setRemoteDescription(new RTCSessionDescription(data.sdp))
-      .then(() => { vcFlushIce(p); return p.pc.createAnswer(); })
-      .then((an) => p.pc.setLocalDescription(an))
-      .then(() => { if (vcPeers[from] === p) vcSend3(from, { t: 'answer', sdp: p.pc.localDescription }); }) // never answer for a peer that was closed/replaced mid-chain
-      .catch((e) => console.warn('[vc] offer handling failed for ' + from + ':', e && e.message ? e.message : e));
+      .then(() => { if (vcPeers[from] !== p) throw new Error('stale'); vcFlushIce(p); stage = 'createAnswer'; return p.pc.createAnswer(); })
+      .then((an) => { if (vcPeers[from] !== p) throw new Error('stale'); stage = 'setLocal'; return p.pc.setLocalDescription(an); })
+      .then(() => { if (vcPeers[from] === p) { p.answered = true; vcSend3(from, { t: 'answer', sdp: p.pc.localDescription, s: p.pair }, () => vcPeers[from] === p); } }) // never answer for a peer that was closed/replaced mid-chain
+      .catch((e) => { if (e && e.message === 'stale') return; vcFail(p, stage === 'setRemote' ? 'REMOTE_DESCRIPTION_FAILED' : 'LOCAL_DESCRIPTION_FAILED', 'offer:' + stage, e); });
   } else if (data.t === 'answer') {
     const p2 = vcPeers[from];
-    if (p2) p2.pc.setRemoteDescription(new RTCSessionDescription(data.sdp)).then(() => vcFlushIce(p2))
-      .catch((e) => console.warn('[vc] answer handling failed for ' + from + ':', e && e.message ? e.message : e));
+    if (!p2) return;
+    if (data.s && p2.pair && data.s !== p2.pair) { p2.diag.push('drop', 'stale-answer'); return; } // an answer for a dead pairing must never touch the new peer
+    p2.pc.setRemoteDescription(new RTCSessionDescription(data.sdp)).then(() => vcFlushIce(p2))
+      .catch((e) => vcFail(p2, 'REMOTE_DESCRIPTION_FAILED', 'answer', e));
   } else if (data.t === 'ice') {
     const p3 = vcPeers[from];
-    if (p3 && data.c && p3.ice) p3.ice.add(data.c); // buffered until the remote description lands, deduped, inert after close
+    if (!p3 || !data.c || !p3.ice) return;
+    if (data.s && p3.pair && data.s !== p3.pair) return; // candidates from a dead pairing never apply to the new connection
+    p3.ice.add(data.c); // buffered until the remote description lands, deduped, inert after close
   }
 }
 function vcRms(an) {
@@ -4269,15 +4370,20 @@ function vcRms(an) {
 let vcUiSig = '';
 function vcTick3(roster) {
   if (!vcOn3) return;
-  if (vcCtx3 && vcCtx3.state === 'suspended') vcCtx3.resume();
-  const want = {};
+  // note: no AudioContext.resume() here — resuming is tied to
+  // user gestures and peer/track events, not a polling loop;
+  // a suspended context surfaces as 'blocked' in the pill and
+  // the pill itself is the (gesture) recovery action.
+  const want = {};  // inside create radius: ensure peers for these
+  const dist = {};  // every voice-on roster user's distance (hysteresis + gain)
   const rosterUsers = new Set();
   for (const p of roster) {
     if (!p || p.u === me) continue;
     rosterUsers.add(p.u);
     if (!p.vc) continue;
     const d = Math.hypot(p.x - px, p.z - pz);
-    if (d < VOICE_R) want[p.u] = d;
+    dist[p.u] = d;
+    if (peerShouldCreate(d)) want[p.u] = d;
   }
   // prune retry/fail bookkeeping for players who left entirely —
   // those maps used to grow forever
@@ -4285,22 +4391,31 @@ function vcTick3(roster) {
   for (const u of Object.keys(vcFails3)) if (!rosterUsers.has(u) && !vcPeers[u]) delete vcFails3[u];
   Object.keys(want).forEach((u) => vcEnsurePeer(u, me < u));
   Object.keys(vcPeers).forEach((u) => {
-    if (want[u] == null) { vcClosePeer(u); return; }
     const pr = vcPeers[u];
+    if (!pr) return;
+    // hysteresis: an established peer is dropped only outside
+    // the 42u keep radius (or when the user left the voice
+    // roster entirely) — hovering at 36u cannot thrash it.
+    // gain still hits zero at 36, so the band is silent.
+    if (dist[u] == null || !peerShouldKeep(dist[u])) { vcClosePeer(u); return; }
     // establishment watchdog: a peer stuck short of 'connected'
     // (lost offer, dead TURN, silent network) used to sit there
     // forever — fail it so the backoff retry can rebuild it
-    if (pr && pr.pc.connectionState !== 'connected' && pr.pc.connectionState !== 'closed' && Date.now() - pr.bornAt > ESTABLISH_TIMEOUT_MS) {
+    if (pr.pc.connectionState !== 'connected' && pr.pc.connectionState !== 'closed' && Date.now() - pr.bornAt > ESTABLISH_TIMEOUT_MS) {
+      pr.diag.push('watchdog', pr.pc.connectionState);
       console.warn('[vc] peer ' + u + ' never established (' + pr.pc.connectionState + ') — retrying with backoff');
       vcNoteFail3(u); vcClosePeer(u); return;
     }
-    if (pr && pr.gain && vcCtx3) {
-      const g = Math.pow(Math.max(0, 1 - want[u] / VOICE_R), 1.4);
+    if (pr.gain && vcCtx3) {
+      const g = Math.pow(Math.max(0, 1 - dist[u] / VOICE_R), 1.4);
       pr.gain.gain.setTargetAtTime(g, vcCtx3.currentTime, 0.08);
     }
-    // speaking indicator: tint the player's name label while they talk
-    if (pr && pr.an) {
-      const sp = vcRms(pr.an) > 0.045;
+    // remote activity + speaking indicator: measurable analyser
+    // energy is the ONLY thing that marks a peer audible, and a
+    // 350ms hold keeps the label from flickering between frames
+    if (pr.an) {
+      if (vcRms(pr.an) > 0.045) { pr.lastActiveAt = Date.now(); pr.spokeAt = Date.now(); }
+      const sp = !pr.trackMuted && !pr.trackEnded && (Date.now() - pr.spokeAt < 350);
       if (sp !== pr.speaking) {
         pr.speaking = sp;
         const rm = remotes.get(u);
@@ -4309,7 +4424,7 @@ function vcTick3(roster) {
     }
   });
   // keep the status pill honest as peer states change under it
-  const sig = voiceUiState({ on: vcOn3, pending: vcPending3, hasStream: !!vcStream, muted: vcMuted, peerStates: Object.values(vcPeers).map((p) => p.pc.connectionState), anyFail: Object.keys(vcFails3).length > 0 }) + ':' + Object.keys(vcPeers).length;
+  const sig = vcOverall() + ':' + Object.keys(vcPeers).length + ':' + vcMicState();
   if (sig !== vcUiSig) { vcUiSig = sig; vcSetBtn3(); }
 }
 function vcSetBtn3() {
@@ -4319,21 +4434,30 @@ function vcSetBtn3() {
     const listenOnly = vcOn3 && !vcStream;
     b.innerHTML = icon((vcOn3 && !vcMuted && !listenOnly) ? 'mic' : 'micoff', 20);
     b.classList.toggle('on', vcOn3);
-    b.title = !vcOn3 ? 'voice chat' : listenOnly ? 'voice on — listen only (no mic)' : (vcMuted ? 'voice on — mic muted' : 'voice on — tap to turn off');
+    const ms = vcMicState();
+    b.title = !vcOn3 ? 'voice chat' : ms === 'denied' ? 'voice on — mic permission denied (listen only)' : ms === 'unavailable' ? 'voice on — no microphone found (listen only)' : ms === 'device_error' ? 'voice on — microphone error (listen only)' : listenOnly ? 'voice on — listen only (no mic)' : (vcMuted ? 'voice on — mic muted' : 'voice on — tap to turn off');
   }
   if (mb) { mb.hidden = !vcOn3; mb.classList.toggle('on', vcMuted); mb.innerHTML = icon(vcMuted ? 'micoff' : 'mic', 18); }
-  // voice status pill: the state is DERIVED from real system
-  // state by voiceutil.voiceUiState (mic presence, mute, and
-  // the live peers' connectionStates) — never from the button
-  // press alone. vcTick3 re-calls this when the derived state
-  // changes, so connecting/failed/reconnecting actually show.
+  // voice status pill: derived from the separated state model
+  // (mic state / peer connection states / remote audio states)
+  // by voiceutil — 'live' now requires measured remote audio,
+  // and mic-ready-with-nobody-near reads 'waiting', never live.
+  // vcTick3 re-calls this when the derived signature changes.
   const pill = document.getElementById('w3vcstat'), ptx = document.getElementById('w3vcstattx');
   if (pill && ptx) {
-    const ui = voiceUiState({ on: vcOn3, pending: vcPending3, hasStream: !!vcStream, muted: vcMuted, peerStates: Object.values(vcPeers).map((p) => p.pc.connectionState), anyFail: Object.keys(vcFails3).length > 0 });
+    const ui = vcOverall();
+    const ms = vcMicState();
     const MAP = {
-      off: ['', ''], requesting: ['st-connecting', 'requesting mic…'], listen: ['st-listen', 'listen only — no mic'],
-      muted: ['st-muted', 'mic muted'], live: ['st-live', 'voice live'], connecting: ['st-connecting', 'connecting…'],
-      reconnecting: ['st-connecting', 'reconnecting…'], failed: ['st-failed', 'connection failed — retrying'],
+      off: ['', ''], requesting: ['st-connecting', 'requesting mic…'],
+      mic_error: ['st-failed', ms === 'denied' ? 'Microphone permission required.' : 'Microphone unavailable.'],
+      waiting: ['st-wait', 'Voice ready — waiting for nearby players'],
+      muted: ['st-muted', 'Mic muted'],
+      connecting: ['st-connecting', 'Connecting to nearby player…'],
+      connected_waiting_audio: ['st-connecting', 'Connected — waiting for audio'],
+      live: ['st-live', 'Voice live'],
+      reconnecting: ['st-connecting', 'Connection interrupted — reconnecting'],
+      blocked: ['st-failed', 'Audio playback needs permission — tap here'],
+      failed: ['st-failed', 'Voice connection failed'],
     };
     const [st, tx] = MAP[ui] || ['', ''];
     pill.className = st ? ('show ' + st + (vcTalk3 ? ' talking' : '')) : '';
@@ -4343,7 +4467,8 @@ function vcSetBtn3() {
 function vcStopAll3() {
   vcGen3++;
   vcUiSig = '';
-  vcOn3 = false; vcTalk3 = false;
+  vcMicErr = null;
+  vcOn3 = false; vcTalk3 = false; vcTalkAt = 0;
   if (vcStream) { vcStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { } }); vcStream = null; }
   vcAn3 = null;
   Object.keys(vcPeers).forEach(vcClosePeer);
@@ -4361,9 +4486,11 @@ async function vcToggle3() {
   vcSetBtn3();
   const gen = vcGen3;
   let stream = null;
+  vcMicErr = null;
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { stream = null; }
-  }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { stream = null; vcMicErr = e && e.name ? e.name : 'unavailable'; } // the failure KIND is state now: denied vs no-device vs device error drive different pill text
+  } else vcMicErr = 'unavailable';
   vcPending3 = false;
   vcSetBtn3();
   if (gen !== vcGen3) {
@@ -4371,6 +4498,7 @@ async function vcToggle3() {
     return;
   }
   vcStream = stream;
+  if (stream) stream.getAudioTracks().forEach((t) => { t.onended = () => { if (vcStream === stream && vcOn3) { vcUiSig = ''; vcSetBtn3(); toast('microphone disconnected — listen only'); } }; });
   if (!vcCtx3) { try { vcCtx3 = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
   if (vcCtx3 && vcCtx3.state === 'suspended') vcCtx3.resume();
   if (stream && vcCtx3) {
@@ -4379,12 +4507,16 @@ async function vcToggle3() {
   vcMuted = false;
   vcOn3 = true;
   vcSetBtn3();
-  toast(stream ? 'voice on — walk up to someone to talk' : 'voice on (listen only — mic blocked)');
+  toast(stream ? 'voice on — walk up to someone to talk' : vcMicErr === 'NotAllowedError' || vcMicErr === 'SecurityError' ? 'mic permission denied — you can still listen' : vcMicErr === 'NotFoundError' || vcMicErr === 'OverconstrainedError' || vcMicErr === 'unavailable' ? 'no microphone found — listen only' : 'voice on (listen only — mic unavailable)');
   ping(true);
 }
 setInterval(() => {
   if (!vcOn3 || !vcAn3) { if (vcTalk3) { vcTalk3 = false; const b = document.getElementById('w3micbtn'); if (b) b.classList.remove('live'); } return; }
-  vcTalk3 = !vcMuted && vcRms(vcAn3) > 0.045;
+  // speaking = real mic energy while the mic is actually READY
+  // (never while muted, never off an ended track), with a
+  // 350ms hold so the indicator does not flicker per frame
+  if (vcMicState() === 'ready' && vcRms(vcAn3) > 0.045) vcTalkAt = Date.now();
+  vcTalk3 = vcMicState() === 'ready' && (Date.now() - vcTalkAt < 350);
   const b = document.getElementById('w3micbtn');
   if (b) b.classList.toggle('live', vcTalk3);
   const pill = document.getElementById('w3vcstat');
@@ -4398,8 +4530,10 @@ if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
       const gen = vcGen3;
       navigator.mediaDevices.getUserMedia({ audio: true }).then(async (s) => {
         if (gen !== vcGen3 || !vcOn3) { s.getTracks().forEach((t) => { try { t.stop(); } catch (e) { } }); return; } // voice was turned off meanwhile
+        vcMicErr = null;
         const old = vcStream;
         vcStream = s;
+        s.getAudioTracks().forEach((t) => { t.onended = () => { if (vcStream === s && vcOn3) { vcUiSig = ''; vcSetBtn3(); toast('microphone disconnected — listen only'); } }; });
         if (old) old.getTracks().forEach((t) => { try { t.stop(); } catch (e) { } });
         vcApplyMute(); // the new tracks inherit the current mute state
         // rebuild the local speaking analyser on the NEW stream —
@@ -4414,11 +4548,11 @@ if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
         for (const u of Object.keys(vcPeers)) {
           const p = vcPeers[u];
           const sender = p && p.pc.getSenders ? p.pc.getSenders().find((sd) => sd.track && sd.track.kind === 'audio') : null;
-          if (sender && newTrack) { try { await sender.replaceTrack(newTrack); continue; } catch (e) { } }
-          vcClosePeer(u);
+          if (sender && newTrack) { try { await sender.replaceTrack(newTrack); continue; } catch (e) { if (p.diag) p.diag.push('replaceTrack-failed', ''); } }
+          vcClosePeer(u); // only peers whose sender refused the swap get rebuilt (by the tick, under backoff)
         }
         vcSetBtn3();
-      }).catch(() => { vcStream = null; vcAn3 = null; toast('mic unavailable — listen only'); vcSetBtn3(); });
+      }).catch((e) => { vcStream = null; vcAn3 = null; vcMicErr = e && e.name ? e.name : 'unavailable'; toast('mic unavailable — listen only'); vcSetBtn3(); });
     }
   });
 }
@@ -4426,6 +4560,11 @@ window.addEventListener('pagehide', () => { if (vcOn3) vcStopAll3(); });
 
 { const b = document.getElementById('w3micbtn'); if (b) b.addEventListener('click', () => vcToggle3());
   const mb = document.getElementById('w3mutebtn'); if (mb) mb.addEventListener('click', () => { if (!vcOn3) return; vcMuted = !vcMuted; vcApplyMute(); toast(vcMuted ? 'mic muted' : 'mic live'); });
+  // the status pill is the playback-blocked recovery action:
+  // tapping it is a real user gesture, which is exactly what
+  // the browser requires before a suspended AudioContext runs
+  const pillEl = document.getElementById('w3vcstat');
+  if (pillEl) pillEl.addEventListener('click', () => { if (vcCtx3 && vcCtx3.state === 'suspended') vcCtx3.resume().then(() => { vcUiSig = ''; vcSetBtn3(); }).catch(() => { }); });
   vcSetBtn3(); }
 
 let sessionConflict = false, handshakeOk = false;
@@ -4939,7 +5078,7 @@ function loop() {
     window.__w3scene = scene; // diagnostic handle (mesh census in tests)
     window.__w3state = function () {
       const miraN = NPCS.find((n) => n.zone === 'coffee');
-      return { x: px, z: pz, y: py, ry, camYaw, camPitch, camDist: camDistEff, speed: speedSm, sprinting: !!(keys.ShiftLeft || keys.ShiftRight || sprintTouch), grounded, booted, state: bootState, conflict: sessionConflict, remotes: remotes.size, fps: Math.round(fpsEma), zone: zoneNow(), sitting: !!sitting, wear: myCos.wear, hue: myCos.hue, wardOpen, gamesOpen, quizOpen, mapOpen, shards: myCos.shards.length, district: districtNow, emote: (myEmote && performance.now() - myEmoteAt < 2200) ? myEmote : null, view: SET.view, eyeY: camera ? Math.round(camera.position.y * 100) / 100 : 0, fovNow: camera ? camera.fov : 0, fpPitch: Math.round(fpPitch * 1000) / 1000, hands: !!(handsGroup && handsGroup.visible), birds: BIRDS.length, petals: !!petals, groundY: Math.round(groundY * 100) / 100, hOverlook: Math.round(groundH(174, 8) * 10) / 10, grassN: VEG.grass, flowerN: VEG.flowers, forestN: FOREST.trees, groveN: GROVE.n, coverN: COVER.lawn, chunksOn: COVER.chunksOn, chunks: COVER.chunks, lodNear: COVER.lodNear, lodFar: COVER.lodFar, bfly: WILD.bfly.length, rabbits: WILD.rabbits.length, deer: WILD.deer.length, amb: ambZone, sfx: SET.sfx, npcs: NPCS.length, strollers: STROLLERS.length, miraX: (NPCS[0] ? +NPCS[0].g.position.x.toFixed(1) : 0), miraRig: !!(miraN && miraN.rig), rigs: NPCS.concat(STROLLERS).filter((n) => n.rig).length, meRig: !!(meEntry && meEntry.rig), remoteRigs: [...remotes.values()].filter((r) => r.rig).length, assetSwaps, perfQ: loadQ.length + loadActive, tChunks: TERRAIN_CHUNKS.size, tMesh: TERRAIN_MESHES.size, vegC: VEG_MESHES.size, settleC: SETTLE_MESHES.size, waterC: WATER_MESHES.size, fallsOn: !!fallsMesh, skyAx: SKY_AX, skyAz: SKY_AZ, farRange: !!(scene && scene.userData.farRange), vegNear: [...VEG_MESHES.values()].filter((e) => e.up && e.up.state === 'near').length, streamR: terrStreamR, tris: (typeof renderer !== 'undefined' && renderer) ? renderer.info.render.triangles : -1, terrTex: terrainTexState ? { loaded: terrainTexState.loaded, failed: terrainTexState.failed.slice() } : null, garden: SPAWNG, vc: { on: vcOn3, muted: vcMuted, peers: Object.keys(vcPeers).length, states: Object.fromEntries(Object.entries(vcPeers).map(([u, p]) => [u, p.pc.connectionState])), via: Object.fromEntries(Object.entries(vcPeers).map(([u, p]) => [u, p.via])), ui: voiceUiState({ on: vcOn3, pending: vcPending3, hasStream: !!vcStream, muted: vcMuted, peerStates: Object.values(vcPeers).map((p) => p.pc.connectionState), anyFail: Object.keys(vcFails3).length > 0 }), talk: vcTalk3 }, autoCap, calls: (typeof renderer !== 'undefined' && renderer) ? renderer.info.render.calls : -1, prompt: curPrompt ? (typeof curPrompt.label === 'function' ? curPrompt.label() : curPrompt.label) : '' };
+      return { x: px, z: pz, y: py, ry, camYaw, camPitch, camDist: camDistEff, speed: speedSm, sprinting: !!(keys.ShiftLeft || keys.ShiftRight || sprintTouch), grounded, booted, state: bootState, conflict: sessionConflict, remotes: remotes.size, fps: Math.round(fpsEma), zone: zoneNow(), sitting: !!sitting, wear: myCos.wear, hue: myCos.hue, wardOpen, gamesOpen, quizOpen, mapOpen, shards: myCos.shards.length, district: districtNow, emote: (myEmote && performance.now() - myEmoteAt < 2200) ? myEmote : null, view: SET.view, eyeY: camera ? Math.round(camera.position.y * 100) / 100 : 0, fovNow: camera ? camera.fov : 0, fpPitch: Math.round(fpPitch * 1000) / 1000, hands: !!(handsGroup && handsGroup.visible), birds: BIRDS.length, petals: !!petals, groundY: Math.round(groundY * 100) / 100, hOverlook: Math.round(groundH(174, 8) * 10) / 10, grassN: VEG.grass, flowerN: VEG.flowers, forestN: FOREST.trees, groveN: GROVE.n, coverN: COVER.lawn, chunksOn: COVER.chunksOn, chunks: COVER.chunks, lodNear: COVER.lodNear, lodFar: COVER.lodFar, bfly: WILD.bfly.length, rabbits: WILD.rabbits.length, deer: WILD.deer.length, amb: ambZone, sfx: SET.sfx, npcs: NPCS.length, strollers: STROLLERS.length, miraX: (NPCS[0] ? +NPCS[0].g.position.x.toFixed(1) : 0), miraRig: !!(miraN && miraN.rig), rigs: NPCS.concat(STROLLERS).filter((n) => n.rig).length, meRig: !!(meEntry && meEntry.rig), remoteRigs: [...remotes.values()].filter((r) => r.rig).length, assetSwaps, perfQ: loadQ.length + loadActive, tChunks: TERRAIN_CHUNKS.size, tMesh: TERRAIN_MESHES.size, vegC: VEG_MESHES.size, settleC: SETTLE_MESHES.size, waterC: WATER_MESHES.size, fallsOn: !!fallsMesh, skyAx: SKY_AX, skyAz: SKY_AZ, farRange: !!(scene && scene.userData.farRange), vegNear: [...VEG_MESHES.values()].filter((e) => e.up && e.up.state === 'near').length, streamR: terrStreamR, tris: (typeof renderer !== 'undefined' && renderer) ? renderer.info.render.triangles : -1, terrTex: terrainTexState ? { loaded: terrainTexState.loaded, failed: terrainTexState.failed.slice() } : null, garden: SPAWNG, vc: { on: vcOn3, muted: vcMuted, mic: vcMicState(), ui: vcOverall(), ctx: vcCtx3 ? vcCtx3.state : 'none', talk: vcTalk3, peers: Object.keys(vcPeers).length, states: Object.fromEntries(Object.entries(vcPeers).map(([u, p]) => [u, p.pc.connectionState])), via: Object.fromEntries(Object.entries(vcPeers).map(([u, p]) => [u, p.via])), diag: Object.fromEntries(Object.entries(vcPeers).map(([u, p]) => { const d = vcPeerDerived(p); return [u, { peer: d.peer, audio: d.audio, route: p.route, gen: p.gen, pair: p.pair, fails: vcFails3[u] || 0, lastErr: p.lastErr, heardAgoMs: p.lastActiveAt ? Date.now() - p.lastActiveAt : null, log: p.diag.items }]; })) }, autoCap, calls: (typeof renderer !== 'undefined' && renderer) ? renderer.info.render.calls : -1, prompt: curPrompt ? (typeof curPrompt.label === 'function' ? curPrompt.label() : curPrompt.label) : '' };
     };
     if (window.__w3watchdog) clearTimeout(window.__w3watchdog);
     if (flavorTimer) { clearInterval(flavorTimer); flavorTimer = 0; }

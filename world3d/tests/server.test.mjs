@@ -353,5 +353,35 @@ const S = await signup(user);
   ok(wIn.j && wIn.j.x === cDeep.x, 'wild: teleport-walk into an interior is refused (position held)', wIn.j && wIn.j.x);
 }
 
+/* ---- voice signaling: eligibility, identity, mailbox ---- */
+{
+  const A = await signup('vcsiga'), Bs = await signup('vcsigb'), C = await signup('vcsigc');
+  const sig = (S, body) => raw('POST', '/api/world3d/signal', S.json, body);
+  await ping(A, { x: 0, z: 18, ry: 0, sid: 'sa1', vc: 1 });
+  await ping(Bs, { x: 2, z: 18, ry: 0, sid: 'sb1', vc: 1 });
+  await ping(C, { x: 1, z: 18, ry: 0, sid: 'sc1', vc: 0 });
+  const offer = { t: 'offer', sdp: { type: 'offer', sdp: 'v=0 fake-sdp' }, s: 'pair1234' };
+  const r1 = await sig(A, { to: 'vcsigb', data: offer });
+  ok(r1.j && r1.j.ok === true, 'signal: eligible pair (both vc-on, 2u apart) may signal', { r: r1.j });
+  const drain = await ping(Bs, { x: 2, z: 18, ry: 0, sid: 'sb1', vc: 1 });
+  ok(drain.j && Array.isArray(drain.j.sig) && drain.j.sig.length === 1 && drain.j.sig[0].from === 'vcsiga' && drain.j.sig[0].data.s === 'pair1234',
+    'signal: mailbox delivers once, sender identity is the authenticated session (never client-supplied)', { sig: drain.j && drain.j.sig });
+  const drain2 = await ping(Bs, { x: 2, z: 18, ry: 0, sid: 'sb1', vc: 1 });
+  ok(drain2.j && Array.isArray(drain2.j.sig) && drain2.j.sig.length === 0, 'signal: a drained message is never re-delivered (no duplicates)');
+  const rNoVc = await sig(A, { to: 'vcsigc', data: offer });
+  ok(rNoVc.j && rNoVc.j.ok === false, 'signal: a voice-off player is not eligible to receive signals');
+  const rBadType = await sig(A, { to: 'vcsigb', data: { t: 'bogus' } });
+  ok(rBadType.j && rBadType.j.ok === false, 'signal: unknown message types are rejected');
+  const rBadIce = await sig(A, { to: 'vcsigb', data: { t: 'ice', c: { candidate: '' } } });
+  ok(rBadIce.j && rBadIce.j.ok === false, 'signal: ICE without a real candidate string is rejected');
+  const rMismatch = await sig(A, { to: 'vcsigb', data: { t: 'offer', sdp: { type: 'answer', sdp: 'v=0 x' } } });
+  ok(rMismatch.j && rMismatch.j.ok === false, 'signal: an SDP body whose type mismatches the message type is rejected');
+  const rAnon = await raw('POST', '/api/world3d/signal', { 'content-type': 'application/json' }, { to: 'vcsigb', data: offer });
+  ok(!rAnon.j || rAnon.j.ok !== true, 'signal: unauthenticated requests cannot signal');
+  await raw('POST', '/api/world3d/leave', Bs.json, {});
+  const rGone = await sig(A, { to: 'vcsigb', data: offer });
+  ok(rGone.j && rGone.j.ok === false, 'signal: a departed player cannot be signaled (mailbox cannot accumulate for ghosts)');
+}
+
 console.log('SERVER RESULT: ' + pass + ' pass, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);
