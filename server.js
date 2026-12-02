@@ -1130,7 +1130,9 @@ const CLOAK_BAR = `<div style="margin-top:26px;display:flex;gap:8px;flex-wrap:wr
 const TABBAR_HTML = `<nav id="tabbar"><a href="/home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>home</span></a><a href="/yt"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a href="/tiktok"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a href="/movies"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></svg><span>6ixflix</span></a><a href="/chat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><button id="tabMore" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>menu</span></button></nav>
 <div id="tabSheet"><div class="tsh-brand">6ix<span>networks</span></div><div class="gx2-nv-group"><div class="gx2-nv-label">main</div><a class="gx2-nv-item" href="/home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>home</span></a><a class="gx2-nv-item" href="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>search</span></a><a class="gx2-nv-item" href="/gs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>games</span></a><a class="gx2-nv-item" href="/apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg><span>apps</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">watch</div><a class="gx2-nv-item" href="/movies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg><span>6ixflix</span></a><a class="gx2-nv-item" href="/yt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a class="gx2-nv-item" href="/tiktok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a class="gx2-nv-item" href="/music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>6ixmusic</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">social</div><a class="gx2-nv-item" href="/chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><a class="gx2-nv-item" href="/confess"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>confess</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">play</div><a class="gx2-nv-item" href="/world"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><span>six's network</span></a><a class="gx2-nv-item" href="/emu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16.5" cy="11" r=".4" fill="currentColor"/><circle cx="18.5" cy="14" r=".4" fill="currentColor"/></svg><span>emulator</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">create</div><a class="gx2-nv-item" href="/ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>six ai</span></a><a class="gx2-nv-item" href="/hw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>hw helper</span></a><a class="gx2-nv-item" href="/forge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>forge</span></a><a class="gx2-nv-item" href="/sites"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>sites</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">library</div><a class="gx2-nv-item" href="/news"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>news</span></a><a class="gx2-nv-item" href="/tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>tools</span></a><a class="gx2-nv-item" href="/download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>download</span></a><a class="gx2-nv-item" href="/vault"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>the vault</span></a><a class="gx2-nv-item" href="/apks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4L7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>apks</span></a><a class="gx2-nv-item" href="/requests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>requests</span></a><a class="gx2-nv-item" href="/space"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>space</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">account</div><a class="gx2-nv-item" href="/account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>account</span></a><a class="gx2-nv-item" href="/customize"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>customize</span></a></div><div class="tsh-sec">tab style</div><div class="tsh-cloak"><button onclick="cloakTab('none')">off</button><button onclick="cloakTab('google')">google</button><button onclick="cloakTab('classroom')">classroom</button><button onclick="cloakTab('docs')">docs</button><button onclick="cloakTab('drive')">drive</button><button onclick="cloakOpen()">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div></div>
 <script>
-(function(){ if (window.parent !== window) { document.documentElement.classList.add('gx-framed'); var bar0 = document.getElementById('tabbar'); if (bar0) bar0.style.bottom = '6px'; var sh0 = document.getElementById('tabSheet'); if (sh0) sh0.style.bottom = '80px'; } var p = location.pathname; document.querySelectorAll('#tabbar a, #tabSheet a').forEach(function(a){ if (a.getAttribute('href') === p) a.classList.add('on'); }); document.querySelectorAll('#tabbar a').forEach(function(a){ a.addEventListener('click', function(e){ if (a.getAttribute('href') === p) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }); });
+(function(){ if (window.parent !== window) { document.documentElement.classList.add('gx-framed'); var bar0 = document.getElementById('tabbar'); if (bar0) bar0.style.bottom = '6px'; var sh0 = document.getElementById('tabSheet'); if (sh0) sh0.style.bottom = '80px'; } var p = location.pathname; var osHomePaths = {'/home':1,'/gs':1,'/apps':1,'/news':1,'/requests':1,'/people':1,'/account':1,'/customize':1,'/tools':1,'/hw':1,'/doc':1,'/confess':1,'/vault':1,'/download':1,'/status':1,'/byod':1};
+    if (osHomePaths[p] || p.indexOf('/u/') === 0) { var osHomeLink = document.querySelector('#tabbar a'); if (osHomeLink) { osHomeLink.href = '/'; osHomeLink.setAttribute('aria-label', '6ixOS home'); var osHomeTx = osHomeLink.querySelector('span'); if (osHomeTx) osHomeTx.textContent = '6ixOS'; } }
+    document.querySelectorAll('#tabbar a, #tabSheet a').forEach(function(a){ if (a.getAttribute('href') === p) a.classList.add('on'); }); document.querySelectorAll('#tabbar a').forEach(function(a){ a.addEventListener('click', function(e){ if (a.getAttribute('href') === p) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }); });
   try {
     var tb8 = document.getElementById('tabbar');
     if (tb8) {
@@ -12270,6 +12272,7 @@ a{color:var(--os-acc)}
 .os-icon{width:86px;height:96px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.65)}
 .os-icon:hover{background:rgba(255,255,255,.10)}
 .os-icon.sel{background:rgba(139,120,255,.28);outline:1px solid rgba(139,120,255,.55)}
+.os-icon:focus-visible{outline:2px solid var(--os-acc);outline-offset:2px;background:rgba(139,120,255,.24)}
 .os-icon .os-ic{width:46px;height:46px;border-radius:13px;background:var(--os-surface2);border:1px solid var(--os-border);display:flex;align-items:center;justify-content:center;color:var(--os-acc);box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .os-icon .os-ic svg{width:24px;height:24px}
 .os-icon span{font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;max-width:84px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -12335,7 +12338,7 @@ a{color:var(--os-acc)}
 .os-win-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .os-win.min{display:none}
 .os-win.max{border-radius:0}
-.os-rz{position:absolute;z-index:6}
+.os-rz{position:absolute;z-index:6;touch-action:none}
 .os-rz.n{top:-4px;left:10px;right:10px;height:8px;cursor:ns-resize}
 .os-rz.s{bottom:-4px;left:10px;right:10px;height:8px;cursor:ns-resize}
 .os-rz.e{right:-4px;top:10px;bottom:10px;width:8px;cursor:ew-resize}
@@ -12603,16 +12606,48 @@ var APP_BY_ID = {};
 OS_APPS.forEach(function(a){ APP_BY_ID[a.id] = a; });
 var CATS = ['Discover','Play','Media','Social','Learn','Tools','System'];
 /* ================= prefs / state ================= */
-var DEF_PREFS = { theme:'dark', wallpaper:'wp-violet', accent:'#8B78FF', motion:0, welcome:1, showIcons:1, clock24:0, taskAlign:'left', dock:['chat','games','music','proxy'], notifBanner:1, notifFeed:1 };
-var prefs = (function(){ try { var p = JSON.parse(localStorage.getItem('sixos_prefs') || 'null'); if (p && typeof p === 'object') { var o = {}; for (var k in DEF_PREFS) o[k] = (p[k] === undefined ? DEF_PREFS[k] : p[k]); return o; } } catch(e){} return Object.assign({}, DEF_PREFS); })();
-function savePrefs(){ try { localStorage.setItem('sixos_prefs', JSON.stringify(prefs)); } catch(e){} }
-var recents = (function(){ try { var r = JSON.parse(localStorage.getItem('sixos_recents') || '[]'); return Array.isArray(r) ? r.filter(function(id){ return APP_BY_ID[id]; }) : []; } catch(e){ return []; } })();
-function pushRecent(id){ recents = [id].concat(recents.filter(function(x){ return x !== id; })).slice(0, 8); try { localStorage.setItem('sixos_recents', JSON.stringify(recents)); } catch(e){} }
-var notifRead = (function(){ try { return JSON.parse(localStorage.getItem('sixos_notif_read') || '[]'); } catch(e){ return []; } })();
-var notifHide = (function(){ try { return JSON.parse(localStorage.getItem('sixos_notif_hide') || '[]'); } catch(e){ return []; } })();
-function saveNotifState(){ try { localStorage.setItem('sixos_notif_read', JSON.stringify(notifRead.slice(-80))); localStorage.setItem('sixos_notif_hide', JSON.stringify(notifHide.slice(-80))); } catch(e){} }
 var WALLPAPERS = [ ['wp-violet','Violet'], ['wp-black','Black Glow'], ['wp-abstract','Abstract'], ['wp-light','Light'], ['wp-nebula','Nebula'] ];
 var ACCENTS = ['#8B78FF','#5F8EFF','#2DD4BF','#45C98A','#E9B65B','#F472B6'];
+var DEF_PREFS = { theme:'dark', wallpaper:'wp-violet', accent:'#8B78FF', motion:0, welcome:1, showIcons:1, clock24:0, taskAlign:'left', dock:['chat','games','music','proxy'], notifBanner:1, notifFeed:1 };
+var OS_THEMES = ['dark','light','system'];
+var OS_TASK_ALIGNS = ['left','center'];
+function osIsRecord(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+function osBoolPref(v, def){ if (typeof v === 'boolean') return v ? 1 : 0; if (v === 1 || v === '1' || v === 'true') return 1; if (v === 0 || v === '0' || v === 'false') return 0; return def; }
+function osStringList(v, accept, cap, keepLast){
+  var all = [];
+  if (Array.isArray(v)) for (var i = 0; i < v.length; i++) { var x = v[i]; if (typeof x !== 'string') continue; if (accept && !accept(x)) continue; if (all.indexOf(x) < 0) all.push(x); }
+  return keepLast ? all.slice(-cap) : all.slice(0, cap);
+}
+function sanitizePrefs(raw){
+  var s = osIsRecord(raw) ? raw : {};
+  var out = {
+    theme: OS_THEMES.indexOf(s.theme) >= 0 ? s.theme : DEF_PREFS.theme,
+    wallpaper: WALLPAPERS.some(function(w){ return w[0] === s.wallpaper; }) ? s.wallpaper : DEF_PREFS.wallpaper,
+    accent: ACCENTS.indexOf(s.accent) >= 0 ? s.accent : DEF_PREFS.accent,
+    motion: osBoolPref(s.motion, DEF_PREFS.motion),
+    welcome: osBoolPref(s.welcome, DEF_PREFS.welcome),
+    showIcons: osBoolPref(s.showIcons, DEF_PREFS.showIcons),
+    clock24: osBoolPref(s.clock24, DEF_PREFS.clock24),
+    taskAlign: OS_TASK_ALIGNS.indexOf(s.taskAlign) >= 0 ? s.taskAlign : DEF_PREFS.taskAlign,
+    dock: [],
+    notifBanner: osBoolPref(s.notifBanner, DEF_PREFS.notifBanner),
+    notifFeed: osBoolPref(s.notifFeed, DEF_PREFS.notifFeed)
+  };
+  if (s.clockFormat === 24 || s.clockFormat === '24') out.clock24 = 1;
+  else if (s.clockFormat === 12 || s.clockFormat === '12') out.clock24 = 0;
+  var dock = osStringList(s.dock, function(id){ var a = APP_BY_ID[id]; return !!a && !!a.dockOk; }, 4, false);
+  out.dock = dock.length ? dock : DEF_PREFS.dock.slice();
+  return out;
+}
+function loadPrefs(){ try { return sanitizePrefs(JSON.parse(localStorage.getItem('sixos_prefs') || 'null')); } catch(e){ return sanitizePrefs(null); } }
+var prefs = loadPrefs();
+function savePrefs(){ prefs = sanitizePrefs(prefs); try { localStorage.setItem('sixos_prefs', JSON.stringify(prefs)); } catch(e){} }
+var recents = (function(){ try { return osStringList(JSON.parse(localStorage.getItem('sixos_recents') || '[]'), function(id){ return !!APP_BY_ID[id]; }, 8, false); } catch(e){ return []; } })();
+function pushRecent(id){ recents = [id].concat(recents.filter(function(x){ return x !== id; })).slice(0, 8); try { localStorage.setItem('sixos_recents', JSON.stringify(recents)); } catch(e){} }
+function loadNotifList(key){ try { return osStringList(JSON.parse(localStorage.getItem(key) || '[]'), null, 80, true); } catch(e){ return []; } }
+var notifRead = loadNotifList('sixos_notif_read');
+var notifHide = loadNotifList('sixos_notif_hide');
+function saveNotifState(){ notifRead = osStringList(notifRead, null, 80, true); notifHide = osStringList(notifHide, null, 80, true); try { localStorage.setItem('sixos_notif_read', JSON.stringify(notifRead)); localStorage.setItem('sixos_notif_hide', JSON.stringify(notifHide)); } catch(e){} }
 var meUser = '';
 /* ================= clock ================= */
 function fmtTime(d){ var h = d.getHours(), m = d.getMinutes(); var s = (m < 10 ? '0' : '') + m; if (prefs.clock24) return (h < 10 ? '0' : '') + h + ':' + s; var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (h === 0) h = 12; return h + ':' + s + ' ' + ap; }
@@ -12638,12 +12673,23 @@ function applyPrefs(){
 if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(){ if (prefs.theme === 'system') applyPrefs(); }); } catch(e){} }
 /* ================= rendering: desktop icons / taskbar ================= */
 function iconBtn(app, cls){ var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('data-app', app.id); b.innerHTML = '<span class="os-ic">' + svgOf(app.icon, 24) + '</span><span>' + app.name + '</span>'; return b; }
+function selectDeskIcon(btn){
+  var all = $('osIcons').querySelectorAll('.os-icon');
+  for (var i = 0; i < all.length; i++) { all[i].classList.remove('sel'); all[i].setAttribute('aria-selected', 'false'); }
+  btn.classList.add('sel'); btn.setAttribute('aria-selected', 'true');
+}
 function renderDeskIcons(){
   var box = $('osIcons'); box.innerHTML = '';
   OS_APPS.filter(function(a){ return a.desk; }).forEach(function(a){
     var b = iconBtn(a, 'os-icon');
-    b.addEventListener('click', function(){ var all = box.querySelectorAll('.os-icon'); for (var i = 0; i < all.length; i++) all[i].classList.remove('sel'); b.classList.add('sel'); });
-    b.addEventListener('dblclick', function(){ openApp(a.id); });
+    b.setAttribute('tabindex', '0');
+    b.setAttribute('aria-label', a.name + ' application');
+    b.setAttribute('aria-selected', 'false');
+    b.addEventListener('click', function(){ selectDeskIcon(b); });
+    b.addEventListener('dblclick', function(){ selectDeskIcon(b); openApp(a.id); });
+    b.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); selectDeskIcon(b); openApp(a.id); }
+    });
     box.appendChild(b);
   });
 }
@@ -12719,8 +12765,9 @@ function renderMobile(){
 }
 function renderDock(){
   var d = $('osMDock'); if (!d) return; d.innerHTML = '';
-  var ids = (prefs.dock || []).filter(function(id){ return APP_BY_ID[id]; }).slice(0, 4);
+  var ids = osStringList(prefs.dock, function(id){ var a = APP_BY_ID[id]; return !!a && !!a.dockOk; }, 4, false);
   if (!ids.length) ids = DEF_PREFS.dock.slice();
+  prefs.dock = ids.slice();
   ids.forEach(function(id){ var a = APP_BY_ID[id]; var b = iconBtn(a, 'os-mapp'); b.setAttribute('data-dock', id); b.addEventListener('click', function(){ openApp(id); }); d.appendChild(b); });
 }
 function renderMSearch(){
@@ -12750,7 +12797,60 @@ function openApp(id){
 }
 /* ================= window manager ================= */
 var wins = {}, zTop = 100, activeId = null, winSeq = 0;
-function deskRect(){ var r = $('osDesk').getBoundingClientRect(); return { w: r.width, h: r.height - 54, top: 44 }; }
+function deskRect(){
+  var r = $('osDesk').getBoundingClientRect();
+  var w = Math.max(0, r.width);
+  var h = Math.max(0, r.height - OS_TOP_H - OS_TASK_H);
+  return { w: w, h: h, top: OS_TOP_H, left: 0, right: w, bottom: OS_TOP_H + h };
+}
+var OS_TOP_H = 44, OS_TASK_H = 54, WIN_MIN_W = 320, WIN_MIN_H = 220;
+function winMinW(dr){ return Math.min(WIN_MIN_W, Math.max(1, dr.w)); }
+function winMinH(dr){ return Math.min(WIN_MIN_H, Math.max(1, dr.h)); }
+function geomOf(el){ return { l: parseFloat(el.style.left) || el.offsetLeft || 0, t: parseFloat(el.style.top) || el.offsetTop || 0, w: parseFloat(el.style.width) || el.offsetWidth || 0, h: parseFloat(el.style.height) || el.offsetHeight || 0 }; }
+function setGeom(el, g){ el.style.left = g.l + 'px'; el.style.top = g.t + 'px'; el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; }
+function clampGeom(g, dr){
+  dr = dr || deskRect();
+  var minW = winMinW(dr), minH = winMinH(dr);
+  var out = { l: +g.l || 0, t: +g.t || 0, w: +g.w || minW, h: +g.h || minH };
+  out.w = Math.max(minW, Math.min(Math.max(minW, dr.w), out.w));
+  out.h = Math.max(minH, Math.min(Math.max(minH, dr.h), out.h));
+  out.l = Math.max(0, Math.min(out.l, Math.max(0, dr.w - out.w)));
+  out.t = Math.max(dr.top, Math.min(out.t, Math.max(dr.top, dr.top + dr.h - out.h)));
+  return out;
+}
+function exactGeom(dr, side){
+  if (!side) return { l: 0, t: dr.top, w: dr.w, h: dr.h };
+  var hw = Math.floor(dr.w / 2);
+  return side === 'left' ? { l: 0, t: dr.top, w: hw, h: dr.h } : { l: hw, t: dr.top, w: dr.w - hw, h: dr.h };
+}
+var activePointer = null;
+function cancelPointerInteraction(){ if (activePointer) activePointer.cleanup('cancel', null); }
+function pointerSession(id, e, move, finish){
+  cancelPointerInteraction();
+  var shield = $('osShield'); shield.style.display = 'block';
+  var target = e.target, pid = (e.pointerId === undefined ? null : e.pointerId), done = false;
+  function matches(ev){ return pid === null || !ev || ev.pointerId === undefined || ev.pointerId === pid; }
+  function onMove(ev){ if (matches(ev)) move(ev); }
+  function onUp(ev){ if (matches(ev)) cleanup('up', ev); }
+  function onCancel(ev){ if (matches(ev)) cleanup('cancel', ev); }
+  function cleanup(reason, ev){
+    if (done) return; done = true;
+    document.removeEventListener('pointermove', onMove, true);
+    document.removeEventListener('pointerup', onUp, true);
+    document.removeEventListener('pointercancel', onCancel, true);
+    if (target && target.removeEventListener) target.removeEventListener('lostpointercapture', onCancel);
+    shield.style.display = 'none';
+    if (activePointer && activePointer.cleanup === cleanup) activePointer = null;
+    if (finish) finish(reason, ev);
+  }
+  document.addEventListener('pointermove', onMove, true);
+  document.addEventListener('pointerup', onUp, true);
+  document.addEventListener('pointercancel', onCancel, true);
+  if (target && target.addEventListener) target.addEventListener('lostpointercapture', onCancel);
+  if (target && target.setPointerCapture && pid !== null) { try { target.setPointerCapture(pid); } catch(err){} }
+  activePointer = { id: id, cleanup: cleanup };
+  return cleanup;
+}
 function focusWin(id){
   activeId = id;
   Object.keys(wins).forEach(function(k){ wins[k].el.classList.toggle('active', k === id); });
@@ -12762,11 +12862,9 @@ function openWin(a){
   var dr = deskRect();
   var el = document.createElement('div');
   el.className = 'os-win'; el.id = 'win-' + a.id; el.setAttribute('data-win', a.id);
-  var w0 = Math.min(880, Math.max(340, dr.w - 90)), h0 = Math.min(600, Math.max(240, dr.h - 70));
+  var w0 = Math.min(880, dr.w), h0 = Math.min(600, dr.h);
   var off = (winSeq++ % 6) * 26;
-  el.style.left = Math.max(6, Math.min(70 + off, dr.w - w0 - 8)) + 'px';
-  el.style.top = (56 + off) + 'px';
-  el.style.width = w0 + 'px'; el.style.height = h0 + 'px';
+  setGeom(el, clampGeom({ l: 70 + off, t: dr.top + 12 + off, w: w0, h: h0 }, dr));
   el.innerHTML = '<div class="os-win-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>' + a.name + '</b>'
     + '<button class="os-wbtn" data-wact="min" type="button" aria-label="minimize">' + svgOf(P.minus, 14) + '</button>'
     + '<button class="os-wbtn" data-wact="max" type="button" aria-label="maximize">' + svgOf(P.square, 13) + '</button>'
@@ -12779,7 +12877,7 @@ function openWin(a){
   ifr.setAttribute('title', a.name); ifr.setAttribute('src', a.route);
   body.appendChild(ifr);
   $('osWins').appendChild(el);
-  wins[a.id] = { el: el, ifr: ifr, min: false, max: false, prev: null };
+  wins[a.id] = { el: el, ifr: ifr, min: false, max: false, state: 'normal', snap: null, prev: null };
   el.addEventListener('pointerdown', function(){ focusWin(a.id); }, true);
   el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin(a.id); });
   el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax(a.id); });
@@ -12798,67 +12896,55 @@ function openWin(a){
   syncTaskOpen();
 }
 function startDrag(id, e){
-  var w = wins[id]; if (!w || w.max) return;
-  var el = w.el, sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
-  var shield = $('osShield'); shield.style.display = 'block';
-  function mv(ev){
-    var dr = deskRect();
-    var nx = ox + (ev.clientX - sx), ny = oy + (ev.clientY - sy);
-    nx = Math.max(-el.offsetWidth + 110, Math.min(nx, dr.w - 90));
-    ny = Math.max(46, Math.min(ny, dr.top + dr.h - 34));
-    el.style.left = nx + 'px'; el.style.top = ny + 'px';
-  }
-  function up(ev){
-    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
-    shield.style.display = 'none';
-    var dr = deskRect();
-    if (ev.clientX <= 6) snapWin(id, 'left'); else if (ev.clientX >= dr.w - 6) snapWin(id, 'right');
-  }
-  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+  var w = wins[id]; if (!w || w.state === 'max') return;
+  if (e.target && e.target.closest && e.target.closest('.os-wbtn')) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  if (w.state && w.state.indexOf('snap-') === 0) w.state = 'normal';
+  var el = w.el, sx = e.clientX, sy = e.clientY, g0 = geomOf(el);
+  pointerSession(id, e, function(ev){
+    setGeom(el, clampGeom({ l: g0.l + (ev.clientX - sx), t: g0.t + (ev.clientY - sy), w: g0.w, h: g0.h }, deskRect()));
+  }, function(reason, ev){
+    if (reason === 'up' && ev) { var dr = deskRect(); if (ev.clientX <= 6) snapWin(id, 'left'); else if (ev.clientX >= dr.w - 6) snapWin(id, 'right'); }
+  });
 }
 function startResize(id, dir, e){
-  var w = wins[id]; if (!w || w.max) return;
-  var el = w.el, sx = e.clientX, sy = e.clientY;
-  var r0 = { l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
-  var shield = $('osShield'); shield.style.display = 'block';
-  function mv(ev){
-    var dx = ev.clientX - sx, dy = ev.clientY - sy;
+  var w = wins[id]; if (!w || w.state === 'max') return;
+  if (e.button !== undefined && e.button !== 0) return;
+  if (w.state && w.state.indexOf('snap-') === 0) w.state = 'normal';
+  var el = w.el, sx = e.clientX, sy = e.clientY, r0 = geomOf(el);
+  pointerSession(id, e, function(ev){
+    var dr = deskRect(), minW = winMinW(dr), minH = winMinH(dr);
     var L = r0.l, T = r0.t, W = r0.w, H = r0.h;
-    if (dir.indexOf('e') >= 0) W = r0.w + dx;
-    if (dir.indexOf('s') >= 0) H = r0.h + dy;
-    if (dir.indexOf('w') >= 0) { W = r0.w - dx; L = r0.l + dx; }
-    if (dir.indexOf('n') >= 0) { H = r0.h - dy; T = r0.t + dy; }
-    if (W < 320) { if (dir.indexOf('w') >= 0) L = r0.l + (r0.w - 320); W = 320; }
-    if (H < 220) { if (dir.indexOf('n') >= 0) T = r0.t + (r0.h - 220); H = 220; }
-    if (T < 46) { H -= (46 - T); T = 46; }
-    el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
-  }
-  function up(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); shield.style.display = 'none'; }
-  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+    if (dir.indexOf('e') >= 0) W = Math.max(minW, Math.min(r0.w + (ev.clientX - sx), dr.w - L));
+    if (dir.indexOf('w') >= 0) { var R = r0.l + r0.w; L = Math.max(0, Math.min(r0.l + (ev.clientX - sx), R - minW)); W = R - L; }
+    if (dir.indexOf('s') >= 0) H = Math.max(minH, Math.min(r0.h + (ev.clientY - sy), dr.top + dr.h - T));
+    if (dir.indexOf('n') >= 0) { var B = r0.t + r0.h; T = Math.max(dr.top, Math.min(r0.t + (ev.clientY - sy), B - minH)); H = B - T; }
+    setGeom(el, clampGeom({ l: L, t: T, w: W, h: H }, dr));
+  }, null);
 }
 function rectOf(el){ return { l: el.style.left, t: el.style.top, w: el.style.width, h: el.style.height }; }
 function setRect(el, r){ el.style.left = r.l; el.style.top = r.t; el.style.width = r.w; el.style.height = r.h; }
 function toggleMax(id){
   var w = wins[id]; if (!w) return;
   var el = w.el, dr = deskRect();
-  if (w.max) { if (w.prev) setRect(el, w.prev); w.max = false; el.classList.remove('max'); }
-  else { w.prev = rectOf(el); el.style.left = '0px'; el.style.top = '44px'; el.style.width = dr.w + 'px'; el.style.height = dr.h + 'px'; w.max = true; el.classList.add('max'); }
+  if (w.state === 'max') { w.state = 'normal'; el.classList.remove('max'); if (w.prev) setGeom(el, clampGeom(w.prev, dr)); }
+  else { if (w.state === 'normal' || !w.state) w.prev = geomOf(el); w.state = 'max'; el.classList.add('max'); setGeom(el, exactGeom(dr)); }
   focusWin(id);
 }
 function snapWin(id, side){
   var w = wins[id]; if (!w) return;
   var el = w.el, dr = deskRect();
-  if (!w.max) w.prev = rectOf(el);
-  var hw = Math.floor(dr.w / 2);
-  el.style.left = (side === 'left' ? 0 : hw) + 'px'; el.style.top = '44px';
-  el.style.width = hw + 'px'; el.style.height = dr.h + 'px';
-  w.max = false; el.classList.remove('max');
+  if (w.state === 'normal' || !w.state) w.prev = geomOf(el);
+  w.state = 'snap-' + side; w.snap = side;
+  el.classList.remove('max');
+  setGeom(el, exactGeom(dr, side));
   focusWin(id);
 }
 function minWin(id){ var w = wins[id]; if (!w) return; w.min = true; w.el.classList.add('min'); if (activeId === id) activeId = null; syncTaskOpen(); }
 function restoreWin(id){ var w = wins[id]; if (!w) return; w.min = false; w.el.classList.remove('min'); focusWin(id); }
 function closeWin(id){
   var w = wins[id]; if (!w) return;
+  if (activePointer && activePointer.id === id) activePointer.cleanup('cancel', null);
   try { w.ifr.src = 'about:blank'; } catch(e){}
   w.el.remove();
   delete wins[id];
@@ -12960,17 +13046,32 @@ function toggleNotif(force){
 }
 ['osBellD','osBellT','osBellM'].forEach(function(id){ var b = $(id); if (b) { b.innerHTML = svgOf(P.bell, 19) + '<span class="os-badge"></span>'; b.addEventListener('click', function(e){ e.stopPropagation(); toggleNotif(); }); } });
 /* ================= account ================= */
+var meState = 'loading';
 function paintAccount(){
-  var tx = meUser ? meUser : 'Account';
+  var tx = meState === 'in' && meUser ? meUser : 'Account';
   var lt = $('osLAccountTx'); if (lt) lt.textContent = tx;
   var b = $('osAcctD'); if (b) b.innerHTML = svgOf(P.user, 19);
-  var el = $('osSetAccount'); if (el) {
-    el.innerHTML = meUser
-      ? '<div class="row"><label>Signed in as <b>' + meUser.replace(/</g, '') + '</b></label></div><div class="row"><a class="os-btn" href="/account">Open account page</a> <a class="os-btn" href="/customize">Customize profile</a></div>'
-      : '<p class="muted">You are not signed in. Accounts unlock chat, friends, uploads, coins and saving your place in games.</p><div class="row"><a class="os-btn" href="/login">Log in</a> <a class="os-btn" href="/signup">Sign up</a></div>';
+  var el = $('osSetAccount'); if (!el) return;
+  if (meState === 'in') {
+    el.innerHTML = '<div class="row"><label>Signed in as <b>' + meUser.replace(/</g, '') + '</b></label></div><div class="row"><a class="os-btn" href="/account">Open account page</a> <a class="os-btn" href="/customize">Customize profile</a></div>';
+  } else if (meState === 'out') {
+    el.innerHTML = '<p class="muted">You are not signed in. Accounts unlock chat, friends, uploads, coins and saving your place in games.</p><div class="row"><a class="os-btn" href="/login">Log in</a> <a class="os-btn" href="/signup">Sign up</a></div>';
+  } else if (meState === 'error') {
+    el.innerHTML = '<p class="muted">Could not check your account just now. This does not mean you are signed out.</p><div class="row"><button class="os-btn" id="osAcctRetry" type="button">Retry</button> <a class="os-btn" href="/account">Open account page</a></div>';
+    var rb = el.querySelector('#osAcctRetry'); if (rb) rb.addEventListener('click', loadAccount);
+  } else {
+    el.innerHTML = '<p class="muted">Checking your account...</p>';
   }
 }
-fetch('/auth/me').then(function(r){ return r.json(); }).then(function(o){ if (o && o.user) meUser = String(o.user); paintAccount(); }).catch(function(){ paintAccount(); });
+function loadAccount(){
+  meState = 'loading'; paintAccount();
+  fetch('/auth/me').then(function(r){ if (!r.ok) throw new Error('account check failed'); return r.json(); }).then(function(o){
+    if (!o || typeof o.user === 'undefined') throw new Error('account check failed');
+    if (o.user) { meState = 'in'; meUser = String(o.user); } else { meState = 'out'; meUser = ''; }
+    paintAccount();
+  }).catch(function(){ meState = 'error'; paintAccount(); });
+}
+loadAccount();
 $('osAcctD').addEventListener('click', function(){ openApp('account'); });
 $('osSetD').innerHTML = svgOf(P.gear, 19);
 $('osSetD').addEventListener('click', function(){ openSettings(); });
@@ -13079,8 +13180,7 @@ function openSettings(rebuild){
   var dr = deskRect();
   var el = document.createElement('div');
   el.className = 'os-win'; el.id = 'win-settings'; el.setAttribute('data-win', 'settings');
-  el.style.left = Math.max(10, Math.floor(dr.w / 2 - 300)) + 'px'; el.style.top = '70px';
-  el.style.width = Math.min(600, dr.w - 30) + 'px'; el.style.height = Math.min(620, dr.h - 40) + 'px';
+  setGeom(el, clampGeom({ l: Math.floor(dr.w / 2 - 300), t: dr.top + 26, w: Math.min(600, dr.w), h: Math.min(620, dr.h) }, dr));
   el.innerHTML = '<div class="os-win-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>Settings</b>'
     + '<button class="os-wbtn" data-wact="min" type="button" aria-label="minimize">' + svgOf(P.minus, 14) + '</button>'
     + '<button class="os-wbtn" data-wact="max" type="button" aria-label="maximize">' + svgOf(P.square, 13) + '</button>'
@@ -13090,7 +13190,7 @@ function openSettings(rebuild){
     + '<div class="os-rz ne" data-rz="ne"></div><div class="os-rz nw" data-rz="nw"></div><div class="os-rz se" data-rz="se"></div><div class="os-rz sw" data-rz="sw"></div>';
   el.querySelector('.os-win-body').appendChild(buildSettings());
   $('osWins').appendChild(el);
-  wins['settings'] = { el: el, ifr: null, min: false, max: false, prev: null };
+  wins['settings'] = { el: el, ifr: null, min: false, max: false, state: 'normal', snap: null, prev: null };
   el.addEventListener('pointerdown', function(){ focusWin('settings'); }, true);
   el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin('settings'); });
   el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax('settings'); });
@@ -13124,11 +13224,13 @@ document.addEventListener('keydown', function(e){
   }
 });
 window.addEventListener('resize', function(){
+  cancelPointerInteraction();
   var dr = deskRect();
   Object.keys(wins).forEach(function(id){
-    var el = wins[id].el;
-    if (el.offsetLeft > dr.w - 90) el.style.left = Math.max(0, dr.w - 120) + 'px';
-    if (el.offsetTop > dr.top + dr.h - 30) el.style.top = (dr.top + dr.h - 40) + 'px';
+    var w = wins[id], el = w.el;
+    if (w.state === 'max') setGeom(el, exactGeom(dr));
+    else if (w.state && w.state.indexOf('snap-') === 0) setGeom(el, exactGeom(dr, w.state.slice(5)));
+    else setGeom(el, clampGeom(geomOf(el), dr));
   });
 });
 /* ================= boot ================= */
