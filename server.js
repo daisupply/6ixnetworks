@@ -12491,6 +12491,49 @@ a{color:var(--os-acc)}
 .os-noscript{position:absolute;inset:auto 12px 70px 12px;background:var(--os-surface2);border:1px solid var(--os-border);border-radius:14px;padding:16px 18px;z-index:950;font-size:14px;line-height:1.55}
 #osRoot.os-nomotion *,#osRoot.os-nomotion *::before,#osRoot.os-nomotion *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.os-wall{transition:none}}
+.os-fs{position:absolute;top:44px;bottom:54px;left:0;right:0;z-index:250;background:var(--os-win);display:none;flex-direction:column}
+.os-fs.open{display:flex}
+.os-fs-bar{display:flex;align-items:center;gap:8px;padding:0 10px;height:44px;flex:0 0 44px;background:var(--os-winbar);border-bottom:1px solid var(--os-border);user-select:none}
+.os-fs-bar b{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-fs-body{flex:1;position:relative;background:var(--os-win)}
+.os-fs-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.os-lapp:focus-visible,.os-lrow:focus-visible,.os-mapp:focus-visible,.os-icon:focus-visible{outline:2px solid var(--os-acc);outline-offset:1px}
+.os-mhost{position:absolute;inset:0;z-index:600;background:var(--os-bg);display:none;flex-direction:column}
+.os-mhost.open{display:flex}
+.os-mbar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--sat, 0px)) 8px 6px;min-height:56px;background:var(--os-winbar);border-bottom:1px solid var(--os-border);flex:0 0 auto}
+.os-mbar .os-mbar-name{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.os-mbar .os-mbar-name b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-mbar button{width:44px;height:44px;flex:0 0 44px;border-radius:12px!important;border:1px solid var(--os-border);background:var(--os-panel);color:var(--os-tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.os-mviews{flex:1;position:relative;min-height:0}
+.os-mview{position:absolute;inset:0;display:none}
+.os-mview.on{display:block}
+.os-mview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.os-mswitch{position:absolute;inset:0;z-index:720;background:rgba(8,8,14,.86);backdrop-filter:blur(12px);display:none;flex-direction:column;padding:calc(14px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))}
+.os-mswitch.open{display:flex}
+.os-mswitch-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.os-mswitch-head b{font-size:17px}
+.os-mswitch-head button{width:40px;height:40px;border-radius:12px!important;border:1px solid var(--os-border);background:var(--os-panel);color:var(--os-tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.os-mswitch-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.os-mcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--os-border);background:var(--os-panel);color:var(--os-tx);cursor:pointer;min-height:56px}
+.os-mcard .os-ic{width:40px;height:40px;border-radius:11px;background:var(--os-chip);display:flex;align-items:center;justify-content:center;flex:0 0 40px}
+.os-mcard .nm{flex:1;min-width:0}
+.os-mcard .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-mcard .nm span{font-size:11.5px;color:var(--os-mut)}
+.os-mcard .tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--os-acc);border:1px solid var(--os-border);border-radius:999px;padding:3px 8px}
+.os-mcard .cx{width:36px;height:36px;flex:0 0 36px;border-radius:10px!important;border:1px solid var(--os-border);background:transparent;color:var(--os-mut);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.os-amrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--os-border)}
+.os-amrow:last-child{border-bottom:0}
+.os-amrow .os-ic{width:38px;height:38px;border-radius:10px;background:var(--os-chip);display:flex;align-items:center;justify-content:center;flex:0 0 38px}
+.os-amrow .inf{flex:1;min-width:0}
+.os-amrow .inf b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-amrow .inf span{display:block;font-size:11.5px;color:var(--os-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-amrow .chip{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--os-acc)}
+.os-amrow .os-btn{flex:0 0 auto}
+.os-filerow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--os-border);font-size:13px}
+.os-filerow:last-child{border-bottom:0}
+.os-filerow .fn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-filerow .fs2{color:var(--os-mut);font-size:11.5px}
+.os-kbd{display:inline-block;border:1px solid var(--os-border);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:11.5px;background:var(--os-panel);font-weight:600}
 </style>
 </head>
 <body>
@@ -12516,6 +12559,7 @@ a{color:var(--os-acc)}
     </section>
     <div class="os-icons" id="osIcons" aria-label="desktop applications"></div>
     <div id="osWins"></div>
+    <div id="osFsHost"></div>
     <div class="os-dragshield" id="osShield"></div>
     <nav class="os-taskbar" aria-label="taskbar">
       <button class="os-launch-btn" id="osLaunchBtn" type="button" aria-label="open launcher"><img src="/logo-blue-192.png?v=2" alt=""></button>
@@ -12553,6 +12597,19 @@ a{color:var(--os-acc)}
       <div class="os-msbar"><span id="osMSSearchIc"></span><input id="osMSInput" type="text" placeholder="Search apps" autocomplete="off" aria-label="Search apps"><button id="osMSClear" type="button" aria-label="clear search"></button><button id="osMSClose" type="button" aria-label="close search"></button></div>
       <div class="os-msresults" id="osMSResults"></div>
     </div>
+    <div class="os-mhost" id="osMHost">
+      <div class="os-mbar">
+        <button id="osMBack" type="button" aria-label="back"></button>
+        <span class="os-mbar-name"><span class="os-wic" id="osMBarIc"></span><b id="osMBarName"></b></span>
+        <button id="osMSwitchBtn" type="button" aria-label="app switcher"></button>
+        <button id="osMHomeBtn" type="button" aria-label="home"></button>
+      </div>
+      <div class="os-mviews" id="osMViews"></div>
+    </div>
+    <div class="os-mswitch" id="osMSwitch">
+      <div class="os-mswitch-head"><b>App switcher</b><button id="osMSwitchX" type="button" aria-label="close switcher"></button></div>
+      <div class="os-mswitch-list" id="osMSwitchList"></div>
+    </div>
   </div>
   <div class="os-notif" id="osNotif" hidden>
     <h3>Notifications</h3>
@@ -12560,7 +12617,7 @@ a{color:var(--os-acc)}
   </div>
   <div class="os-ctx" id="osCtx" hidden></div>
   <div class="os-sheet" id="osSheet">
-    <div class="os-win-bar"><span class="os-wic" id="osSheetIc"></span><b>Settings</b><button class="os-wbtn close" id="osSheetX" type="button" aria-label="close settings"></button></div>
+    <div class="os-win-bar"><span class="os-wic" id="osSheetIc"></span><b id="osSheetTitle">Settings</b><button class="os-wbtn close" id="osSheetX" type="button" aria-label="close settings"></button></div>
     <div id="osSheetBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
   </div>
   <div id="osSetHolder" hidden></div>
@@ -12618,56 +12675,91 @@ var P = {
   minus:'<line x1="5" y1="12" x2="19" y2="12"/>',
   square:'<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
   refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
-  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  spark:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  pkg:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  cube:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/>',
+  blox:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 9.5h5v5h-5z"/>',
+  tv:'<rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  video:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+  ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  back:'<polyline points="15 18 9 12 15 6"/>',
+  bookm:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  hist:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>'
 };
 function svgOf(inner, size){ return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
 /* fields: id, name, icon, route (null = OS panel), cat, win: 'win'|'full', desk, mob, dock (default-dock), dockOk (dock-eligible), pin (taskbar/launcher pinned), auth */
 var OS_APPS = [
-  { id:'explore', name:'Explore', icon:P.compass, route:'/explore', cat:'Discover', win:'win', desk:1, mob:1, pin:1 },
-  { id:'proxy', name:'Proxy', icon:P.send, route:'/go', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1 },
-  { id:'games', name:'Games', icon:P.pad, route:'/gs', cat:'Play', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
-  { id:'chat', name:'6ixChat', icon:P.chat, route:'/chat', cat:'Social', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
-  { id:'music', name:'Music', icon:P.music, route:'/music', cat:'Media', win:'win', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
-  { id:'movies', name:'Movies', icon:P.film, route:'/movies', cat:'Media', win:'full', desk:1, mob:1, dockOk:1 },
-  { id:'vid', name:'6ixTube', icon:P.tube, route:'/yt', cat:'Media', win:'full', desk:0, mob:1, dockOk:1 },
-  { id:'tiktok', name:'TikTok Feed', icon:P.note, route:'/tiktok', cat:'Media', win:'full', desk:0, mob:1 },
-  { id:'study', name:'Study', icon:P.book, route:'/study', cat:'Learn', win:'win', desk:1, mob:1, pin:1 },
-  { id:'hw', name:'Homework Help', icon:P.pen, route:'/hw', cat:'Learn', win:'win', desk:1, mob:1, auth:1 },
-  { id:'learn', name:'Learn', icon:P.cap, route:'/learn', cat:'Learn', win:'win', desk:0, mob:1 },
-  { id:'tools', name:'Tools', icon:P.tool, route:'/tools', cat:'Tools', win:'win', desk:1, mob:1, pin:1 },
-  { id:'calculator', name:'Calculator', icon:P.calc, route:'/calculator', cat:'Tools', win:'win', desk:0, mob:1 },
-  { id:'converter', name:'Converter', icon:P.conv, route:'/converter', cat:'Tools', win:'win', desk:0, mob:1 },
-  { id:'texttools', name:'Text Tools', icon:P.type, route:'/text-tools', cat:'Tools', win:'win', desk:0, mob:1 },
-  { id:'notes', name:'Notes', icon:P.file, route:'/notes', cat:'Tools', win:'win', desk:0, mob:1 },
-  { id:'timer', name:'Timer', icon:P.clock, route:'/timer', cat:'Tools', win:'win', desk:0, mob:1 },
-  { id:'ai', name:'Six AI', icon:P.cpu, route:'/ai', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1 },
-  { id:'apps', name:'Apps', icon:P.grid, route:'/apps', cat:'Play', win:'full', desk:0, mob:1 },
-  { id:'sites', name:'Sites', icon:P.layout, route:'/sites', cat:'Discover', win:'full', desk:0, mob:0 },
-  { id:'news', name:'News', icon:P.news, route:'/news', cat:'Media', win:'win', desk:0, mob:1 },
-  { id:'requests', name:'Game Requests', icon:P.inbox, route:'/requests', cat:'Play', win:'win', desk:0, mob:1 },
-  { id:'people', name:'People', icon:P.users, route:'/people', cat:'Social', win:'win', desk:0, mob:1 },
-  { id:'party', name:'Watch Party', icon:P.playc, route:'/party', cat:'Social', win:'full', desk:0, mob:1 },
-  { id:'confess', name:'Confessions', icon:P.msg, route:'/confess', cat:'Social', win:'win', desk:0, mob:1 },
-  { id:'vault', name:'Vault', icon:P.lock, route:'/vault', cat:'Tools', win:'win', desk:0, mob:0 },
-  { id:'download', name:'Downloads', icon:P.dl, route:'/download', cat:'Tools', win:'full', desk:0, mob:0 },
-  { id:'world', name:'World', icon:P.globe, route:'/world', cat:'Play', win:'full', desk:1, mob:1, dockOk:1 },
-  { id:'space', name:'Space', icon:P.moon, route:'/space', cat:'Learn', win:'full', desk:0, mob:1 },
-  { id:'status', name:'Status', icon:P.act, route:'/status', cat:'System', win:'win', desk:0, mob:0 },
-  { id:'byod', name:'BYOD', icon:P.link, route:'/byod', cat:'System', win:'win', desk:0, mob:0, auth:1 },
-  { id:'linkgen', name:'Link Doors', icon:P.share, route:'/linkgen', cat:'System', win:'full', desk:0, mob:0 },
-  { id:'account', name:'Account', icon:P.user, route:'/account', cat:'System', win:'win', desk:1, mob:1, dockOk:1, auth:1 },
-  { id:'customize', name:'Customize', icon:P.sliders, route:'/customize', cat:'System', win:'full', desk:0, mob:1 },
-  { id:'help', name:'Help', icon:P.help, route:'/help', cat:'System', win:'win', desk:0, mob:1 },
-  { id:'about', name:'About', icon:P.info, route:'/about', cat:'System', win:'win', desk:0, mob:0 },
-  { id:'settings', name:'Settings', icon:P.gear, route:null, cat:'System', win:'panel', desk:1, mob:1, pin:1 }
+  { id:'explore', name:'Explore', icon:'grid', route:'/explore', cat:'Discover', win:'win', desk:1, mob:1, pin:1, desc:'See everything on 6ixNetworks in one place.' },
+  { id:'proxy', name:'Proxy', icon:'globe', route:'/search', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1, desc:'Browse the web through the 6ix proxy.' },
+  { id:'categories', name:'Categories', icon:'grid', route:'/categories', cat:'Discover', win:'win', mob:1, desc:'Browse everything by category.' },
+  { id:'featured', name:'Featured', icon:'bookm', route:'/featured', cat:'Discover', win:'win', mob:1, desc:'Featured picks from Six.' },
+  { id:'ai', name:'Six AI', icon:'spark2', route:'/ai', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1, auth:1, desc:'Chat with Six, the built-in AI.' },
+  { id:'sites', name:'6ix Sites', icon:'layout', route:'/sites', cat:'Create', win:'full', mob:0, desc:'Build and publish your own sites.' },
+  { id:'forge', name:'Forge', icon:'spark', route:'/forge', cat:'Create', win:'full', mob:0, auth:1, desc:'Forge games with AI.' },
+  { id:'games', name:'Games', icon:'playc', route:'/gs', cat:'Play', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1, desc:'The full game catalog.' },
+  { id:'apps', name:'Apps', icon:'grid', route:'/apps', cat:'Play', win:'full', mob:1, desc:'The app catalog and APK vault.' },
+  { id:'apks', name:'APK Vault', icon:'pkg', route:'/apks', cat:'Play', win:'win', mob:1, desc:'Download Android APKs.' },
+  { id:'blox', name:'6ixBlox', icon:'blox', route:'/blox', cat:'Play', win:'full', mob:1, desc:'Roblox through the network.' },
+  { id:'emu', name:'Emulator', icon:'tv', route:'/emu', cat:'Play', win:'full', mob:1, desc:'Play retro games in the emulator.' },
+  { id:'world', name:'World', icon:'globe', route:'/world', cat:'Play', win:'full', desk:1, mob:1, dockOk:1, allow:'pointer-lock', desc:'The 2D world. Hang out and explore.' },
+  { id:'world3d', name:'World 3D', icon:'cube', route:'/world3d', cat:'Play', win:'full', mob:1, allow:'pointer-lock', desc:'Moonfall Town in 3D.' },
+  { id:'requests', name:'Game Requests', icon:'mail', route:'/requests', cat:'Play', win:'win', mob:1, desc:'Ask for games and vote on requests.' },
+  { id:'music', name:'Music', icon:'music', route:'/music', cat:'Media', win:'win', desk:1, mob:1, dock:1, dockOk:1, pin:1, desc:'Songs, albums and playlists.' },
+  { id:'movies', name:'Movies', icon:'film', route:'/movies', cat:'Media', win:'full', desk:1, mob:1, dockOk:1, desc:'6ixFlix. Movies and shows.' },
+  { id:'vid', name:'6ixTube', icon:'playc', route:'/yt', cat:'Media', win:'full', mob:1, dockOk:1, desc:'6ixTube videos, shorts and uploads.' },
+  { id:'tiktok', name:'TikTok', icon:'music', route:'/tiktok', cat:'Media', win:'full', mob:1, desc:'The TikTok-style feed.' },
+  { id:'entertainment', name:'Entertainment', icon:'star', route:'/entertainment', cat:'Media', win:'win', mob:1, desc:'Movies, music and video in one hub.' },
+  { id:'news', name:'News', icon:'news', route:'/news', cat:'Media', win:'win', mob:1, desc:'Headlines and stories.' },
+  { id:'chat', name:'Chat', icon:'chat', route:'/chat', cat:'Social', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1, auth:1, allow:'microphone', desc:'Messages, rooms and DMs.' },
+  { id:'calls', name:'Calls', icon:'phone', route:'/chat/call', cat:'Social', win:'full', mob:1, dockOk:1, auth:1, allow:'camera; microphone', desc:'Voice and video calls.' },
+  { id:'vidchat', name:'6ixVid', icon:'video', route:'/vid', cat:'Social', win:'full', mob:1, allow:'camera; microphone', desc:'Random video chat.' },
+  { id:'people', name:'People', icon:'users', route:'/people', cat:'Social', win:'win', mob:1, desc:'Find people and friends.' },
+  { id:'party', name:'Watch Party', icon:'users', route:'/party', cat:'Social', win:'full', mob:1, desc:'Watch videos together in sync.' },
+  { id:'confess', name:'Confessions', icon:'heart', route:'/confess', cat:'Social', win:'win', mob:1, desc:'The anonymous confessions board.' },
+  { id:'study', name:'Study', icon:'book', route:'/study', cat:'Learn', win:'win', desk:1, mob:1, pin:1, desc:'Study guides and focus tools.' },
+  { id:'hw', name:'Homework Help', icon:'hw', route:'/hw', cat:'Learn', win:'win', desk:1, mob:1, auth:1, desc:'AI homework help.' },
+  { id:'learn', name:'Learn', icon:'booko', route:'/learn', cat:'Learn', win:'win', mob:1, desc:'Lessons and learning paths.' },
+  { id:'focus', name:'Focus', icon:'target', route:'/focus', cat:'Learn', win:'win', mob:1, desc:'A distraction-free focus timer.' },
+  { id:'space', name:'Space', icon:'moon', route:'/space', cat:'Learn', win:'full', mob:1, desc:'A calm ambient space.' },
+  { id:'tools', name:'Tools', icon:'wrench', route:'/tools', cat:'Tools', win:'win', desk:1, mob:1, pin:1, desc:'Everyday tools in one panel.' },
+  { id:'calculator', name:'Calculator', icon:'calc', route:'/calculator', cat:'Tools', win:'win', mob:1, desc:'A quick calculator.' },
+  { id:'converter', name:'Converter', icon:'conv', route:'/converter', cat:'Tools', win:'win', mob:1, desc:'Convert units and currencies.' },
+  { id:'texttools', name:'Text Tools', icon:'note', route:'/text-tools', cat:'Tools', win:'win', mob:1, desc:'Clean up, count and transform text.' },
+  { id:'notes', name:'Notes', icon:'note', route:'/notes', cat:'Tools', win:'win', mob:1, desc:'Notes that stay in this browser.' },
+  { id:'timer', name:'Timer', icon:'timer', route:'/timer', cat:'Tools', win:'win', mob:1, desc:'Timers and countdowns.' },
+  { id:'productivity', name:'Productivity', icon:'zap', route:'/productivity', cat:'Tools', win:'win', mob:1, desc:'Get things done. All the work tools.' },
+  { id:'vault', name:'Vault', icon:'lock', route:'/vault', cat:'Tools', win:'win', mob:0, desc:'Your locked vault.' },
+  { id:'download', name:'Downloader', icon:'down', route:'/download', cat:'Tools', win:'full', mob:0, desc:'Grab files from links.' },
+  { id:'account', name:'Account', icon:'user', route:'/account', cat:'System', win:'win', desk:1, mob:1, dockOk:1, auth:1, desc:'Your profile and account settings.' },
+  { id:'customize', name:'Customize', icon:'spark2', route:'/customize', cat:'System', win:'full', mob:1, desc:'Themes, colors and your look.' },
+  { id:'appmgr', name:'App Manager', icon:'layers', route:null, cat:'System', win:'panel', desk:1, mob:1, desc:'See what is running, pin apps, manage everything.' },
+  { id:'files', name:'Files', icon:'folder', route:null, cat:'System', win:'panel', mob:1, desc:'Your site files and browser storage.' },
+  { id:'updates', name:'Updates', icon:'hist', route:'/updates', cat:'System', win:'win', mob:0, desc:'What changed, release by release.' },
+  { id:'status', name:'Status', icon:'act', route:'/status', cat:'System', win:'win', mob:0, desc:'Is everything up? Live status.' },
+  { id:'byod', name:'BYOD', icon:'globe', route:'/byod', cat:'System', win:'win', mob:0, auth:1, desc:'Bring your own domain.' },
+  { id:'linkgen', name:'Link Gen', icon:'refresh', route:'/linkgen', cat:'System', win:'full', mob:0, desc:'Generate fresh 6ix links.' },
+  { id:'help', name:'Help', icon:'info', route:'/help', cat:'System', win:'win', mob:1, desc:'Guides and answers.' },
+  { id:'about', name:'About', icon:'info', route:'/about', cat:'System', win:'win', mob:0, desc:'What 6ixNetworks is.' },
+  { id:'admin', name:'Owner Dashboard', icon:'shield', route:'/admin', cat:'System', win:'full', mob:1, perm:'owner', desc:'Owner dashboard. Users, roles and site controls.' },
+  { id:'mod', name:'Mod Dashboard', icon:'eye', route:'/mod', cat:'System', win:'full', mob:1, perm:'mod', desc:'Moderator dashboard. Reports and actions.' },
+  { id:'settings', name:'Settings', icon:'gear', route:null, cat:'System', win:'panel', desk:1, mob:1, pin:1, desc:'6ixOS preferences.' }
 ];
 var APP_BY_ID = {};
 OS_APPS.forEach(function(a){ APP_BY_ID[a.id] = a; });
-var CATS = ['Discover','Play','Media','Social','Learn','Tools','System'];
+var CATS = ['Discover','Create','Play','Media','Social','Learn','Tools','System'];
 /* ================= prefs / state ================= */
 var WALLPAPERS = [ ['wp-violet','Violet'], ['wp-black','Black Glow'], ['wp-abstract','Abstract'], ['wp-light','Light'], ['wp-nebula','Nebula'] ];
 var ACCENTS = ['#8B78FF','#5F8EFF','#2DD4BF','#45C98A','#E9B65B','#F472B6'];
-var DEF_PREFS = { theme:'dark', wallpaper:'wp-violet', accent:'#8B78FF', motion:0, welcome:1, showIcons:1, clock24:0, taskAlign:'left', dock:['chat','games','music','proxy'], notifBanner:1, notifFeed:1 };
+var DEF_PREFS = { theme:'dark', wallpaper:'wp-violet', accent:'#8B78FF', motion:0, welcome:1, showIcons:1, clock24:0, taskAlign:'left', dock:['chat','games','music','proxy'], notifBanner:1, notifFeed:1, pins:null };
 var OS_THEMES = ['dark','light','system'];
 var OS_TASK_ALIGNS = ['left','center'];
 function osIsRecord(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -12696,6 +12788,7 @@ function sanitizePrefs(raw){
   else if (s.clockFormat === 12 || s.clockFormat === '12') out.clock24 = 0;
   var dock = osStringList(s.dock, function(id){ var a = APP_BY_ID[id]; return !!a && !!a.dockOk; }, 4, false);
   out.dock = dock.length ? dock : DEF_PREFS.dock.slice();
+  out.pins = Array.isArray(s.pins) ? osStringList(s.pins, function(id){ return !!APP_BY_ID[id]; }, 12, false) : null;
   return out;
 }
 function loadPrefs(){ try { return sanitizePrefs(JSON.parse(localStorage.getItem('sixos_prefs') || 'null')); } catch(e){ return sanitizePrefs(null); } }
@@ -12739,7 +12832,7 @@ function selectDeskIcon(btn){
 }
 function renderDeskIcons(){
   var box = $('osIcons'); box.innerHTML = '';
-  OS_APPS.filter(function(a){ return a.desk; }).forEach(function(a){
+  OS_APPS.filter(function(a){ return a.desk && appVisible(a); }).forEach(function(a){
     var b = iconBtn(a, 'os-icon');
     b.setAttribute('tabindex', '0');
     b.setAttribute('aria-label', a.name + ' application');
@@ -12754,7 +12847,7 @@ function renderDeskIcons(){
 }
 function renderTaskbar(){
   var pin = $('osTaskPin'); pin.innerHTML = '';
-  OS_APPS.filter(function(a){ return a.pin; }).forEach(function(a){
+  effectivePinApps().forEach(function(a){
     var b = document.createElement('button'); b.type = 'button'; b.className = 'os-tapp'; b.setAttribute('data-taskapp', a.id);
     b.innerHTML = svgOf(a.icon, 19) + '<span>' + a.name + '</span><i class="os-dot"></i>';
     b.addEventListener('click', function(){ taskbarTap(a.id); });
@@ -12764,21 +12857,32 @@ function renderTaskbar(){
 }
 function syncTaskOpen(){
   var box = $('osTaskOpen'); box.innerHTML = '';
-  Object.keys(wins).forEach(function(id){
+  var pinIds = effectivePins();
+  function markPinned(id, open, active){
+    var p = document.querySelector('[data-taskapp="' + id + '"]');
+    if (p) { p.classList.toggle('open', !!open); p.classList.toggle('active', !!active); }
+  }
+  var seen = {};
+  Object.keys(wins).concat(Object.keys(fsApps)).forEach(function(id){
+    if (seen[id]) return; seen[id] = true;
     var a = APP_BY_ID[id]; if (!a) return;
-    if (a.pin) { var p = document.querySelector('[data-taskapp="' + id + '"]'); if (p) { p.classList.add('open'); p.classList.toggle('active', activeId === id && !wins[id].min); } return; }
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'os-tapp open' + (activeId === id && !wins[id].min ? ' active' : '');
-    b.setAttribute('data-taskapp', id);
-    b.innerHTML = svgOf(a.icon, 19) + '<span>' + a.name + '</span><i class="os-dot"></i>';
+    var isFs = !wins[id] && !!fsApps[id];
+    var active = isFs ? (fsActiveId === id) : (activeId === id && !wins[id].min);
+    if (pinIds.indexOf(id) >= 0 && document.querySelector('[data-taskapp="' + id + '"]')) { markPinned(id, true, active); return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'os-task-open' + (active ? ' active' : '');
+    b.setAttribute('data-taskopen', id);
+    b.innerHTML = svgOf(a.icon, 15) + '<span>' + a.name + '</span>';
     b.addEventListener('click', function(){ taskbarTap(id); });
     box.appendChild(b);
   });
-  OS_APPS.filter(function(a){ return a.pin && !wins[a.id]; }).forEach(function(a){ var p = document.querySelector('[data-taskapp="' + a.id + '"]'); if (p) { p.classList.remove('open'); p.classList.remove('active'); } });
+  effectivePinApps().forEach(function(a){ if (!seen[a.id]) markPinned(a.id, false, false); });
 }
 function taskbarTap(id){
   var w = wins[id];
-  if (!w) { openApp(id); return; }
-  if (activeId === id && !w.min) { minWin(id); } else { restoreWin(id); }
+  if (w) { if (activeId === id && !w.min) { minWin(id); } else { restoreWin(id); } return; }
+  if (fsApps[id]) { if (fsActiveId === id) { navBack(); } else { fsShow(id); navPush('app', id); } return; }
+  openApp(id);
 }
 /* ================= launcher ================= */
 var launcherOpen = false;
@@ -12792,7 +12896,7 @@ function renderLauncher(){
   var q = ($('osLSearch').value || '').trim().toLowerCase();
   var body = $('osLBody'); body.innerHTML = '';
   if (q) {
-    var hits = OS_APPS.filter(function(a){ return a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0; });
+    var hits = OS_APPS.filter(function(a){ return appVisible(a) && (a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0 || (a.desc || '').toLowerCase().indexOf(q) >= 0); });
     if (!hits.length) { body.innerHTML = '<div class="os-lempty">No apps match &ldquo;' + q.replace(/</g, '') + '&rdquo;</div>'; return; }
     var list = document.createElement('div'); list.className = 'os-llist';
     hits.forEach(function(a){ list.appendChild(appRow(a)); });
@@ -12800,22 +12904,22 @@ function renderLauncher(){
   }
   function sec(title){ var d = document.createElement('div'); d.className = 'os-lsec'; d.textContent = title; body.appendChild(d); }
   function grid(apps){ var g = document.createElement('div'); g.className = 'os-lgrid'; apps.forEach(function(a){ var b = iconBtn(a, 'os-lapp'); b.querySelector('.os-ic').innerHTML = svgOf(a.icon, 22); b.addEventListener('click', function(){ closeLauncher(); openApp(a.id); }); g.appendChild(b); }); body.appendChild(g); }
-  sec('Pinned'); grid(OS_APPS.filter(function(a){ return a.pin; }));
-  if (recents.length) { sec('Recent'); grid(recents.map(function(id){ return APP_BY_ID[id]; }).filter(Boolean)); }
-  CATS.forEach(function(c){ var apps = OS_APPS.filter(function(a){ return a.cat === c; }); if (apps.length) { sec(c); grid(apps); } });
+  sec('Pinned'); grid(effectivePinApps());
+  if (recents.length) { sec('Recent'); grid(recents.map(function(id){ return APP_BY_ID[id]; }).filter(function(a){ return a && appVisible(a); })); }
+  CATS.forEach(function(c){ var apps = OS_APPS.filter(function(a){ return a.cat === c && appVisible(a); }); if (apps.length) { sec(c); grid(apps); } });
 }
-function openLauncher(){ launcherOpen = true; $('osLauncher').hidden = false; $('osLaunchBtn').classList.add('on'); renderLauncher(); setTimeout(function(){ try { $('osLSearch').focus(); } catch(e){} }, 30); }
-function closeLauncher(){ launcherOpen = false; $('osLauncher').hidden = true; $('osLaunchBtn').classList.remove('on'); }
-$('osLaunchBtn').addEventListener('click', function(e){ e.stopPropagation(); launcherOpen ? closeLauncher() : openLauncher(); });
+function openLauncher(fromNav){ launcherOpen = true; $('osLauncher').hidden = false; $('osLaunchBtn').classList.add('on'); renderLauncher(); if (!fromNav) navPush('launcher'); setTimeout(function(){ try { $('osLSearch').focus(); } catch(e){} }, 30); }
+function closeLauncher(){ launcherOpen = false; $('osLauncher').hidden = true; $('osLaunchBtn').classList.remove('on'); if (navState.view === 'launcher') navState = { os:1, view:'home', app:null }; }
+$('osLaunchBtn').addEventListener('click', function(e){ e.stopPropagation(); launcherOpen ? navBack() : openLauncher(); });
 $('osLSearch').addEventListener('input', renderLauncher);
 $('osLAccount').innerHTML = svgOf(P.user, 16) + '<span id="osLAccountTx">Account</span>';
 $('osLAccount').addEventListener('click', function(){ closeLauncher(); openApp('account'); });
 $('osLSettings').innerHTML = svgOf(P.gear, 16) + '<span>Settings</span>';
-$('osLSettings').addEventListener('click', function(){ closeLauncher(); openSettings(); });
+$('osLSettings').addEventListener('click', function(){ closeLauncher(); openPanel('settings'); });
 /* ================= mobile ================= */
 function renderMobile(){
   var g = $('osMGrid'); g.innerHTML = '';
-  OS_APPS.filter(function(a){ return a.mob; }).forEach(function(a){
+  OS_APPS.filter(function(a){ return a.mob && appVisible(a); }).forEach(function(a){
     var b = iconBtn(a, 'os-mapp');
     b.addEventListener('click', function(){ openApp(a.id); });
     g.appendChild(b);
@@ -12832,13 +12936,13 @@ function renderDock(){
 function renderMSearch(){
   var q = ($('osMSInput').value || '').trim().toLowerCase();
   var box = $('osMSResults'); box.innerHTML = '';
-  var hits = OS_APPS.filter(function(a){ return !q || a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0; });
+  var hits = OS_APPS.filter(function(a){ return appVisible(a) && (!q || a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0 || (a.desc || '').toLowerCase().indexOf(q) >= 0); });
   if (!hits.length) { box.innerHTML = '<div class="os-lempty">No apps match your search.</div>'; return; }
   hits.forEach(function(a){ box.appendChild(appRow(a)); });
 }
-$('osMSearchBtn').addEventListener('click', function(){ $('osMSearch').classList.add('open'); renderMSearch(); setTimeout(function(){ try { $('osMSInput').focus(); } catch(e){} }, 30); });
+$('osMSearchBtn').addEventListener('click', function(){ openMSearch(); });
 $('osMSClose').innerHTML = svgOf(P.x, 15);
-$('osMSClose').addEventListener('click', function(){ $('osMSearch').classList.remove('open'); });
+$('osMSClose').addEventListener('click', function(){ navBack(); });
 $('osMSClear').innerHTML = svgOf(P.minus, 15);
 $('osMSClear').addEventListener('click', function(){ $('osMSInput').value = ''; renderMSearch(); try { $('osMSInput').focus(); } catch(e){} });
 $('osMSInput').addEventListener('input', renderMSearch);
@@ -12848,11 +12952,12 @@ $('osLSearchIc').innerHTML = svgOf(P.search, 17);
 /* ================= open apps ================= */
 function openApp(id){
   var a = APP_BY_ID[id]; if (!a) return;
+  if (!appVisible(a)) return;
   pushRecent(id);
-  if (id === 'settings') { openSettings(); return; }
-  if (isMob()) { location.href = a.route; return; }
+  if (a.win === 'panel') { openPanel(id); return; }
+  if (isMob()) { openMobileApp(id); return; }
   if (a.win === 'win') { openWin(a); return; }
-  location.href = a.route;
+  openFs(a);
 }
 /* ================= window manager ================= */
 var wins = {}, zTop = 100, activeId = null, winSeq = 0;
@@ -12917,6 +13022,7 @@ function focusWin(id){
   syncTaskOpen();
 }
 function openWin(a){
+  fsHide();
   if (wins[a.id]) { restoreWin(a.id); return; }
   var dr = deskRect();
   var el = document.createElement('div');
@@ -13106,6 +13212,8 @@ function toggleNotif(force){
 ['osBellD','osBellT','osBellM'].forEach(function(id){ var b = $(id); if (b) { b.innerHTML = svgOf(P.bell, 19) + '<span class="os-badge"></span>'; b.addEventListener('click', function(e){ e.stopPropagation(); toggleNotif(); }); } });
 /* ================= account ================= */
 var meState = 'loading';
+var meRole = 'anon';
+var restorePending = false;
 function paintAccount(){
   var tx = meState === 'in' && meUser ? meUser : 'Account';
   var lt = $('osLAccountTx'); if (lt) lt.textContent = tx;
@@ -13126,14 +13234,20 @@ function loadAccount(){
   meState = 'loading'; paintAccount();
   fetch('/auth/me').then(function(r){ if (!r.ok) throw new Error('account check failed'); return r.json(); }).then(function(o){
     if (!o || typeof o.user === 'undefined') throw new Error('account check failed');
-    if (o.user) { meState = 'in'; meUser = String(o.user); } else { meState = 'out'; meUser = ''; }
+    if (o.user) { meState = 'in'; meUser = String(o.user); } else { meState = 'out'; meUser = ''; meRole = 'anon'; }
     paintAccount();
+    if (meState === 'in') {
+      fetch('/api/admin/state').then(function(r){ return r.json(); }).then(function(st){
+        meRole = (st && st.role) ? String(st.role) : 'user';
+        applyRoleVisibility();
+      }).catch(function(){ meRole = 'user'; applyRoleVisibility(); });
+    } else { applyRoleVisibility(); }
   }).catch(function(){ meState = 'error'; paintAccount(); });
 }
 loadAccount();
 $('osAcctD').addEventListener('click', function(){ openApp('account'); });
 $('osSetD').innerHTML = svgOf(P.gear, 19);
-$('osSetD').addEventListener('click', function(){ openSettings(); });
+$('osSetD').addEventListener('click', function(){ openPanel('settings'); });
 $('osSheetIc').innerHTML = svgOf(P.gear, 17);
 $('osSheetX').innerHTML = svgOf(P.x, 14);
 $('osWelcomeX').innerHTML = svgOf(P.x, 14);
@@ -13209,6 +13323,26 @@ function buildSettings(){
   h('Notifications');
   body.appendChild(checkRow('Show site announcements', prefs.notifBanner, function(v){ prefs.notifBanner = v ? 1 : 0; savePrefs(); loadNotifs(); }));
   body.appendChild(checkRow('Show site activity', prefs.notifFeed, function(v){ prefs.notifFeed = v ? 1 : 0; savePrefs(); loadNotifs(); }));
+  h('Privacy');
+  var pv = document.createElement('div'); pv.className = 'row';
+  var pva = document.createElement('a'); pva.className = 'os-btn'; pva.href = '/privacy'; pva.textContent = 'Open the privacy page'; pv.appendChild(pva); body.appendChild(pv);
+  var pvn = document.createElement('p'); pvn.className = 'muted'; pvn.textContent = '6ixOS stores its settings, recents and pins only in this browser on this device. Your OS layout is never sent anywhere.'; body.appendChild(pvn);
+  var pvr = document.createElement('div'); pvr.className = 'row';
+  var pvb = document.createElement('button'); pvb.type = 'button'; pvb.className = 'os-btn danger'; pvb.textContent = 'Clear 6ixOS browser data';
+  pvb.addEventListener('click', function(){
+    var kill = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sixos_') === 0) kill.push(k); } kill.forEach(function(k){ localStorage.removeItem(k); }); } catch(e){}
+    location.reload();
+  });
+  pvr.appendChild(pvb); body.appendChild(pvr);
+  h('Keyboard shortcuts');
+  var scuts = [ ['Ctrl / Cmd + K', 'Open the launcher (desktop) or search (mobile)'], ['Esc', 'Close the open panel, or step back one view'], ['Arrow keys', 'Move through launcher and search results'], ['Enter', 'Open the focused app'], ['Double-click', 'Open a desktop shortcut'] ];
+  scuts.forEach(function(sc){
+    var r = document.createElement('div'); r.className = 'row';
+    var l = document.createElement('label'); var kb = document.createElement('span'); kb.className = 'os-kbd'; kb.textContent = sc[0]; l.appendChild(kb); r.appendChild(l);
+    var d = document.createElement('span'); d.className = 'muted'; d.textContent = sc[1]; r.appendChild(d);
+    body.appendChild(r);
+  });
   h('Reset');
   var db = document.createElement('div'); db.className = 'row';
   var dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'os-btn danger'; dBtn.textContent = 'Reset all 6ixOS settings to defaults';
@@ -13226,10 +13360,7 @@ function settingsWinClose(){
 }
 function openSettings(rebuild){
   if (isMob()) {
-    var sheet = $('osSheet');
-    var body = buildSettings();
-    var sb = $('osSheetBody'); sb.innerHTML = ''; sb.appendChild(body);
-    sheet.classList.add('open');
+    openSheet('Settings', svgOf(P.gear, 17), buildSettings(), 'settings');
     paintAccount();
     return;
   }
@@ -13261,7 +13392,7 @@ function openSettings(rebuild){
   syncTaskOpen();
   paintAccount();
 }
-$('osSheetX').addEventListener('click', function(){ $('osSheet').classList.remove('open'); });
+$('osSheetX').addEventListener('click', function(){ navBack(); });
 /* ================= global dismissal ================= */
 document.addEventListener('pointerdown', function(e){
   var t = e.target;
@@ -13271,15 +13402,16 @@ document.addEventListener('pointerdown', function(e){
 }, true);
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape') {
+    if (navState.view !== 'home') { navBack(); return; }
     if (launcherOpen) closeLauncher();
     if (ctxOpen) closeCtx();
     if (notifOpenState) toggleNotif(false);
-    $('osMSearch').classList.remove('open');
-    $('osSheet').classList.remove('open');
+    closeMSearch();
+    closeSheet();
   }
   if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
     e.preventDefault();
-    if (isMob()) { $('osMSearch').classList.add('open'); renderMSearch(); } else { launcherOpen ? closeLauncher() : openLauncher(); }
+    if (isMob()) { if (navState.view === 'search') navBack(); else openMSearch(); } else { launcherOpen ? navBack() : openLauncher(); }
   }
 });
 window.addEventListener('resize', function(){
@@ -13292,11 +13424,478 @@ window.addEventListener('resize', function(){
     else setGeom(el, clampGeom(geomOf(el), dr));
   });
 });
+/* ================= arch: roles, pins, navigation, hosts, panels ================= */
+var sheetAppId = null;
+function appVisible(a){
+  if (!a) return false;
+  if (a.perm === 'owner') return meRole === 'owner';
+  if (a.perm === 'mod') return meRole === 'owner' || meRole === 'moderator';
+  return true;
+}
+function applyRoleVisibility(){
+  renderDeskIcons();
+  renderTaskbar();
+  renderMobile();
+  if (launcherOpen) renderLauncher();
+  if (restorePending) { restorePending = false; restoreOpenApp(); }
+}
+function effectivePins(){
+  if (Array.isArray(prefs.pins)) return prefs.pins.slice();
+  return OS_APPS.filter(function(a){ return a.pin; }).map(function(a){ return a.id; });
+}
+function effectivePinApps(){
+  return effectivePins().map(function(id){ return APP_BY_ID[id]; }).filter(function(a){ return a && appVisible(a); });
+}
+function isPinned(id){ return effectivePins().indexOf(id) >= 0; }
+function togglePin(id){
+  var p = effectivePins();
+  var ix = p.indexOf(id);
+  if (ix >= 0) p.splice(ix, 1); else p.push(id);
+  prefs.pins = p; savePrefs(); renderTaskbar();
+}
+function persistOpen(id){ try { localStorage.setItem('sixos_open', JSON.stringify({ app: id })); } catch(e){} }
+function clearPersistIf(id){
+  try { var r = JSON.parse(localStorage.getItem('sixos_open') || 'null'); if (r && r.app === id) localStorage.removeItem('sixos_open'); } catch(e){}
+}
+function restoreOpenApp(){
+  var rec = null;
+  try { rec = JSON.parse(localStorage.getItem('sixos_open') || 'null'); } catch(e){}
+  if (!rec || !rec.app) return;
+  var a = APP_BY_ID[rec.app];
+  if (!a || a.win !== 'full') return;
+  if (a.perm && meRole === 'anon') { restorePending = true; return; }
+  if (!appVisible(a)) return;
+  if (isMob()) openMobileApp(a.id, true); else openFs(a, true);
+  navState = { os:1, view:'app', app:a.id };
+  try { history.replaceState(navState, ''); } catch(e){}
+}
+/* ---- history model: one entry per view transition; Back unwinds one level ---- */
+var navState = { os:1, view:'home', app:null };
+var navDepth = 0;
+function navPush(view, app){
+  var s = { os:1, view:view, app:app || null };
+  if (navState.view === s.view && navState.app === s.app) { navState = s; return; }
+  navState = s;
+  navDepth++;
+  try { history.pushState(s, ''); } catch(e){}
+}
+function closeViewUI(v){
+  if (v === 'launcher') closeLauncher();
+  else if (v === 'search') closeMSearch();
+  else if (v === 'switcher') closeSwitcher();
+  else if (v === 'sheet') closeSheet();
+  else if (v === 'app') { fsHide(); mHideOnly(); }
+}
+function navBack(){
+  var v = navState.view;
+  if (v === 'home') return;
+  closeViewUI(v);
+  if (navDepth > 0) { try { history.back(); } catch(e){} }
+  else { navState = { os:1, view:'home', app:null }; try { history.replaceState(navState, ''); } catch(e){} }
+}
+function closeAllViews(){
+  closeSwitcher();
+  closeMSearch();
+  closeSheet();
+  if (launcherOpen) closeLauncher();
+  if (notifOpenState) toggleNotif(false);
+  if (ctxOpen) closeCtx();
+  fsHide();
+  mHideOnly();
+}
+function showAppView(id){
+  var a = APP_BY_ID[id];
+  if (!a) { closeAllViews(); return; }
+  if (a.win === 'panel') { openPanel(id, true); return; }
+  if (isMob()) { openMobileApp(id, true); return; }
+  if (a.win === 'win') { fsHide(); openWin(a); return; }
+  openFs(a, true);
+}
+function applyNav(s){
+  navState = s;
+  if (s.view === 'app' && s.app && APP_BY_ID[s.app]) { showAppView(s.app); return; }
+  if (s.view === 'switcher') { mHideOnly(); renderSwitcher(); $('osMSwitch').classList.add('open'); return; }
+  if (s.view === 'search') { mHideOnly(); $('osMSearch').classList.add('open'); renderMSearch(); return; }
+  if (s.view === 'sheet' && s.app) { fsHide(); mHideOnly(); closeSwitcher(); closeMSearch(); if (launcherOpen) closeLauncher(); openPanel(s.app, true); return; }
+  if (s.view === 'launcher') { if (!isMob() && !launcherOpen) openLauncher(true); return; }
+  closeAllViews();
+}
+window.addEventListener('popstate', function(e){
+  navDepth = Math.max(0, navDepth - 1);
+  var s = (e.state && e.state.os) ? e.state : { os:1, view:'home', app:null };
+  applyNav(s);
+});
+/* ---- shared frame policy ---- */
+function frameAllow(a){
+  var base = 'autoplay; fullscreen; clipboard-write; downloads';
+  return a.allow ? base + '; ' + a.allow : base;
+}
+/* ---- desktop full-screen app host ---- */
+var fsApps = {}, fsActiveId = null;
+function openFs(a, fromNav){
+  if (!fsApps[a.id]) {
+    var el = document.createElement('div');
+    el.className = 'os-fs'; el.setAttribute('data-fs', a.id);
+    el.innerHTML = '<div class="os-fs-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>' + a.name + '</b>'
+      + '<button class="os-wbtn" data-fact="switch" type="button" aria-label="all apps" title="All apps">' + svgOf(P.grid, 15) + '</button>'
+      + '<button class="os-wbtn" data-fact="reload" type="button" aria-label="reload app" title="Reload">' + svgOf(P.refresh, 14) + '</button>'
+      + '<button class="os-wbtn" data-fact="stand" type="button" aria-label="open standalone page" title="Open standalone">' + svgOf(P.ext, 14) + '</button>'
+      + '<button class="os-wbtn" data-fact="desk" type="button" aria-label="return to desktop" title="Desktop">' + svgOf(P.home, 15) + '</button>'
+      + '<button class="os-wbtn close" data-fact="close" type="button" aria-label="close app" title="Close">' + svgOf(P.x, 14) + '</button></div>'
+      + '<div class="os-fs-body"></div>';
+    var ifr = document.createElement('iframe');
+    ifr.setAttribute('title', a.name);
+    ifr.setAttribute('allow', frameAllow(a));
+    ifr.setAttribute('src', a.route);
+    el.querySelector('.os-fs-body').appendChild(ifr);
+    $('osFsHost').appendChild(el);
+    fsApps[a.id] = { el: el, ifr: ifr };
+    el.querySelector('[data-fact="switch"]').addEventListener('click', function(){ openLauncher(); });
+    el.querySelector('[data-fact="reload"]').addEventListener('click', function(){ var f = fsApps[a.id]; if (!f) return; try { f.ifr.contentWindow.location.reload(); } catch(e){ f.ifr.src = a.route; } });
+    el.querySelector('[data-fact="stand"]').addEventListener('click', function(){ window.open(a.route, '_blank'); });
+    el.querySelector('[data-fact="desk"]').addEventListener('click', function(){ navBack(); });
+    el.querySelector('[data-fact="close"]').addEventListener('click', function(){ var wasNav = navState.view === 'app' && navState.app === a.id; closeFs(a.id); if (wasNav) navBack(); });
+  }
+  fsShow(a.id);
+  persistOpen(a.id);
+  if (!fromNav) navPush('app', a.id);
+}
+function fsShow(id){
+  fsActiveId = id;
+  Object.keys(fsApps).forEach(function(k){ fsApps[k].el.classList.toggle('open', k === id); });
+  syncTaskOpen();
+}
+function fsHide(){
+  fsActiveId = null;
+  Object.keys(fsApps).forEach(function(k){ fsApps[k].el.classList.remove('open'); });
+  syncTaskOpen();
+}
+function closeFs(id){
+  var f = fsApps[id]; if (!f) return;
+  try { f.ifr.src = 'about:blank'; } catch(e){}
+  f.el.remove();
+  delete fsApps[id];
+  if (fsActiveId === id) fsActiveId = null;
+  clearPersistIf(id);
+  syncTaskOpen();
+}
+/* ---- mobile hosted views + switcher ---- */
+var mViews = {}, mOrder = [], mActiveId = null;
+var MAX_MVIEWS = 4;
+function openMobileApp(id, fromNav){
+  var a = APP_BY_ID[id]; if (!a || !a.route) return;
+  closeMSearch();
+  closeSwitcher();
+  closeSheet();
+  if (!mViews[id]) {
+    if (mOrder.length >= MAX_MVIEWS) {
+      var victim = null;
+      for (var i = mOrder.length - 1; i >= 0; i--) { if (mOrder[i] !== mActiveId) { victim = mOrder[i]; break; } }
+      if (victim) closeMobileApp(victim);
+    }
+    var v = document.createElement('div');
+    v.className = 'os-mview'; v.setAttribute('data-mview', id);
+    var ifr = document.createElement('iframe');
+    ifr.setAttribute('title', a.name);
+    ifr.setAttribute('allow', frameAllow(a));
+    ifr.setAttribute('src', a.route);
+    v.appendChild(ifr);
+    $('osMViews').appendChild(v);
+    mViews[id] = { el: v, ifr: ifr };
+  }
+  mOrder = [id].concat(mOrder.filter(function(x){ return x !== id; }));
+  mShowView(id);
+  persistOpen(id);
+  if (!fromNav) navPush('app', id);
+}
+function mShowView(id){
+  mActiveId = id;
+  Object.keys(mViews).forEach(function(k){ mViews[k].el.classList.toggle('on', k === id); });
+  var a = APP_BY_ID[id];
+  $('osMBarIc').innerHTML = svgOf(a.icon, 19);
+  $('osMBarName').textContent = a.name;
+  $('osMHost').classList.add('open');
+}
+function mHideOnly(){ $('osMHost').classList.remove('open'); }
+function closeMobileApp(id){
+  var v = mViews[id]; if (!v) return;
+  try { v.ifr.src = 'about:blank'; } catch(e){}
+  v.el.remove();
+  delete mViews[id];
+  mOrder = mOrder.filter(function(x){ return x !== id; });
+  clearPersistIf(id);
+  if (mActiveId === id) {
+    mActiveId = null;
+    if (mOrder.length) mShowView(mOrder[0]);
+    else $('osMHost').classList.remove('open');
+  }
+}
+function openSwitcher(fromNav){
+  renderSwitcher();
+  $('osMSwitch').classList.add('open');
+  if (!fromNav) navPush('switcher');
+}
+function closeSwitcher(){ $('osMSwitch').classList.remove('open'); }
+function renderSwitcher(){
+  var box = $('osMSwitchList'); box.innerHTML = '';
+  var run = mOrder.slice();
+  run.forEach(function(id){ var a = APP_BY_ID[id]; if (a) box.appendChild(switchCard(a, true)); });
+  recents.forEach(function(id){
+    if (run.indexOf(id) >= 0) return;
+    var a = APP_BY_ID[id];
+    if (a && a.route && appVisible(a)) box.appendChild(switchCard(a, false));
+  });
+  if (!box.children.length) box.innerHTML = '<div class="os-lempty">No recent apps yet. Open an app and it will show up here.</div>';
+}
+function switchCard(a, running){
+  var c = document.createElement('div');
+  c.className = 'os-mcard'; c.setAttribute('data-app', a.id);
+  var ic = document.createElement('span'); ic.className = 'os-ic'; ic.innerHTML = svgOf(a.icon, 20); c.appendChild(ic);
+  var nm = document.createElement('span'); nm.className = 'nm';
+  var b = document.createElement('b'); b.textContent = a.name; nm.appendChild(b);
+  var s = document.createElement('span'); s.textContent = a.cat; nm.appendChild(s);
+  c.appendChild(nm);
+  var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = running ? 'Running' : 'Recent'; c.appendChild(tag);
+  if (running) {
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'cx'; x.setAttribute('aria-label', 'close app');
+    x.innerHTML = svgOf(P.x, 13);
+    x.addEventListener('click', function(e){ e.stopPropagation(); closeMobileApp(a.id); renderSwitcher(); });
+    c.appendChild(x);
+  }
+  c.addEventListener('click', function(){ closeSwitcher(); openMobileApp(a.id); });
+  return c;
+}
+function openMSearch(fromNav){
+  $('osMSearch').classList.add('open');
+  renderMSearch();
+  if (!fromNav) navPush('search');
+  setTimeout(function(){ try { $('osMSInput').focus(); } catch(e){} }, 30);
+}
+function closeMSearch(){ $('osMSearch').classList.remove('open'); }
+/* ---- native panels (settings pattern, generalized) ---- */
+function openSheet(title, iconInner, bodyEl, id){
+  sheetAppId = id || null;
+  $('osSheetTitle').textContent = title;
+  $('osSheetIc').innerHTML = iconInner;
+  var sb = $('osSheetBody'); sb.innerHTML = ''; sb.appendChild(bodyEl);
+  $('osSheet').classList.add('open');
+}
+function closeSheet(){ sheetAppId = null; $('osSheet').classList.remove('open'); }
+function openPanel(id, fromNav){
+  var a = APP_BY_ID[id]; if (!a) return;
+  if (id === 'settings') { openSettings(); if (isMob() && !fromNav) navPush('sheet', 'settings'); return; }
+  if (isMob()) {
+    openSheet(a.name, svgOf(a.icon, 17), id === 'appmgr' ? buildAppMgr() : buildFiles(), id);
+    if (!fromNav) navPush('sheet', id);
+    return;
+  }
+  openNativeWin(id);
+}
+function openNativeWin(id){
+  var a = APP_BY_ID[id]; if (!a) return;
+  fsHide();
+  if (wins[id]) {
+    var wb0 = wins[id].el.querySelector('.os-win-body');
+    wb0.innerHTML = ''; wb0.appendChild(id === 'appmgr' ? buildAppMgr() : buildFiles());
+    restoreWin(id);
+    return;
+  }
+  var dr = deskRect();
+  var el = document.createElement('div');
+  el.className = 'os-win'; el.id = 'win-' + id; el.setAttribute('data-win', id);
+  setGeom(el, clampGeom({ l: Math.floor(dr.w / 2 - 330), t: dr.top + 22, w: Math.min(660, dr.w), h: Math.min(600, dr.h) }, dr));
+  el.innerHTML = '<div class="os-win-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>' + a.name + '</b>'
+    + '<button class="os-wbtn" data-wact="min" type="button" aria-label="minimize">' + svgOf(P.minus, 14) + '</button>'
+    + '<button class="os-wbtn" data-wact="max" type="button" aria-label="maximize">' + svgOf(P.square, 13) + '</button>'
+    + '<button class="os-wbtn close" data-wact="close" type="button" aria-label="close">' + svgOf(P.x, 14) + '</button></div>'
+    + '<div class="os-win-body" style="overflow-y:auto"></div>'
+    + '<div class="os-rz n" data-rz="n"></div><div class="os-rz s" data-rz="s"></div><div class="os-rz e" data-rz="e"></div><div class="os-rz w" data-rz="w"></div>'
+    + '<div class="os-rz ne" data-rz="ne"></div><div class="os-rz nw" data-rz="nw"></div><div class="os-rz se" data-rz="se"></div><div class="os-rz sw" data-rz="sw"></div>';
+  el.querySelector('.os-win-body').appendChild(id === 'appmgr' ? buildAppMgr() : buildFiles());
+  $('osWins').appendChild(el);
+  wins[id] = { el: el, ifr: null, min: false, max: false, state: 'normal', snap: null, prev: null };
+  el.addEventListener('pointerdown', function(){ focusWin(id); }, true);
+  el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin(id); });
+  el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax(id); });
+  el.querySelector('[data-wact="close"]').addEventListener('click', function(e){ e.stopPropagation(); closeWin(id); });
+  var bar = el.querySelector('.os-win-bar');
+  bar.addEventListener('pointerdown', function(e){ if (e.target.closest && e.target.closest('.os-wbtn')) return; if (e.button !== 0) return; startDrag(id, e); });
+  el.querySelectorAll('.os-rz').forEach(function(hd){ hd.addEventListener('pointerdown', function(e){ if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); startResize(id, hd.getAttribute('data-rz'), e); }); });
+  focusWin(id);
+  syncTaskOpen();
+}
+function runningIds(){
+  var s = {};
+  Object.keys(wins).forEach(function(k){ s[k] = 1; });
+  Object.keys(fsApps).forEach(function(k){ s[k] = 1; });
+  Object.keys(mViews).forEach(function(k){ s[k] = 1; });
+  if (sheetAppId && $('osSheet').classList.contains('open')) s[sheetAppId] = 1;
+  return Object.keys(s);
+}
+function isRunning(id){ return runningIds().indexOf(id) >= 0; }
+function closeAnyApp(id){
+  if (id === 'settings' && wins['settings']) settingsWinClose();
+  else if (wins[id]) closeWin(id);
+  if (fsApps[id]) closeFs(id);
+  if (mViews[id]) closeMobileApp(id);
+  if (sheetAppId === id) closeSheet();
+}
+function focusAnyApp(id){
+  var a = APP_BY_ID[id]; if (!a) return;
+  if (a.win === 'panel') { openPanel(id); return; }
+  if (isMob()) { openMobileApp(id); return; }
+  if (wins[id]) { fsHide(); restoreWin(id); return; }
+  if (fsApps[id]) { fsShow(id); navPush('app', id); return; }
+  openApp(id);
+}
+/* ---- App Manager ---- */
+function buildAppMgr(){
+  var body = document.createElement('div');
+  body.className = 'os-set';
+  renderAppMgr(body);
+  return body;
+}
+function renderAppMgr(body){
+  body.innerHTML = '';
+  var shown = {};
+  function h(t){ var d = document.createElement('h3'); d.className = 'os-seth'; d.textContent = t; body.appendChild(d); }
+  function btn(label, fn){ var b = document.createElement('button'); b.type = 'button'; b.className = 'os-btn'; b.textContent = label; b.addEventListener('click', fn); return b; }
+  function row(a){
+    shown[a.id] = 1;
+    var r = document.createElement('div'); r.className = 'os-amrow';
+    var ic = document.createElement('span'); ic.className = 'os-ic'; ic.innerHTML = svgOf(a.icon, 19); r.appendChild(ic);
+    var inf = document.createElement('div'); inf.className = 'inf';
+    var b = document.createElement('b'); b.textContent = a.name; inf.appendChild(b);
+    var s = document.createElement('span'); s.textContent = a.desc || a.cat; inf.appendChild(s);
+    r.appendChild(inf);
+    var running = isRunning(a.id);
+    if (running) { var ch = document.createElement('span'); ch.className = 'chip'; ch.textContent = 'Running'; r.appendChild(ch); }
+    if (running) r.appendChild(btn('Close', function(){ closeAnyApp(a.id); renderAppMgr(body); }));
+    r.appendChild(btn(isPinned(a.id) ? 'Unpin' : 'Pin', function(){ togglePin(a.id); renderAppMgr(body); }));
+    r.appendChild(btn('Open', function(){ focusAnyApp(a.id); if (!isMob()) renderAppMgr(body); }));
+    body.appendChild(r);
+  }
+  var run = runningIds().map(function(id){ return APP_BY_ID[id]; }).filter(function(a){ return a && appVisible(a); });
+  if (run.length) { h('Running'); run.forEach(row); }
+  var pins = effectivePinApps();
+  if (pins.length) { h('Pinned'); pins.forEach(function(a){ if (!shown[a.id]) row(a); }); }
+  h('All apps');
+  CATS.forEach(function(c){
+    var apps = OS_APPS.filter(function(a){ return a.cat === c && appVisible(a) && !shown[a.id]; });
+    if (!apps.length) return;
+    var sh = document.createElement('p'); sh.className = 'muted'; sh.textContent = c; body.appendChild(sh);
+    apps.forEach(row);
+  });
+}
+/* ---- Files (real server source: your sites; browser storage labeled separately) ---- */
+function fmtSize(n){
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function fileRow(name, size){
+  var r = document.createElement('div'); r.className = 'os-filerow';
+  var n = document.createElement('span'); n.className = 'fn'; n.textContent = name; r.appendChild(n);
+  var s = document.createElement('span'); s.className = 'fs2'; s.textContent = size; r.appendChild(s);
+  return r;
+}
+function buildFiles(){
+  var body = document.createElement('div');
+  body.className = 'os-set';
+  function h(t){ var d = document.createElement('h3'); d.className = 'os-seth'; d.textContent = t; body.appendChild(d); }
+  function prow(txt){ var p = document.createElement('p'); p.className = 'muted'; p.textContent = txt; return p; }
+  h('Your sites — files on your account');
+  var sbox = document.createElement('div'); body.appendChild(sbox);
+  sbox.appendChild(prow('Loading your sites...'));
+  fetch('/api/sites/mine').then(function(r){ return r.json(); }).then(function(o){
+    sbox.innerHTML = '';
+    if (!o || !o.ok) {
+      sbox.appendChild(prow('Sign in to see the sites and files stored on your account. Nothing is stored here for signed-out visitors.'));
+      var b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'os-btn'; b1.textContent = 'Open Account';
+      b1.addEventListener('click', function(){ openApp('account'); });
+      sbox.appendChild(b1);
+      return;
+    }
+    var sites = o.sites || [];
+    if (!sites.length) { sbox.appendChild(prow('No sites yet. Sites you build in 6ix Studio, and the files you upload to them, live here.')); return; }
+    sites.forEach(function(s){
+      var hd = document.createElement('div'); hd.className = 'os-amrow';
+      var ic = document.createElement('span'); ic.className = 'os-ic'; ic.innerHTML = svgOf(P.layout, 19); hd.appendChild(ic);
+      var inf = document.createElement('div'); inf.className = 'inf';
+      var b = document.createElement('b'); b.textContent = s.title || s.slug; inf.appendChild(b);
+      var sp = document.createElement('span'); sp.textContent = '/s/' + s.slug; inf.appendChild(sp);
+      hd.appendChild(inf);
+      var ob = document.createElement('button');
+      ob.type = 'button'; ob.className = 'os-btn'; ob.textContent = 'Open in Studio';
+      ob.addEventListener('click', function(){ openApp('sites'); if (wins['files']) closeWin('files'); closeSheet(); });
+      hd.appendChild(ob);
+      sbox.appendChild(hd);
+      var code = Array.isArray(s.code) ? s.code : [];
+      code.forEach(function(f){ sbox.appendChild(fileRow(f.p, fmtSize((f.c || '').length))); });
+      var files = Array.isArray(s.files) ? s.files : [];
+      files.forEach(function(f){
+        var r = document.createElement('div'); r.className = 'os-filerow';
+        var a2 = document.createElement('a');
+        a2.className = 'fn'; a2.href = '/s/' + s.slug + '/f/' + encodeURIComponent(f.name);
+        a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = f.name;
+        var sz = document.createElement('span'); sz.className = 'fs2'; sz.textContent = fmtSize(f.size || 0);
+        r.appendChild(a2); r.appendChild(sz); sbox.appendChild(r);
+      });
+      if (!code.length && !files.length) sbox.appendChild(prow('No files in this site yet.'));
+    });
+  }).catch(function(){ sbox.innerHTML = ''; sbox.appendChild(prow('Could not load your sites just now.')); });
+  h('Browser storage — this device only');
+  body.appendChild(prow('These keys are stored in this browser by 6ix apps (OS settings, notes, recents). They are NOT files on the server.'));
+  var lbox = document.createElement('div'); body.appendChild(lbox);
+  var keys = [];
+  try { for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch(e){}
+  keys.sort();
+  var total = 0;
+  keys.forEach(function(k){
+    var v = '';
+    try { v = localStorage.getItem(k) || ''; } catch(e){}
+    total += v.length;
+    lbox.appendChild(fileRow(k, fmtSize(v.length)));
+  });
+  if (!keys.length) lbox.appendChild(prow('Nothing stored in this browser yet.'));
+  else lbox.appendChild(prow(keys.length + ' keys, about ' + fmtSize(total) + ' total.'));
+  return body;
+}
+/* ---- search keyboard navigation ---- */
+function kbNav(container, e){
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  var btns = Array.prototype.slice.call(container.querySelectorAll('[data-app]'));
+  if (!btns.length) return;
+  var ix = btns.indexOf(document.activeElement);
+  if (ix < 0 && document.activeElement && document.activeElement.tagName !== 'INPUT') return;
+  e.preventDefault();
+  var n = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? Math.min(btns.length - 1, ix + 1) : Math.max(0, ix - 1);
+  if (ix < 0) n = 0;
+  btns[n].focus();
+}
+$('osLauncher').addEventListener('keydown', function(e){ kbNav($('osLBody'), e); });
+$('osMSearch').addEventListener('keydown', function(e){ kbNav($('osMSResults'), e); });
+/* ---- mobile host bar wiring ---- */
+$('osMBack').innerHTML = svgOf(P.back, 20);
+$('osMBack').addEventListener('click', function(){
+  var v = mViews[mActiveId];
+  if (v) { try { v.ifr.contentWindow.history.back(); } catch(e){} }
+});
+$('osMHomeBtn').innerHTML = svgOf(P.home, 19);
+$('osMHomeBtn').addEventListener('click', function(){ navBack(); });
+$('osMSwitchBtn').innerHTML = svgOf(P.grid, 19);
+$('osMSwitchBtn').addEventListener('click', function(){ openSwitcher(); });
+$('osMSwitchX').innerHTML = svgOf(P.x, 15);
+$('osMSwitchX').addEventListener('click', function(){ navBack(); });
 /* ================= boot ================= */
+try { history.replaceState({ os:1, view:'home', app:null }, ''); } catch(e){}
 renderDeskIcons();
 renderTaskbar();
 renderMobile();
 applyPrefs();
+restoreOpenApp();
 tickClock();
 paintAccount();
 loadNotifs();

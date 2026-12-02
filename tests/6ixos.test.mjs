@@ -136,13 +136,13 @@ try {
   ok(!!regMatch, 'OS_APPS registry present in served /');
   const PStub = new Proxy({}, { get: (t, k) => String(k) });
   const OS_APPS = regMatch ? Function('P', 'return (' + regMatch[1] + ')')(PStub) : [];
-  ok(OS_APPS.length === 37, 'registry has 37 apps (got ' + OS_APPS.length + ')');
+  ok(OS_APPS.length === 54, 'registry has 54 apps (got ' + OS_APPS.length + ')');
   const ids = new Set();
   let dup = false, badFlags = [];
   for (const a of OS_APPS) {
     if (ids.has(a.id)) dup = true;
     ids.add(a.id);
-    if (!a.name || !a.icon || (a.id !== 'settings' && !a.route)) badFlags.push(a.id + ':missing-field');
+    if (!a.name || !a.icon || (a.win !== 'panel' && !a.route)) badFlags.push(a.id + ':missing-field');
     if (a.win !== 'win' && a.win !== 'full' && a.win !== 'panel') badFlags.push(a.id + ':win');
   }
   ok(!dup, 'registry ids unique');
@@ -170,7 +170,7 @@ try {
   await page.click('#osLaunchBtn');
   await sleep(500);
   const launcherCount = await page.evaluate(() => new Set(Array.from(document.querySelectorAll('#osLBody .os-lapp')).map((b) => b.getAttribute('data-app'))).size);
-  ok(launcherCount === 37, 'launcher renders all 37 apps (got ' + launcherCount + ' unique)');
+  ok(launcherCount === 52, 'launcher renders all 52 apps visible to a signed-out visitor (owner/mod dashboards are role-gated; got ' + launcherCount + ' unique)');
   const noSvg = await page.evaluate(() => {
     let bad = 0;
     document.querySelectorAll('#osLBody .os-lapp').forEach((b) => { if (!b.querySelector('svg')) bad++; });
@@ -265,7 +265,7 @@ try {
   await page.type('#osLSearch', 'calc');
   await sleep(300);
   const launchHits = await page.evaluate(() => Array.from(document.querySelectorAll('#osLBody [data-app]')).map((b) => b.getAttribute('data-app')));
-  ok(launchHits.includes('calculator') && launchHits.length < 37, 'launcher search filters to calculator (' + launchHits.join(',') + ')');
+  ok(launchHits.includes('calculator') && launchHits.length < 54, 'launcher search filters to calculator (' + launchHits.join(',') + ')');
   await page.click('#osLaunchBtn');
   await sleep(300);
 
@@ -489,10 +489,13 @@ try {
   await sleep(400);
   await page.evaluate(() => { const b = document.querySelector('#osMDock [data-dock="chat"]'); if (b) b.click(); });
   await sleep(1200);
-  ok(page.url().includes('/chat'), 'full-mode dock app navigates to its route');
-  await page.goBack({ waitUntil: 'networkidle2' });
-  await sleep(500);
-  ok(page.url() === BASE + '/' && (await page.$('#osIcons')) !== null, 'browser back returns to the OS shell');
+  ok(page.url() === BASE + '/', 'full-mode app opens inside the OS shell (no navigation away)');
+  const fsHosted = await page.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="chat"]'); return !!f && f.classList.contains('open') && !!f.querySelector('iframe'); });
+  ok(fsHosted, 'chat is hosted in the full-screen OS frame');
+  await page.goBack();
+  await sleep(600);
+  const fsExited = await page.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="chat"]'); return !f || !f.classList.contains('open'); });
+  ok(fsExited && page.url() === BASE + '/' && (await page.$('#osIcons')) !== null, 'browser back exits the hosted app to the desktop');
   const direct = await page.goto(BASE + '/explore', { waitUntil: 'domcontentloaded' });
   ok(direct.status() === 200, 'direct /explore loads standalone (200)');
 
