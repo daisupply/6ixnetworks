@@ -1932,6 +1932,13 @@ const GX2_CSS = `
 --text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:1.875rem;--text-4xl:2.25rem;
 --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;
 --gx-trans:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,opacity .16s ease;
+/* REDESIGN V2 (stage 2): token gap-fill — shadow scale, focus ring,
+   timing, icon sizes. Canonical breakpoints (px, documented constants;
+   CSS vars cannot drive @media): sm 640 / md 860 / lg 1024 / xl 1280. */
+--shadow-sm:0 2px 8px rgba(0,0,0,.35);--shadow-md:0 10px 30px rgba(0,0,0,.45);--shadow-lg:0 24px 60px rgba(0,0,0,.55);
+--focus-ring:0 0 0 3px var(--violet-soft);
+--dur-1:.12s;--dur-2:.16s;--dur-3:.25s;--ease-out:cubic-bezier(.22,.9,.28,1);
+--ic-s:16px;--ic-m:20px;--ic-l:24px;
 }
 /* theme bridges: a user theme driving --acc drives BOTH token families */
 body[data-acc],body[data-sky="amber"],body[data-sky="violet"],body[data-sky="ice"],body[data-sky="blood"]{
@@ -2728,6 +2735,16 @@ body.playbody .top>button.on{background:var(--violet-soft);border-color:var(--vi
 body.playbody #dead{background:var(--surface)!important;border-color:var(--violet-border)!important;color:var(--text)}
 body.playbody #escBar{background:var(--surface)!important;border-color:var(--violet-border)!important}
 body.playbody #escBar button{background:var(--violet)!important;color:#0D0E13!important}
+/* REDESIGN V2 (stage 4): viewport-first player geometry — one compact
+   non-wrapping bar (scrolls sideways on phones instead of stacking and
+   eating game height), title truncates, status pill only when it has
+   something to say. Iframe/boot/watchdog contracts untouched. */
+body.playbody .top{flex-wrap:nowrap;padding:6px 10px;gap:6px;overflow-x:auto;scrollbar-width:none}
+body.playbody .top::-webkit-scrollbar{display:none}
+body.playbody .top .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.playbody .top>a,body.playbody .top>button{flex:none;padding:7px 11px}
+body.playbody .top #st:empty{display:none}
+body.playbody .top .engt{flex:none}
 /* ============ end GX DESIGN SYSTEM - STAGE 5 (games + apps) ============ */
 /* ================================================================
    STAGE 5 (COMPLETE VISUAL RECONSTRUCTION): the old program's
@@ -3012,7 +3029,7 @@ function internalMirror(target) {
 }
 const YT_HOME = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}
 body{display:block;padding:0}
 .ytwrap{width:100%;box-sizing:border-box;max-width:1120px;margin:0 auto;padding:64px 20px 130px}
@@ -3058,7 +3075,7 @@ body .ytlogo{background-image:none}
 .ddopt.on{color:#0D0E13;background:var(--violet)}
 .ddopt .dddot{width:7px;height:7px;border-radius:50%;background:rgb(var(--acc));flex:none;visibility:hidden}
 .ddopt.on .dddot{visibility:visible;background:#0D0E13}
-</style></head><body>${STAR_CANVAS}
+</style><style>/*R2C YT_HOME*/body{letter-spacing:0}input{font-size:16px}a{border-radius:12px!important}</style></head><body>${STAR_CANVAS}
 <div class="ytwrap">
 <div class="ythead">
 <div class="ytlogo">6ix<em>tube</em></div>
@@ -3350,7 +3367,7 @@ function appsPage() {
   }).join('');
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>apps — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style><style>/* STAGE 4 (visual reconstruction): /apps composes on GX2 - pg-head +
    launcher bar + gx2-acard list on the full 1120px column (was an 880px
    centered strip inside it). Real brand icons keep their light tile for
@@ -3377,6 +3394,17 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style><style>/* STAG
 .gx2-acard .fav:hover{color:var(--text)}
 .ap-launch{pointer-events:none;flex:none}
 @media(max-width:640px){.ap-search{flex-basis:100%}}
+/* REDESIGN V2 (stage 4): /apps becomes a launcher tile grid — icon-forward
+   tiles, distinct from the /gs media catalog. Same DOM, same data-* hooks;
+   only the page stylesheet changes. */
+#grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+#grid .gx2-acard{flex-direction:column;align-items:stretch;gap:10px;padding:16px 14px 13px;position:relative}
+#grid .ap-ic{width:52px;height:52px;border-radius:12px}
+#grid .gx2-acard-main{min-width:0}
+#grid .gx2-acard-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grid .gx2-acard .fav{position:absolute;top:6px;right:6px;margin:0}
+#grid .ap-launch{align-self:flex-start;margin-top:2px}
+@media(max-width:640px){#grid{grid-template-columns:repeat(3,1fr);gap:9px}#grid .gx2-acard{padding:12px 9px 10px;gap:7px}#grid .ap-ic{width:44px;height:44px}#grid .gx2-acard-desc{display:none}#grid .ap-launch{display:none}}
 </style></head><body>${STAR_CANVAS}<div class="wrap">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">apps</h1><p class="gx2-pg-sub">${APPS.length + 1} apps — one tap launches through the network</p></div></header>
 <div class="ap-bar"><label class="ap-search"><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg><input id="gq" type="text" placeholder="search apps..." autocomplete="off"></label>
@@ -3428,7 +3456,7 @@ document.querySelectorAll('.appLogo').forEach(function(img){
 function gamesPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>games — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style><style>/* STAGE 4 (visual reconstruction): /gs composes on GX2 - header panel,
    gx2 hero, gx2-gcard grid + rails, one 1120px column (the .wrap).
    Every id / JS contract from the pre-rebuild page is unchanged. */
@@ -3483,14 +3511,21 @@ img.gx2-gcard-art{display:block}
 .pgbtn{flex:none;min-width:42px;justify-content:center}
 .pgbtn[disabled]{opacity:.35;cursor:default}
 .pgdots{color:var(--text-muted);padding:0 2px}
+#feat{margin:0 0 16px}
+.gs-skel{border-radius:var(--radius-l);background:linear-gradient(100deg,var(--surface) 40%,var(--surface-hover) 50%,var(--surface) 60%);background-size:200% 100%;animation:gsShim 1.2s linear infinite;aspect-ratio:4/3.4}
+@keyframes gsShim{from{background-position:120% 0}to{background-position:-80% 0}}
+body[data-motion="off"] .gs-skel{animation:none}
+.gs-err{grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:22px;text-align:center;color:var(--text-secondary)}
+.gs-err p{margin:0 0 12px}
+.gs-catlink{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 @media(max-width:640px){ #gbar{padding:14px 14px 11px;border-radius:var(--radius-m)} .gs-title{font-size:23px} #feat{min-height:190px} #feat .gs-blurb{display:none} #popRow .gx2-gcard,#newRow .gx2-gcard{flex-basis:206px} #jumpRow .gx2-gcard{flex-basis:150px} .gs-rank{font-size:36px} .gs-artwrap ~ .gx2-gcard-foot{padding-left:46px} #grid{grid-template-columns:repeat(2,1fr);gap:10px} #gchips{padding-top:9px} .gs-search{flex-basis:100%} }
 </style></head><body>${STAR_CANVAS}<div class="wrap">
+<a id="feat" class="gx2-hero" hidden></a>
 <div id="gbarWrap"><div id="gbar"><div class="gs-head"><div class="gs-title">games<span id="gcount">loading games…</span></div><div class="gs-utils">${ENG_HTML}<a class="chip" href="/blox" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> 6ixblox</a><a class="chip" href="/emu" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.62 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.62-6.584-.685-7.258A4 4 0 0 0 17.32 5z"/></svg> emulator</a><a class="chip" href="/chat" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> chat</a><a class="chip" href="/ai" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ai</a><a class="chip" href="/requests" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg> requests</a><a class="chip" href="/forge" style="text-decoration:none"><svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3z"/></svg> game forge</a></div></div>\n<div class="gs-bar"><label class="gs-search"><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg><input id="gq" type="text" placeholder="search 15,000+ games..." autocomplete="off"></label>
 <button class="chip" id="gfav" type="button">★ favorites</button><button class="chip" id="grec" type="button">recent</button><button class="chip" id="grand" type="button"><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:5px'><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg> random</button></div>
 <div id="gchips"></div></div></div>
 
 
-<a id="feat" class="gx2-hero" hidden></a>
 <div id="dailyWrap" hidden><div class="gs-sec-h">daily challenge</div><div id="dailyRow"></div></div>
 <script>
 fetch('/api/daily').then(function(r){return r.json()}).then(function(d){
@@ -3507,8 +3542,9 @@ fetch('/api/daily').then(function(r){return r.json()}).then(function(d){
 <div id="popWrap" hidden><div class="gs-sec-h">popular rn</div><div id="popRow"></div></div>
 <div id="newWrap" hidden><div class="gs-sec-h">recently added</div><div id="newRow"></div></div>
 <div id="jumpWrap" hidden><div class="gs-sec-h">jump back in</div><div id="jumpRow"></div></div>
+<div class="gs-catlink"><a class="chip" href="/games/categories" style="text-decoration:none">browse by category</a><a class="chip" href="/games/requests" style="text-decoration:none">request board</a></div>
 <div class="gs-sec-h" style="margin-top:4px">all games</div>
-<div class="grid" id="grid"></div><div id="pager"></div>
+<div class="grid" id="grid"><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div><div class="gs-skel" aria-hidden="true"></div></div><div id="pager"></div>
 ${SIDEBAR_HTML}
 <script>${ENG_JS}</script>
 
@@ -3686,7 +3722,7 @@ function loadCatalog(){
 fetch('/api/games').then(function(r){ return r.json(); }).then(function(list){
   GAMES = Array.isArray(list) ? list : [];
   buildChips(); buildPop(); buildNew(); applyView(); heroStart();
-}).catch(function(){ if(gcount){ gcount.innerHTML='couldnt load the games \u2014 '; var rb=document.createElement('button'); rb.className='chip'; rb.textContent='retry'; rb.addEventListener('click', loadCatalog); gcount.appendChild(rb); } });
+}).catch(function(){ if(gcount){ gcount.innerHTML='couldnt load the games \u2014 '; var rb=document.createElement('button'); rb.className='chip'; rb.textContent='retry'; rb.addEventListener('click', loadCatalog); gcount.appendChild(rb); } if(grid){ grid.innerHTML='<div class=\"gs-err\"><p>the games catalog could not load.</p><button class=\"chip\" type=\"button\" id=\"gsRetry\">retry</button></div>'; var gb=document.getElementById('gsRetry'); if(gb) gb.addEventListener('click', loadCatalog); } });
 }
 
 /* v180: bar is fixed from first paint — zero scroll-dependent state, nothing to lag or snap on any browser */
@@ -3759,7 +3795,7 @@ function uvWarmPage(target) {
   try { if (/^https:\/\//i.test(target || '')) classic = proxied(target); } catch (e) {}
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>browse — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .warm{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;width:100%}
 .warm-spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--violet);animation:warmspin .8s linear infinite}
@@ -3811,7 +3847,7 @@ function bloxPage() {
   const login = '/play?u=' + encodeURIComponent('https://www.roblox.com/login') + '&bk=blox&eng=vd&t=' + encodeURIComponent('roblox login');
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixblox — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .bxhero{position:relative;width:100%;max-width:760px;padding:26px 2px 4px}
 .bxhero:before{content:'';position:absolute;inset:-30px -60px auto;height:230px;background:radial-gradient(closest-side,rgba(var(--acc),.20),transparent);pointer-events:none}
@@ -3845,7 +3881,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .bgarr{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-bright);border:1px solid var(--accent-border);border-radius:999px;padding:3px 9px}
 .bxnote{width:100%;max-width:760px;box-sizing:border-box;margin-top:24px;font-size:12.5px;color:var(--text-secondary);background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:11px 14px}.bxhero,.bxcard,.bxhub,.bxgrid,.bxnote{margin-left:auto;margin-right:auto}
 @media (max-width:560px){.bxhero h1{font-size:34px}.bxgrid{grid-template-columns:repeat(2,1fr)}.bxmark{flex-direction:column;align-items:center;gap:10px;text-align:center}.bxhero{text-align:center}.bxsub{margin-left:auto;margin-right:auto}}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/*R2C bloxPage*/.bxgrid,.bxg{border-radius:16px!important}.bxg{overflow:hidden}@media(max-width:640px){.bxgrid{grid-template-columns:1fr 1fr}}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/gs">&larr; games</a>
 <div class="bxhero">
 <div class="bxmark"><svg width="52" height="40" viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="bxg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><g transform="rotate(12 60 45)"><path fill="url(#bxg1)" fill-rule="evenodd" d="M37 22h46v46H37zM49.5 34.5h21v21h-21z"/></g></svg><div><span class="bxeyebrow">roblox web player · thru the network</span><h1>6ix<span>blox</span></h1></div></div>
@@ -3873,7 +3909,7 @@ document.getElementById('bxLogin').addEventListener('click', function(){ try{ lo
 function playPageUv(u, t, bk) {
   const bkH = bk ? bk[0] : '/gs'; const bkL = bk ? bk[1] : 'games';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
   }
   const prox = '/uv/service/' + uvEncodeUrl(u);
   const rawChip = '';
@@ -3881,7 +3917,7 @@ function playPageUv(u, t, bk) {
   const alt = bk ? proxied(u) : prox; // v426: games never fall back to classic (flat urls break game js) - the flip below just retries the rewriting engine
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bkH}">← ${bkL}</a><span class="title">${escHtml(t || 'Game')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${engHtml}${rawChip}
@@ -3969,13 +4005,13 @@ setInterval(hook, 900);
 function appPlayPageUv(u, t, backHref, backLabel) {
   const bk = backHref || '/apps', bl = backLabel || 'apps';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
   }
   const prox = '/uv/service/' + uvEncodeUrl(u);
   const alt = proxied(u);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bk}">← ${bl}</a><span class="title">${escHtml(t || 'App')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${ENG_HTML}
@@ -4063,7 +4099,7 @@ function sjWarmPage(target) {
   try { if (/^https:\/\//i.test(target || '')) classic = proxied(target); } catch (e) {}
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>browse — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .warm{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;width:100%}
 .warm-spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--violet);animation:warmspin .8s linear infinite}
@@ -4101,7 +4137,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 function playPageSj(u, t, bk) {
   const bkH = bk ? bk[0] : '/gs'; const bkL = bk ? bk[1] : 'games';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
   }
   const prox = '/sj/service/' + sjEncodeUrl(u);
   const rawChip = '';
@@ -4109,7 +4145,7 @@ function playPageSj(u, t, bk) {
   const alt = bk ? proxied(u) : prox; // v426: games never fall back to classic (flat urls break game js) - the flip below just retries the rewriting engine
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bkH}">← ${bkL}</a><span class="title">${escHtml(t || 'Game')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${engHtml}${rawChip}
@@ -4190,13 +4226,13 @@ setInterval(hook, 900);
 function appPlayPageSj(u, t, backHref, backLabel) {
   const bk = backHref || '/apps', bl = backLabel || 'apps';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
   }
   const prox = '/sj/service/' + sjEncodeUrl(u);
   const alt = proxied(u);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bk}">← ${bl}</a><span class="title">${escHtml(t || 'App')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${ENG_HTML}
@@ -4277,7 +4313,7 @@ setInterval(hook, 900);
 function playPage(u, t, bk) {
   const bkH = bk ? bk[0] : '/gs'; const bkL = bk ? bk[1] : 'games';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad game link — <a style="color:#e4e4e7" href="/gs">back to games</a></body></html>';
   }
   let prox = gproxied(u);
   // v394: hand the roblox start page its key. the page reads placeId
@@ -4319,7 +4355,7 @@ function playPage(u, t, bk) {
   const alt = proxied(u);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bkH}">← ${bkL}</a><span class="title">${escHtml(t || 'Game')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${ENG_HTML}${rawChip}
@@ -4381,13 +4417,13 @@ setInterval(hook, 900);
 function appPlayPage(u, t, backHref, backLabel) {
   const bk = backHref || '/apps', bl = backLabel || 'apps';
   if (!/^https:\/\//i.test(u || '')) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>player — 6ix</title></head><body style="background:#0a0a0b;color:#f2f2f2;font-family:system-ui;padding:40px">bad link — <a style="color:#e4e4e7" href="' + bk + '">back to ' + bl + '</a></body></html>';
   }
   const prox = gproxied(u);
   const alt = proxied(u);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>player — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style></head><body class="playbody">${STAR_CANVAS}
 <div class="top"><a href="${bk}">← ${bl}</a><span class="title">${escHtml(t || 'App')}</span><span id="st" style="opacity:.7;font-size:13px"></span>
 <button class="on" onclick="useNet()">network</button> ${ENG_HTML}
@@ -4452,14 +4488,14 @@ setInterval(hook, 900);
 function downloadPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>download — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .panel{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:16px;margin-top:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .row input[type=text]{flex:1;min-width:200px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:11px;font-family:inherit;font-size:16px}
 button.play{background:var(--violet);color:#0D0E13;border:1px solid var(--violet);border-radius:999px;padding:11px 26px;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px}
 button.play:hover{background:var(--violet-hover)}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/*R2C downloadPage*/.panel{max-width:760px;margin-left:auto;margin-right:auto;border-radius:18px!important;box-shadow:0 18px 50px rgba(0,0,0,.3)}input{font-size:16px}.row button{border-radius:999px!important}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/tools">← tools</a>
 <h1>6ix<span>Networks</span> download</h1>
 <div class="panel">
@@ -4495,7 +4531,7 @@ function emuPage() {
   const data = '/px/' + b64urlEncode('https://cdn.emulatorjs.org/stable/data/') + '/';
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>emu — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .panel{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:16px;margin-top:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -4510,7 +4546,7 @@ button.play:hover{background:var(--violet-hover)}
 .libcard:hover{border-color:var(--accent-border)}
 .libcard b{font-size:14px;line-height:1.3}
 .libcard span{font-size:11px;opacity:.65;letter-spacing:.04em}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/*R2C emuPage*/.panel{max-width:900px;margin-left:auto;margin-right:auto}#game{border-radius:16px!important;box-shadow:0 20px 60px rgba(0,0,0,.5)}input,select{font-size:16px}button{border-radius:999px!important}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">emulator</h1><p class="gx2-pg-sub">retro consoles in the browser — your rom, your game</p></div><div class="gx2-pg-actions"><a class="gx2-btn gx2-btn-ghost gx2-btn-sm" href="/gs">games</a></div></header>
 <div class="panel">
 <div class="row">
@@ -4669,7 +4705,7 @@ function cleanText(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice
 function chatPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixchat — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== 6IXCHAT REBUILD: new visual identity (brief tokens) on the chat
    architecture. Chat-scoped palette: the platform token names are remapped
@@ -6047,7 +6083,7 @@ function callPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<title>6ixchat — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== 6IXCHAT REBUILD: call page on the chat identity. Platform tokens
    remapped inside .callapp to the chat palette; flat surfaces, no glow.
@@ -6491,7 +6527,7 @@ document.addEventListener('keyup', function(ev){ if(ev.code === 'Space' && pttDo
 function aiPage() {
   return `
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>six ai — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 html,body{height:100%}body{display:block;padding:0;margin:0}
 .aiapp{display:flex;position:fixed;left:0;right:0;top:50px;bottom:0;overflow:hidden;padding-bottom:0}
@@ -6616,7 +6652,7 @@ html.gx-framed .aiapp.app6{padding-bottom:0}
 .mact.on{color:var(--accent-bright)}
 @media (hover:none){ .macts{opacity:.75} }
 
-</style></head><body>${STAR_CANVAS}${SIDEBAR_HTML}<div class="aiapp app6">
+</style><style>/*R2C aiPage*/.aiapp{--r2c:1}.aimain,.aichat{min-width:0}.aicomposer,.aiinputbar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border)}input,textarea,select{font-size:16px}@media(max-width:820px){.airail{display:none}.aiapp{left:0}}</style></head><body>${STAR_CANVAS}${SIDEBAR_HTML}<div class="aiapp app6">
 <aside class="airail">
 <div class="aibrand">six <span>&#10022; ai</span></div>
 <button class="ainew" id="newchat" type="button">+ new chat</button>
@@ -6966,8 +7002,8 @@ function forgePage() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google</title>
-<link rel="icon" href="https://www.google.com/favicon.ico">
+<title>forge — 6ix</title>
+<link rel="icon" href="/logo-blue-192.png?v=2">
 <style>${GALAXY_CSS}
 .wrap6{max-width:880px;margin:0 auto;padding:22px 16px 60px}
 .fg2title{font-size:32px;font-weight:800;margin:14px 0 4px;letter-spacing:-.02em}
@@ -7022,7 +7058,7 @@ function forgePage() {
 body[data-motion="off"] .fg2card,body[data-motion="off"] .fg2screen{animation:none}
 body[data-motion="off"] .lg-dot.run{animation:none}
 </style>
-</head>
+<style>/*R2C forgePage*/.wrap6{max-width:980px}.fg2card{border-radius:18px!important;box-shadow:0 18px 50px rgba(0,0,0,.35)}input,textarea,select{font-size:16px}@media(max-width:640px){.fg2title{font-size:26px}.fg2card{padding:14px}}</style></head>
 <body>
 ${STAR_CANVAS}
 ${SIDEBAR_HTML}
@@ -7590,7 +7626,7 @@ function chatKickUser(lower) { let n = 0; for (const room of CHAT_ROOMS.values()
 function newsPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>news — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .nwrap{width:100%;max-width:1120px;margin:0 auto;text-align:left}
 .nwrap h1{text-align:left;margin:2px 0 14px}
@@ -7630,7 +7666,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .nretry{background:var(--surface);border:1px solid var(--border-strong);color:var(--text);border-radius:999px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 @media(max-width:640px){ .ncard img{width:64px;height:64px} .skimg{width:64px;height:64px} .nt{font-size:14.5px} }
 @media (prefers-reduced-motion: reduce){ .sk{animation:none} }
-</style></head>
+</style><style>/*R2C newsPage*/.nwrap{max-width:920px}.nbrief{border-radius:18px!important}.nb-pt{font-size:17px}.npager{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:640px){.nwrap h1{font-size:28px}}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <div class="nwrap">
@@ -7752,7 +7788,7 @@ setInterval(loadNews, 300000);
 function confessPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>confess — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== STAGE 5 (reconstruction): confessions on GX2 tokens. Composer
    card + feed cards on surface tokens; the old pink accent (#f0abfc)
@@ -7789,7 +7825,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .admbtn.danger{border-color:rgba(230,111,120,.55);color:#F6C6CA}
 #cfAdm select{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 10px;font-size:16px;font-family:inherit}
 .cfdel{background:transparent;border:1px solid rgba(230,111,120,.45);color:var(--danger);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-</style></head>
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): confessions feed ===== */.nwrap{max-width:640px;margin:0 auto;width:100%}.cfform{border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.35)}.cfcard{border-radius:14px}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <div class="nwrap">
@@ -7922,7 +7958,7 @@ label{display:block;font-size:12.5px;color:#9a94b8;margin:12px 0 5px}
 .rep .meta{color:#9a94b8;font-size:12px}
 .rep .msgs{color:#b9b4cc;font-size:12.5px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto}
 @media (max-width:760px){ .dash{flex-direction:column} .side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center} .side .brand{padding:2px 6px} .side .me{display:none} .nbtn{width:auto;padding:8px 11px} .main{padding:16px 13px 80px} table{font-size:12.5px} th,td{padding:7px 5px} }
-</style></head><body>
+</style><style>/*R2C adminPage*/html,body{overflow-x:hidden}.main{min-width:0}.main table{max-width:100%}input,select,textarea{font-size:16px}button{border-radius:10px!important}@media(max-width:760px){.dash{flex-direction:column}.side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center}.main{padding:14px 12px 90px}.main table{display:block;overflow-x:auto;white-space:nowrap}}</style></head><body>
 <div class="dash">
 <nav class="side" id="sideNav">
 <div class="brand">6ix <span>&#10022;</span> owner</div>
@@ -8147,7 +8183,7 @@ input{background:#14141d;border:1px solid rgba(255,255,255,.14);border-radius:10
 .msg .who{color:#9a94b8;font-size:12px}
 #mdMsg{position:sticky;bottom:14px;background:#1b1b28;border:1px solid rgba(52,211,153,.4);color:#e6e1ff;border-radius:12px;padding:10px 14px;font-size:13.5px;display:none;margin-top:14px}
 @media (max-width:760px){ .dash{flex-direction:column} .side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center} .side .me{display:none} .nbtn{width:auto;padding:8px 11px} .main{padding:16px 13px 80px} }
-</style></head><body>
+</style><style>/*R2C modPage*/html,body{overflow-x:hidden}.main{min-width:0}.main table{max-width:100%}input,select,textarea{font-size:16px}button{border-radius:10px!important}@media(max-width:760px){.dash{flex-direction:column}.side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center}.main{padding:14px 12px 90px}.main table{display:block;overflow-x:auto;white-space:nowrap}}</style></head><body>
 <div class="dash">
 <nav class="side" id="sideNav">
 <div class="brand">6ix <span>&#10022;</span> mod</div>
@@ -8239,7 +8275,7 @@ function vaultPage() {
   // vault-wide search. 6ixflix links here from its top menu.
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>vault — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .sub{color:var(--text-secondary);margin:2px 0 16px;max-width:720px}
 .brand{font-size:clamp(34px,9vw,56px)}
@@ -8289,7 +8325,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .ddopt.on{background:rgba(var(--acc),.17);color:var(--text-primary);font-weight:700}
 .ddopt.on:hover{background:rgba(var(--acc),.22);color:var(--text-primary)}
 .ddopt.on::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent-bright);flex:none}
-</style></head>
+</style><style>/*R2C vaultPage*/.mvgrid,.mvrow{max-width:1120px}input,select{font-size:16px}.mvcard{border-radius:16px!important;overflow:hidden}@media(max-width:640px){.mvbar{flex-direction:column;align-items:stretch}}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <a class="back" href="/movies">← 6ixflix</a>
@@ -8481,7 +8517,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #mq input:focus{border-color:var(--violet-border);box-shadow:0 0 0 3px var(--violet-soft);outline:none}
 #mq .gobtn{background:var(--violet);color:#0D0E13;border:0;border-radius:var(--radius-m);padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
 #mq .gobtn:hover{background:var(--violet-hover)}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/*R2C apkPage*/.agrid{grid-template-columns:1fr;max-width:860px}.apkcard{border-radius:16px!important;padding:16px}.apkgo{border-radius:999px!important}@media(min-width:900px){.agrid{grid-template-columns:1fr 1fr}}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">apk vault</h1><p class="gx2-pg-sub" id="acount">open-source android apps — real .apk files, straight from the f-droid repo thru the network</p></div><div class="gx2-pg-actions"><a class="gx2-btn gx2-btn-ghost gx2-btn-sm" href="/apps">apps</a></div></header>
 <form id="mq" autocomplete="off"><input id="mqv" type="text" placeholder="search 4,900+ android apps..."><button class="gobtn" type="submit">go</button></form>
 <div id="picksec"><h2 class="sech">&#10022; hand-picked</h2><div class="agrid" id="pickgrid"><p class="sub">loading…</p></div></div>
@@ -8547,7 +8583,7 @@ function moviesPage() {
   // titles only), built-in shelf, new & popular last with a warning.
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixflix — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== STAGE 6 (reconstruction): /movies on the GX2 system.
    One layer - the v237 base, v252 iphone revamp, v253 centering,
@@ -8609,6 +8645,8 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .gx2-mcard:hover{transform:translateY(-3px)}
 .gx2-mcard:active{transform:scale(.97)}
 .gx2-mcard .gx2-mcard-meta{opacity:1;transform:none}
+#r-bangers .gx2-mcard{flex-basis:172px}
+@media(max-width:640px){#r-bangers .gx2-mcard{flex-basis:136px}}
 .gx2-mcard .noimg2{aspect-ratio:2/3;background:var(--surface);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:700;font-size:13.5px;color:var(--violet-300)}
 @media(max-width:640px){
   .rgrid{grid-template-columns:repeat(3,1fr);gap:12px 10px}
@@ -8653,6 +8691,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 <div class="wrap">
 <a class="back" href="/vault">the vault \u2192</a>
 <h1 class="brand">6ix<span class="blend">flix</span></h1>
+<p class="sub">the vault + built-in shelves always play. everything else opens in the player, which hunts a real source for it — no source, no fake play button.</p>
 <div class="mhead">
 <form class="mvbar" id="mvForm">
 <input id="mvQ" type="text" placeholder="search a movie or show..." autocomplete="off">
@@ -9047,7 +9086,7 @@ try {
 function game2048Page() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>2048 — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .g2048wrap{max-width:520px;margin:0 auto;width:100%}
 .g2048top{display:flex;gap:10px;align-items:stretch;margin:14px 0}
@@ -9066,7 +9105,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #ov2048[hidden]{display:none}
 #ov2048 .big{font-size:27px;font-weight:800}
 .g2048note{color:var(--text-secondary);font-size:13px;margin-top:14px;line-height:1.55}
-</style></head>
+</style><style>/*R2C game2048Page*/.g2048wrap{max-width:480px}#bd2048{border-radius:18px!important;box-shadow:0 18px 50px rgba(0,0,0,.35)}.g2048btn{border-radius:12px!important}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">2048</h1><p class="gx2-pg-sub">runs right here on the site - no proxy, no loading somebody elses page. arrow keys, WASD, or swipe.</p></div><div class="gx2-pg-actions"><a class="gx2-btn gx2-btn-ghost gx2-btn-sm" href="/gs">games</a></div></header>
@@ -9169,7 +9208,7 @@ g2048New();
 function cookiePage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>cookie clicker — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .cklayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:18px;width:100%;max-width:1180px;align-items:start}
 @media(max-width:900px){.cklayout{grid-template-columns:minmax(0,1fr)}}
@@ -9195,7 +9234,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #ckStats{color:var(--text-secondary);font-size:13.5px;line-height:1.7}
 .ckreset{background:transparent;border:1px solid rgba(230,111,120,.5);color:#F6C6CA;border-radius:999px;padding:8px 15px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-top:12px}
 .cknote{color:var(--text-secondary);font-size:12.5px;margin-top:10px;line-height:1.5}
-</style></head>
+</style><style>/*R2C cookiePage*/.cklayout{max-width:1120px;margin:0 auto}.ckcol{border-radius:18px!important}@media(max-width:900px){.cklayout{grid-template-columns:1fr}}button{border-radius:12px!important}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">cookie clicker</h1><p class="gx2-pg-sub">built into the site - no proxy, it just runs. ur bakery saves in this browser.</p></div><div class="gx2-pg-actions"><a class="gx2-btn gx2-btn-ghost gx2-btn-sm" href="/gs">games</a></div></header>
@@ -9327,7 +9366,7 @@ window.addEventListener('beforeunload', save);
 function watchPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>watch — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== STAGE 6 (reconstruction): /watch surroundings on GX2 tokens.
    Chrome only - the mvFrame iframe, its attrs, the resolve flow and
@@ -9377,7 +9416,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #ytBox iframe{width:100%;height:100%;border:0;display:block}
 #ytSeek{flex:1;min-width:110px;accent-color:var(--violet);height:44px;cursor:pointer}
 #ytQ{background:var(--surface);border:1px solid var(--border-strong);color:var(--text);border-radius:999px;padding:9px 12px;font-size:13.5px;font-family:inherit}
-</style></head>
+</style><style>/*R2C watchPage*/.mvwrap{border-radius:18px!important;max-width:1180px;margin:0 auto}@media(max-width:640px){.mvwrap{border-radius:12px!important}}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <a class="back" href="/movies">\u2190 6ixflix</a>
@@ -9940,7 +9979,7 @@ if(libM){
 function requestsPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>requests — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* STAGE 4 (visual reconstruction): /requests on GX2 tokens - pg-head +
    one centered 720px column shared by form, admin bar and list.
@@ -9970,7 +10009,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #rqAdm{width:100%;margin-top:18px;display:flex;gap:8px;align-items:center;background:var(--violet-soft);border:1px solid var(--violet-border);border-radius:var(--radius-m);padding:10px 12px;box-sizing:border-box}
 #rqAdm .admt{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--violet-300)}
 #rqClearAll{background:var(--surface-2);border:1px solid rgba(230,111,120,.55);color:var(--danger);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): request queue board ===== */.rq-col{max-width:760px}.rq .vote{border-radius:999px!important}.rq.top .rank{background:#E8B33C;color:#14100a}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <div class="rq-col">
 <header class="gx2-pg-head"><div><h1 class="gx2-pg-title">game requests</h1><p class="gx2-pg-sub">most voted gets added first</p></div></header>
 <form id="rqForm" class="rqcard">
@@ -10014,7 +10053,7 @@ load();
 function spacePage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>space — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 html,body{height:100%}
 body{display:block;padding:0;margin:0;overflow:hidden;background:#000}
@@ -10035,7 +10074,7 @@ body[data-nav="side"] .clockbox{left:262px}
 .ctl:hover{background:var(--bg-hover)}
 .ctl.on{background:var(--accent-muted);border-color:var(--accent-border);color:var(--accent-bright)}
 .hint{position:fixed;left:0;right:0;padding:0 18px;box-sizing:border-box;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:rgba(245,240,232,.34);z-index:4;pointer-events:none}
-</style></head><body>
+</style><style>/* REDESIGN V2 stage5 space */.clockbox{backdrop-filter:blur(14px);background:rgba(10,10,18,.42);border:1px solid rgba(255,255,255,.14);border-radius:22px!important;padding:22px 26px}.controls{backdrop-filter:blur(14px);background:rgba(10,10,18,.45);border:1px solid rgba(255,255,255,.12);border-radius:18px!important}.mainbtn{border-radius:999px!important}</style></head><body>
 <canvas id="void"></canvas><div class="halo"></div>
 <div class="brand chrome">six <span>✦</span> space</div>
 <a class="mainbtn chrome" href="/home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>main page</a>
@@ -10169,7 +10208,7 @@ document.addEventListener('click', function (e) { if (document.body.classList.co
 function hwPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>homework — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .hwwrap{max-width:1180px}
 .hwsub{opacity:.7;margin:6px 0 2px;max-width:660px;line-height:1.55}
@@ -10227,7 +10266,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .mode{border-radius:var(--radius-lg)}
 #doc,#editq{background:var(--bg-primary)}
 
-</style></head><body>${STAR_CANVAS}<div class="wrap hwwrap">
+</style><style>/* REDESIGN V2 stage5 hw */.hwwrap{max-width:920px}.hwcard{border-radius:18px!important;box-shadow:0 14px 36px rgba(0,0,0,.30)}input,textarea,select{font-size:16px}.mode{border-radius:999px!important}</style></head><body>${STAR_CANVAS}<div class="wrap hwwrap">
 <a class="back" href="/home">← home</a> · <a class="back" href="/ai">ask six ✦</a>
 <h1>hw <span>helper</span></h1>
 
@@ -10497,7 +10536,7 @@ copyBtn.addEventListener('click', function(){
 function peoplePage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Google</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>people — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== STAGE 5 (reconstruction): people directory on GX2 tokens.
    Grid now fills the shared 1120 column (was a capped 860 island).
@@ -10523,7 +10562,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .logrow .lav img{width:100%;height:100%;object-fit:cover}
 .logrow a{color:var(--text);font-weight:700;text-decoration:none}
 .logrow .when{margin-left:auto;font-size:12.5px;color:var(--text-muted);flex:none}
-</style></head>
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): people discovery cards ===== */.pp-wrap{max-width:1120px}.pp-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.ppcard{transition:transform .18s ease,border-color .18s ease}.ppcard:hover{transform:translateY(-2px)}.ppcard .av{box-shadow:0 0 0 2px rgba(139,120,255,.45)}.log-h{margin-top:28px}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <a class="back" href="/home">&larr; home</a>
@@ -10584,7 +10623,7 @@ fetch('/api/people').then(function(r){ return r.json(); }).then(function(o){
 function userPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>profile — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* ===== STAGE 5 (reconstruction): public profile on GX2 tokens. The
    hydrate-by-id contract is untouched (#uMsg/#uCard/#uBanner/#uAv/
@@ -10625,7 +10664,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .pplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(10,8,20,.72);border:1px solid rgba(255,255,255,.35);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:3px;box-sizing:border-box}
 .pclipt{margin-top:8px;font-size:14.5px;font-weight:600;color:var(--text)}
 .fxglow{text-shadow:0 0 8px rgba(139,124,255,.95),0 0 2px rgba(255,255,255,.6)}.fxgrad{background:linear-gradient(90deg,#8b7cff,#ff5ea8,#ffd257);-webkit-background-clip:text;background-clip:text;color:transparent}.fxrain{background:linear-gradient(90deg,#ff5a5a,#ffb52e,#3ddc84,#38b6ff,#c86bff,#ff5a5a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxslide 3.2s linear infinite}.fxghost{color:#e6e9f7;text-shadow:0 0 12px rgba(255,255,255,.9),0 0 30px rgba(190,200,255,.45)}.fxfrost{color:#bfe9ff;text-shadow:0 0 8px rgba(80,200,255,.95),0 0 22px rgba(80,200,255,.45)}.fxtoxic{color:#b6ff5e;text-shadow:0 0 8px rgba(120,255,60,.9),0 0 20px rgba(120,255,60,.4)}.fxsunset{background:linear-gradient(90deg,#ff9a3d,#ff5e7a,#c86bff);-webkit-background-clip:text;background-clip:text;color:transparent}.fxfire{color:#ffb03a;text-shadow:0 0 6px rgba(255,90,0,.95),0 0 18px rgba(255,60,0,.55);animation:fxflick 1.1s ease-in-out infinite alternate}.fxgold{background:linear-gradient(90deg,#8a641c,#ffd257,#fff3b0,#ffd257,#8a641c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxshine 2.8s linear infinite}.fxglitch{color:#fff;text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85);animation:fxgl 1.7s steps(2) infinite}.fxgalaxy{background:linear-gradient(90deg,#7b5cff,#ff5ea8,#38b6ff,#7b5cff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxslide 4s linear infinite}@keyframes fxslide{to{background-position:300% 0}}@keyframes fxshine{to{background-position:200% 0}}@keyframes fxflick{from{text-shadow:0 0 5px rgba(255,90,0,.8),0 0 14px rgba(255,60,0,.45)}to{text-shadow:0 0 9px rgba(255,120,0,1),0 0 24px rgba(255,60,0,.65)}}@keyframes fxgl{0%{text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85)}50%{text-shadow:-2px 0 rgba(255,45,85,.85),2px 0 rgba(45,226,255,.85)}100%{text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85)}}
-</style></head>
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): profile identity layout ===== */.up{max-width:640px}.upcard{border-radius:24px}.psec{margin-top:20px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1 1 100px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 8px}.pav{box-shadow:0 0 0 3px rgba(139,120,255,.5)}</style></head>
 <body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/home">← home</a>
 <div class="up"><div id="uMsg">loading profile...</div>
@@ -10705,7 +10744,7 @@ fetch('/api/user/' + encodeURIComponent(name)).then(function(r){ return r.json()
 function resetPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Google</title><style>${GALAXY_CSS}</style></head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>reset password — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2"><style>${GALAXY_CSS}</style></head>
 <body><canvas id="stars"></canvas><script src="/stars.js"></script>
 <h1>new password</h1>
 <p class="sub">set a fresh one for ur account \u2014 8+ characters. this logs ur account out everywhere else.</p>
@@ -10731,7 +10770,7 @@ document.getElementById('rf').addEventListener('submit', function (ev) {
 function needAccountPage(what) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Google</title><style>${GALAXY_CSS}</style></head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>account — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2"><style>${GALAXY_CSS}</style></head>
 <body><canvas id="stars"></canvas><script src="/stars.js"></script>
 <h1>account needed</h1>
 <p class="sub">${what} is for accounts only \u2014 keeps ur rooms, ur name + ur six history tied to u instead of floating around as a guest. making one takes like 20 seconds n theres no email or any of that.</p>
@@ -10746,7 +10785,7 @@ function authPage(mode) {
   const login = mode === 'login';
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Google</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>account — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 body{display:block;padding:0;min-height:100dvh}
 .authwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px 48px;box-sizing:border-box}
@@ -10792,7 +10831,7 @@ body{display:block;padding:0;min-height:100dvh}
 .fpanel input{width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:11px 13px;color:var(--text-primary);font-size:16px;font-family:inherit}
 .fpanel .abtn{margin-top:10px;background:var(--bg-elevated);color:var(--text-primary)}
 .fmsg{font-size:13.5px;color:var(--success);margin-top:9px;display:none;line-height:1.4}
-</style></head>
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): auth polish ===== */.authcard{border-radius:24px;padding:34px 30px 26px}.authwrap{padding:32px 16px 56px}.authcard input{font-size:16px}</style></head>
 <body><canvas id="stars"></canvas><script src="/stars.js"></script>
 <div class="authwrap"><div class="authcard">
 <a class="authlogo" href="/home">6ix<span>networks</span></a>
@@ -10894,7 +10933,7 @@ function signupPage() { return authPage('signup'); }
 function accountPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>account — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .acc{max-width:560px;margin:0 auto;text-align:left;width:100%}
 .acc input[type=text],.acc input[type=password],.acc textarea{width:100%;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--accent-border);border-radius:var(--radius-md);padding:11px;font-family:inherit;margin:5px 0 10px;font-size:16px;box-sizing:border-box}
@@ -10933,7 +10972,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .avprev img{width:100%;height:100%;object-fit:cover;display:block}
 .bpk{background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;min-height:38px}
 .bpk.on{background:var(--accent-muted);border-color:var(--accent-border);color:var(--accent-bright)}
-</style></head>
+</style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): sectioned account home ===== */.acc{max-width:620px}.acc .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 14px}.acc .sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary,#9a9aad);margin:24px 0 8px}</style></head>
 <body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/home">← home</a>
 <h1>ur <span>account</span></h1>
@@ -11188,7 +11227,7 @@ loadMe();
 function customizePage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>customize — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .czgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:16px}
 .panel{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:16px;text-align:left}
@@ -11218,7 +11257,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .savedrow b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .savedrow .dots{display:flex;gap:4px}
 .savedrow .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/* REDESIGN V2 stage5 customize */.czgrid{max-width:1120px}.panel{border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)}.czpre{border:2px solid rgba(139,120,255,.35);border-radius:18px!important;box-shadow:0 16px 40px rgba(0,0,0,.35)}input,textarea,select{font-size:16px}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/home">\u2190 6ixNetworks</a>
 <h1>make it urs</h1>
 <p class="sub">the whole site \u2014 ur colors, ur font, ur corners. make a code n share it when its perfect.</p>
@@ -11455,7 +11494,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #sw{font-size:38px;text-align:center;font-weight:800;margin:8px 0 12px}
 .trow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
 #tmin{width:70px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:9px;text-align:center;font-family:inherit}
-</style></head><body>${STAR_CANVAS}<div class="wrap">
+</style><style>/* REDESIGN V2 stage5 tools */.wrap{max-width:1120px}.panel{border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)}.kgrid button{border-radius:12px!important}input,textarea,select{font-size:16px}</style></head><body>${STAR_CANVAS}<div class="wrap">
 <a class="back" href="/home">← 6ixNetworks</a>
 <h1>6ix<span>Networks</span> tools</h1>
 <div class="tools">
@@ -11777,7 +11816,7 @@ body.has-tb{padding-top:0}
 .aipanel .aifoot{max-width:760px;margin:6px auto 0}
 .aipanel .aisearch{background:var(--surface-raised);border:1px solid var(--violet-border);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
 @media(max-width:640px){#toolbar{flex-wrap:wrap}#toolbar .engt{order:9;flex-basis:100%;justify-content:center}.navbtns button,.navbtns a{width:34px;height:34px}#engseg button{padding:8px 13px;font-size:12.5px}#toolbar{gap:7px}}
-</style><style>${ENG_CSS}</style></head>
+</style><style>${ENG_CSS}</style><style>/* REDESIGN V2 stage5 search */.hero{max-width:760px;margin:0 auto;text-align:center}.tabgrid{max-width:900px;margin:0 auto}</style></head>
 <body>${STAR_CANVAS}<canvas id="stars"></canvas><script src="/stars.js?e=96"></script>
 <div id="tabstrip"></div>
   
@@ -13253,7 +13292,7 @@ const HOME = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 <title>6ixNetworks — games, chat, media, study tools & more</title><meta name="description" content="6ixNetworks is one platform for browser games, movies and video, music, chat and calls, study tools, an AI assistant and everyday utilities."><link rel="canonical" href="https://s.usareme.site/"><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style>
-</head>
+<style>/* REDESIGN V2 stage5 home */.dash{max-width:1180px}.dash-welcome{background:linear-gradient(150deg,rgba(139,120,255,.20),rgba(255,255,255,.03) 65%);border:1px solid rgba(139,120,255,.30);border-radius:24px;padding:26px}.statCard{backdrop-filter:blur(12px);border-radius:18px!important}</style></head>
 <body>${STAR_CANVAS}
 <div class="dash">
   <section class="dash-welcome">
@@ -13865,7 +13904,7 @@ function blockPage(targetStr) {
   const again = proxied(targetStr);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>browse — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 /* blockPage — reconstruction stage 6: page-owned sheet (was GALAXY .links) */
 .wrap{max-width:640px}
@@ -14343,7 +14382,7 @@ async function musicPage(q) {
   const qj = JSON.stringify(q).replace(/</g, '\u003c');
   return (`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><title>music — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}
 body{display:block;padding:0;background:var(--background)}
 .mswrap{width:100%;box-sizing:border-box;max-width:1120px;margin:0 auto;padding:60px 16px 150px;display:flex;gap:22px;align-items:flex-start}
@@ -14490,6 +14529,16 @@ body.gx-extbar #gxBar{display:none!important}
 .msrow .msplays{display:none}
 .msrow .msd{display:none}
 }
+/* REDESIGN V2 (stage 4): playback-focused polish — the player bar stays
+   the single source of playback; this pass only deepens the app frame
+   around it: pill nav, filled search, sidebar depth, flex-overflow
+   guard on the view pane. No id, template or wiring changes. */
+.msside{box-shadow:var(--shadow-md)}
+.mssearch{background:var(--surface-2);border:1px solid var(--border);border-radius:999px}
+.mssearch:focus-within{border-color:var(--violet-border);box-shadow:var(--focus-ring)}
+.msnavb{border-radius:999px}
+.msmain{min-width:0}
+.msrow{border-radius:var(--radius-md)}
 </style></head>
 <body>
 <div class="mswrap">
@@ -15204,7 +15253,7 @@ function ytSearchPage(query, hit) {
   }).join('');
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}
 body{display:block;padding:0}
 .ytwrap{width:100%;box-sizing:border-box;max-width:1120px;margin:0 auto;padding:66px 16px 120px}
@@ -15227,7 +15276,7 @@ body{display:block;padding:0}
 .gx2-tcard-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ytempty{color:var(--text-secondary);font-size:14.5px;padding:16px 2px}
 .ytmore{text-align:center;color:var(--text-secondary);font-size:13.5px;padding:20px 0 4px;min-height:22px}
-</style></head><body>${STAR_CANVAS}
+</style><style>/*R2C ytSearchPage*/.gx2-tcard-thumb{aspect-ratio:16/9;object-fit:cover;border-radius:14px!important}.gx2-tcard{display:block;min-width:0}input{font-size:16px}</style></head><body>${STAR_CANVAS}
 <div class="ytwrap">
 <div class="ythead">
 <a class="ytlogo" href="/yt">6ixtube</a>
@@ -15791,7 +15840,7 @@ function ytWatchPage(id, hit, phit) {
   }
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .wrap{max-width:1180px}
 .back{display:inline-flex;align-items:center;gap:6px;background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;text-decoration:none;margin-top:4px}
@@ -16251,7 +16300,7 @@ function ytWatchPage2(id, hit, phit, uvUrl, meta) {
   }
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .wrap{max-width:1180px}
 .back{display:inline-flex;align-items:center;gap:6px;background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;text-decoration:none;margin-top:4px}
@@ -16356,7 +16405,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .grid .card:hover{background:var(--bg-hover);transform:translateY(-2px);border-color:var(--border-subtle)}
 .grid .card img{border-radius:var(--radius-md)}
 .grid .card .gt{font-size:13.5px;font-weight:700;color:var(--text-primary);line-height:1.35;padding-top:9px}
-</style></head><body>${STAR_CANVAS}
+</style><style>/*R2C ytWatchPage2*/video,iframe{max-width:100%}@media(max-width:900px){.wlayout,.watchlayout{flex-direction:column}}</style></head><body>${STAR_CANVAS}
 <div class="wrap">
 <a class="back" href="/yt">← 6ixtube</a>
 <iframe id="ytuv" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000;margin-top:12px;display:none"></iframe>
@@ -16741,7 +16790,7 @@ function shellPage(servers) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<meta name="robots" content="noindex,nofollow"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">${FONT_LINKS}
+<meta name="robots" content="noindex,nofollow"><title>6ixNetworks</title><link rel="icon" href="/logo-blue-192.png?v=2">${FONT_LINKS}
 <style>html,body{margin:0;height:100%;height:100dvh;background:#070518;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}
 
 
@@ -17947,7 +17996,7 @@ function tubeHomePage() {
 <title>6ixTube</title>
 <style>${GALAXY_CSS}</style>
 <style>${TUBE_CSS}</style>
-</head>
+<style>/*R2C tubeHomePage*/.twrap{max-width:1240px}.tgrid{gap:18px 14px}.gx2-tcard-thumb,.tthumb img{aspect-ratio:16/9;object-fit:cover;border-radius:14px!important}</style></head>
 <body>
 <div class="twrap">
 <h1 style="font-size:29px;font-weight:800;margin:6px 0 2px;text-align:left;color:#fff">6ix<span style="color:rgb(var(--acc))">tube</span></h1>
@@ -18234,7 +18283,7 @@ function partyPage() {
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 <style>${PARTY_CSS}</style>
-</head>
+<style>/* ===== REDESIGN V2 STAGE 6 (work-B): party lobby hero ===== */.pcard.psec{padding:26px;background:linear-gradient(135deg,rgba(139,120,255,.16),rgba(139,120,255,.03))}.rooms .room2{transition:border-color .18s ease}.rooms .room2:hover{border-color:rgba(139,120,255,.55)}</style></head>
 <body>
 ${STAR_CANVAS}
 ${SIDEBAR_HTML}
@@ -18390,7 +18439,7 @@ function partyRoomPage(code) {
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 <style>${PARTY_CSS}</style>
-</head>
+<style>/* ===== REDESIGN V2 STAGE 6 (work-B): party room player-dominant ===== */.pgrid{grid-template-columns:minmax(0,1fr) 300px}.vstage video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}#cList{max-height:430px;overflow:auto}@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}#cList{max-height:300px}}</style></head>
 <body>
 ${STAR_CANVAS}
 ${SIDEBAR_HTML}
@@ -19298,7 +19347,7 @@ function vidPage() {
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 <style>${VID_CSS}</style>
-</head>
+<style>/*R2C vidPage*/.v2wrap{max-width:1180px}.v2stagecol,.v2stage{min-width:0}video{max-width:100%}@media(max-width:820px){.v2pair{flex-direction:column}}button{border-radius:999px!important}</style></head>
 <body>
 ${STAR_CANVAS}
 ${SIDEBAR_HTML}
@@ -21064,7 +21113,7 @@ function byodPage(req) {
 <title>byod — 6ix</title>
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
-</head>
+<style>/*R2C byodPage*/main{max-width:680px!important}main h1{letter-spacing:-.02em}input{font-size:16px}button{border-radius:12px!important}#byodList{margin-top:18px;display:flex;flex-direction:column;gap:10px}</style></head>
 <body>
 <main style="max-width:640px;margin:0 auto;padding:26px 16px 130px">
   <h1 style="font-size:24px;margin:6px 0 2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg> build your own domain</h1>
@@ -21148,7 +21197,7 @@ function statusPage() {
     ['sessions', String(SESSIONS.size)],
     ['game requests', String(GAME_REQUESTS.size)],
     ['tunnel (cloudflared)', tun],
-    ['build', 'v604'],
+    ['latest change', (typeof PUB_UPDATES !== 'undefined' && PUB_UPDATES && PUB_UPDATES[0]) ? (PUB_UPDATES[0].v + ' — ' + PUB_UPDATES[0].title) : 'see /updates'],
   ];
   const rowsHtml = rows.map((r) => '<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--border-subtle)"><span style="color:var(--text-secondary);font-weight:700">' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
   return `<!DOCTYPE html>
@@ -21163,7 +21212,7 @@ ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 </head>
 <body>
-<main style="max-width:640px;margin:0 auto;padding:26px 16px 130px">
+<main style="max-width:720px;margin:0 auto;padding:26px 16px 130px"><style>.r5-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}.r5-stat-grid div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px}.r5-stat-grid b{display:block;font-size:19px}.r5-stat-grid span{font-size:12px;color:var(--text-secondary);font-weight:700;letter-spacing:.05em;text-transform:uppercase}</style><div class="r5-stat-grid"><div><b>up</b><span>server (this page loaded)</span></div><div><b>${uh}h ${um}m</b><span>uptime</span></div><div><b>${ACCOUNTS.size}</b><span>accounts</span></div><div><b>${tun}</b><span>tunnel</span></div></div>
   <h1 style="font-size:24px;margin:6px 0 2px">is six up?</h1>
   <p style="color:var(--text-secondary);margin:0 0 16px">if this page loaded, the server is up. the rest of the board:</p>
   <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:8px 16px">${rowsHtml}</div>
@@ -21562,7 +21611,7 @@ function tikPage() {
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 <style>${TK_CSS}</style>
-</head>
+<style>/*R2C tikPage*/.tkapp{background:#000}.tkhead{backdrop-filter:blur(10px)}button{border-radius:999px!important}</style></head>
 <body>
 ${STAR_CANVAS}
 ${SIDEBAR_HTML}
@@ -22112,7 +22161,7 @@ video#vp{width:100%;display:block;aspect-ratio:16/9;background:#000}
 .gx-tt{font-size:14px}
 }
 </style>
-</head>
+<style>/*R2C tubeWatchPage*/.twrap{max-width:1280px}video,iframe{max-width:100%}@media(max-width:900px){.wlayout,.watchlayout{flex-direction:column}}</style></head>
 <body>
 <div class="twrap" style="max-width:1340px">
 <div id="tNav"></div>
@@ -22411,7 +22460,7 @@ function tubeChannelPage(handle) {
 .pollrow{display:block;width:100%;text-align:left;background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--ink);border-radius:var(--radius-md);padding:9px 12px;margin:6px 0;cursor:pointer;font-size:14px}
 .pollrow .bar{height:6px;background:rgba(var(--star),.5);border-radius:99px;margin-top:5px}
 </style>
-</head>
+<style>/*R2C tubeChannelPage*/.cban{border-radius:20px!important;height:150px}.ctabs button,.ctabs a{border-radius:999px!important}</style></head>
 <body>
 <div class="twrap">
 <div id="tNav"></div>
@@ -22486,7 +22535,7 @@ function tubeShortsPage(startId) {
 .shrail button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:13px;cursor:pointer;font-weight:700}
 .shsheet{position:fixed;inset:auto 0 0 0;max-height:62dvh;background:var(--bg-surface);border-top:1px solid var(--border-default);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:14px;overflow:auto;z-index:80}
 </style>
-</head>
+<style>/*R2C tubeShortsPage*/.shslide{border-radius:20px!important;box-shadow:0 20px 60px rgba(0,0,0,.55)}.shrail button{border-radius:50%!important}</style></head>
 <body>
 <div class="shwrap">
 <div id="tNav"></div>
@@ -22549,7 +22598,7 @@ function tubeStudioPage() {
 .vrow{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:10px;margin:8px 0;flex-wrap:wrap}
 .vrow .tthumb{flex:0 0 130px}
 </style>
-</head>
+<style>/*R2C tubeStudioPage*/.statgrid{gap:14px}.stat{border-radius:16px!important}.vrow{border-radius:14px!important;overflow-x:auto}@media(max-width:640px){.vrow{flex-direction:column;align-items:stretch}}</style></head>
 <body>
 <div class="twrap">
 <div id="tNav"></div>
@@ -22622,7 +22671,7 @@ function tubeUploadPage() {
 .upgrid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
 @media(max-width:860px){.upgrid{grid-template-columns:1fr}}
 </style>
-</head>
+<style>/*R2C tubeUploadPage*/.drop{border-radius:20px!important;background:var(--surface)}input,textarea,select{font-size:16px}.pbar{border-radius:99px!important}</style></head>
 <body>
 <div class="twrap" style="max-width:980px">
 <div id="tNav"></div>
@@ -22706,7 +22755,7 @@ function tubeLibraryPage() {
 <title>library — 6ixTube</title>
 <style>${GALAXY_CSS}</style>
 <style>${TUBE_CSS}</style>
-</head>
+<style>/*R2C tubeLibraryPage*/.twrap{max-width:1240px}.tsec{font-size:19px;margin:22px 0 10px}.tgrid{gap:18px 14px}</style></head>
 <body>
 <div class="twrap">
 <div id="tNav"></div>
@@ -22758,7 +22807,7 @@ function tubeFindPage() {
 .rrow .tthumb{flex:0 0 300px}
 @media(max-width:700px){.rrow{flex-direction:column}.rrow .tthumb{flex:none}}
 </style>
-</head>
+<style>/*R2C tubeFindPage*/.rrow{border-radius:16px!important;padding:10px;background:var(--surface)}input,select{font-size:16px}@media(max-width:700px){.rrow .tthumb{flex:none;width:100%}}</style></head>
 <body>
 <div class="twrap">
 <div id="tNav"></div>
@@ -22800,7 +22849,7 @@ function tubePlaylistPage(id) {
 .prow{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:10px;margin:8px 0;text-decoration:none;color:var(--text)}
 .prow .tthumb{flex:0 0 150px}
 </style>
-</head>
+<style>/*R2C tubePlaylistPage*/.prow{border-radius:14px!important}@media(max-width:640px){.prow{flex-direction:column;align-items:stretch}.prow .tthumb{flex:none}}</style></head>
 <body>
 <div class="twrap">
 <div id="tNav"></div>
@@ -23060,7 +23109,7 @@ textarea.stin{resize:vertical;line-height:1.5}
 .stwork .sturl{opacity:.85}
 #wkTitle{font-weight:700}
 </style>
-</head>
+<style>/*R2C sitesPage*/.stwrap{max-width:1180px}.stgrid{gap:16px}.stcard{border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.25)}input,textarea,select{font-size:16px}.stbtn{border-radius:999px!important}</style></head>
 <body>
 <div id="stOut" class="stwrap" hidden><h1>6ix studio</h1><p class="stsub">log in first — ur projects live on ur account.</p><a class="stbtn" href="/account">log in</a></div>
 
@@ -25122,109 +25171,114 @@ const PUB_ICON = '/logo-blue-192.png?v=2';
 function pubEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function pubEscA(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
 const PUB_CSS = `
+/* REDESIGN V2 (stage 2): PUB token profile — the canonical token names
+   (same vocabulary as GX2_CSS) with the public pages' own values, defined
+   ONCE here. Everything below consumes var() instead of raw hex. */
+:root{--background:#0D0E13;--surface:#14151E;--surface-raised:#1A1B26;--surface-hover:#181926;--header-bg:rgba(13,14,19,.92);--violet:#8B78FF;--violet-hover:#A99AFF;--violet-soft:rgba(139,120,255,.13);--violet-border:rgba(139,120,255,.30);--violet-300:#B7AAFF;--violet-200:#D3CAFF;--violet-deep:#221E3D;--text:#EDEDF2;--text-dim:#C9CBD6;--text-secondary:#A7AAB8;--text-faint:#9BA0AE;--text-muted:#777B8D;--border:#262833;--border-strong:#2C2E3E;--success:#45C98A;--warning:#E9B65B;--danger:#E66F78;--on-accent:#14101F;--radius-s:11px;--radius-m:12px;--radius-l:14px;--radius-xl:16px;--shadow-sm:0 2px 8px rgba(0,0,0,.35);--shadow-md:0 10px 30px rgba(0,0,0,.45);--shadow-lg:0 24px 60px rgba(0,0,0,.55);--focus-ring:0 0 0 3px var(--violet-soft);--dur-1:.12s;--dur-2:.16s;--dur-3:.25s;--ease-out:cubic-bezier(.22,.9,.28,1)}
+
 *{box-sizing:border-box}
-html{scrollbar-color:#33364a #0D0E13}
-body{margin:0;background:#0D0E13;color:#EDEDF2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
-a{color:#B7AAFF}
-a:hover{color:#D3CAFF}
+html{scrollbar-color:var(--border-strong) var(--background)}
+body{margin:0;background:var(--background);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--violet-300)}
+a:hover{color:var(--violet-200)}
 .pub-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.pub-header{position:sticky;top:0;z-index:40;background:rgba(13,14,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid #23242f}
+.pub-header{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .pub-header-in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px;min-height:60px}
-.pub-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#EDEDF2;font-weight:800;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.pub-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font-weight:800;font-size:17px;letter-spacing:.01em;white-space:nowrap}
 .pub-brand img{width:28px;height:28px;display:block}
-.pub-brand .st{color:#8B78FF}
+.pub-brand .st{color:var(--violet)}
 .pub-nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
-.pub-nav a{color:#C9CBD6;text-decoration:none;font-size:14px;font-weight:600;padding:8px 10px;border-radius:9px;white-space:nowrap}
-.pub-nav a:hover{background:#1A1B26;color:#fff}
-.pub-nav a[aria-current="page"]{color:#fff;background:#221E3D}
-.pub-menu-btn{display:none;margin-left:auto;background:#1A1B26;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:10px;min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer}
-@media(max-width:860px){.pub-nav{display:none;position:absolute;top:60px;left:0;right:0;background:#101118;border-bottom:1px solid #23242f;flex-direction:column;padding:10px 16px 14px;gap:2px}.pub-nav.open{display:flex}.pub-nav a{padding:12px 10px;font-size:15px}.pub-menu-btn{display:flex}}
-.pub-crumbs{font-size:13px;color:#9BA0AE;padding:18px 0 0}
-.pub-crumbs a{color:#9BA0AE;text-decoration:none}
-.pub-crumbs a:hover{color:#D3CAFF}
-.pub-crumbs .sep{margin:0 7px;color:#55586B}
+.pub-nav a{color:var(--text-dim);text-decoration:none;font-size:14px;font-weight:600;padding:8px 10px;border-radius:var(--radius-s);white-space:nowrap}
+.pub-nav a:hover{background:var(--surface-raised);color:var(--text)}
+.pub-nav a[aria-current="page"]{color:var(--text);background:var(--violet-deep)}
+.pub-menu-btn{display:none;margin-left:auto;background:var(--surface-raised);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-s);min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer}
+@media(max-width:860px){.pub-nav{display:none;position:absolute;top:60px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);flex-direction:column;padding:10px 16px 14px;gap:2px}.pub-nav.open{display:flex}.pub-nav a{padding:12px 10px;font-size:15px}.pub-menu-btn{display:flex}}
+.pub-crumbs{font-size:13px;color:var(--text-faint);padding:18px 0 0}
+.pub-crumbs a{color:var(--text-faint);text-decoration:none}
+.pub-crumbs a:hover{color:var(--violet-200)}
+.pub-crumbs .sep{margin:0 7px;color:var(--text-muted)}
 .pub-main{padding:10px 0 30px;min-height:52vh}
-.pub-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8B78FF;margin:14px 0 6px}
+.pub-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);margin:14px 0 6px}
 h1.pub-h1{font-size:34px;line-height:1.15;margin:0 0 10px;font-weight:850;letter-spacing:-.01em}
 @media(max-width:560px){h1.pub-h1{font-size:27px}}
-.pub-lede{font-size:17px;color:#C9CBD6;max-width:700px;margin:0 0 8px}
+.pub-lede{font-size:17px;color:var(--text-dim);max-width:700px;margin:0 0 8px}
 .pub-prose{max-width:730px}
 .pub-prose h2{font-size:22px;margin:30px 0 8px;font-weight:800}
 .pub-prose h3{font-size:17px;margin:22px 0 6px;font-weight:750}
-.pub-prose p{color:#D8D9E2;margin:0 0 12px}
-.pub-prose ul,.pub-prose ol{color:#D8D9E2;margin:0 0 14px;padding-left:22px}
+.pub-prose p{color:var(--text-dim);margin:0 0 12px}
+.pub-prose ul,.pub-prose ol{color:var(--text-dim);margin:0 0 14px;padding-left:22px}
 .pub-prose li{margin:5px 0}
-.pub-prose .ex{background:#12131B;border:1px solid #262833;border-left:3px solid #8B78FF;border-radius:10px;padding:13px 16px;margin:14px 0;font-size:15px}
-.pub-prose .ex b{color:#B7AAFF}
-.pub-prose code{background:#1B1C28;border:1px solid #2A2C3C;border-radius:6px;padding:1px 6px;font-size:.92em}
-.pub-note{background:#12131B;border:1px solid #262833;border-radius:12px;padding:14px 16px;color:#C9CBD6;font-size:14.5px;margin:16px 0}
+.pub-prose .ex{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--violet);border-radius:var(--radius-s);padding:13px 16px;margin:14px 0;font-size:15px}
+.pub-prose .ex b{color:var(--violet-300)}
+.pub-prose code{background:var(--surface-raised);border:1px solid var(--border-strong);border-radius:6px;padding:1px 6px;font-size:.92em}
+.pub-note{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:14px 16px;color:var(--text-dim);font-size:14.5px;margin:16px 0}
 .pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0}
 .pub-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:18px 0}
-.pub-card{display:block;background:#14151E;border:1px solid #262833;border-radius:14px;padding:17px 18px;text-decoration:none;color:inherit;transition:border-color .15s}
-.pub-card:hover{border-color:#8B78FF}
-.pub-card .ic{color:#8B78FF;display:flex;margin-bottom:9px}
-.pub-card h3{margin:0 0 5px;font-size:16.5px;font-weight:750;color:#fff}
-.pub-card p{margin:0;font-size:14px;color:#A7AAB8;line-height:1.55}
-.pub-card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B7AAFF;background:#221E3D;border-radius:99px;padding:3px 9px;margin-bottom:9px}
-.pub-list{border:1px solid #262833;border-radius:14px;overflow:hidden;margin:18px 0}
-.pub-list a{display:flex;gap:14px;align-items:baseline;padding:15px 18px;text-decoration:none;color:inherit;background:#14151E;border-bottom:1px solid #22232f}
+.pub-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:17px 18px;text-decoration:none;color:inherit;transition:border-color .15s}
+.pub-card:hover{border-color:var(--violet)}
+.pub-card .ic{color:var(--violet);display:flex;margin-bottom:9px}
+.pub-card h3{margin:0 0 5px;font-size:16.5px;font-weight:750;color:var(--text)}
+.pub-card p{margin:0;font-size:14px;color:var(--text-secondary);line-height:1.55}
+.pub-card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-300);background:var(--violet-deep);border-radius:99px;padding:3px 9px;margin-bottom:9px}
+.pub-list{border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden;margin:18px 0}
+.pub-list a{display:flex;gap:14px;align-items:baseline;padding:15px 18px;text-decoration:none;color:inherit;background:var(--surface);border-bottom:1px solid var(--border)}
 .pub-list a:last-child{border-bottom:0}
-.pub-list a:hover{background:#181926}
-.pub-list .lt{font-weight:700;color:#fff;white-space:nowrap}
-.pub-list .ld{color:#A7AAB8;font-size:14px}
-.pub-list .lm{margin-left:auto;color:#777B8D;font-size:13px;white-space:nowrap}
+.pub-list a:hover{background:var(--surface-hover)}
+.pub-list .lt{font-weight:700;color:var(--text);white-space:nowrap}
+.pub-list .ld{color:var(--text-secondary);font-size:14px}
+.pub-list .lm{margin-left:auto;color:var(--text-muted);font-size:13px;white-space:nowrap}
 @media(max-width:560px){.pub-list a{flex-wrap:wrap;gap:3px}.pub-list .lm{margin-left:0}}
 .pub-sec-h{font-size:21px;font-weight:800;margin:30px 0 4px}
-.pub-sec-p{color:#A7AAB8;margin:0 0 6px;max-width:700px;font-size:15px}
-.pub-btn{display:inline-flex;align-items:center;gap:8px;background:#8B78FF;color:#14101F;font-weight:750;font-size:15px;border:0;border-radius:11px;padding:12px 20px;min-height:46px;text-decoration:none;cursor:pointer}
-.pub-btn:hover{background:#A99AFF;color:#14101F}
-.pub-btn.ghost{background:#1A1B26;color:#EDEDF2;border:1px solid #2C2E3E}
-.pub-btn.ghost:hover{border-color:#8B78FF;color:#fff}
+.pub-sec-p{color:var(--text-secondary);margin:0 0 6px;max-width:700px;font-size:15px}
+.pub-btn{display:inline-flex;align-items:center;gap:8px;background:var(--violet);color:var(--on-accent);font-weight:750;font-size:15px;border:0;border-radius:var(--radius-s);padding:12px 20px;min-height:46px;text-decoration:none;cursor:pointer}
+.pub-btn:hover{background:var(--violet-hover);color:var(--on-accent)}
+.pub-btn.ghost{background:var(--surface-raised);color:var(--text);border:1px solid var(--border-strong)}
+.pub-btn.ghost:hover{border-color:var(--violet);color:var(--text)}
 .pub-cta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px}
-.pub-faq{border:1px solid #262833;border-radius:14px;overflow:hidden;margin:16px 0}
-.pub-faq details{background:#14151E;border-bottom:1px solid #22232f}
+.pub-faq{border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden;margin:16px 0}
+.pub-faq details{background:var(--surface);border-bottom:1px solid var(--border)}
 .pub-faq details:last-child{border-bottom:0}
 .pub-faq summary{cursor:pointer;padding:15px 18px;font-weight:700;min-height:48px;display:flex;align-items:center}
-.pub-faq .fa{padding:0 18px 16px;color:#C9CBD6;font-size:15px}
+.pub-faq .fa{padding:0 18px 16px;color:var(--text-dim);font-size:15px}
 .pub-faq .fa p{margin:0 0 10px}
-.pub-footer{border-top:1px solid #23242f;margin-top:36px;background:#0B0C10}
+.pub-footer{border-top:1px solid var(--border);margin-top:36px;background:var(--background)}
 .pub-footer-in{max-width:1080px;margin:0 auto;padding:34px 20px 30px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:22px}
 @media(max-width:860px){.pub-footer-in{grid-template-columns:1fr 1fr}}
-.pub-footer h4{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#777B8D;margin:0 0 11px}
-.pub-footer a{display:block;color:#B9BBC7;text-decoration:none;font-size:14px;padding:4px 0}
-.pub-footer a:hover{color:#fff}
-.pub-footer .fb-p{color:#8A8D9C;font-size:13.5px;max-width:250px;margin:8px 0 0}
-.pub-legal{max-width:1080px;margin:0 auto;padding:0 20px 26px;color:#62667A;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
-.pub-app{background:#14151E;border:1px solid #262833;border-radius:16px;padding:20px;margin:18px 0}
+.pub-footer h4{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-muted);margin:0 0 11px}
+.pub-footer a{display:block;color:var(--text-secondary);text-decoration:none;font-size:14px;padding:4px 0}
+.pub-footer a:hover{color:var(--text)}
+.pub-footer .fb-p{color:var(--text-faint);font-size:13.5px;max-width:250px;margin:8px 0 0}
+.pub-legal{max-width:1080px;margin:0 auto;padding:0 20px 26px;color:var(--text-muted);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+.pub-app{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:20px;margin:18px 0}
 .pub-field{margin:0 0 14px}
-.pub-field label{display:block;font-size:13px;font-weight:700;color:#C9CBD6;margin:0 0 6px}
-.pub-input,.pub-select,textarea.pub-input{width:100%;background:#0D0E13;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:11px;padding:12px 13px;font-size:16px;font-family:inherit;min-height:48px}
+.pub-field label{display:block;font-size:13px;font-weight:700;color:var(--text-dim);margin:0 0 6px}
+.pub-input,.pub-select,textarea.pub-input{width:100%;background:var(--background);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-s);padding:12px 13px;font-size:16px;font-family:inherit;min-height:48px}
 textarea.pub-input{min-height:120px;resize:vertical}
-.pub-input:focus,.pub-select:focus{outline:2px solid #8B78FF;outline-offset:1px;border-color:#8B78FF}
+.pub-input:focus,.pub-select:focus{outline:2px solid var(--violet);outline-offset:1px;border-color:var(--violet)}
 .pub-row{display:flex;gap:10px;flex-wrap:wrap}
 .pub-row>*{flex:1;min-width:130px}
 .pub-kbd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
-.pub-kbd-grid button{background:#1D1E2A;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:12px;min-height:56px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
-.pub-kbd-grid button:hover{border-color:#8B78FF}
-.pub-kbd-grid button.op{background:#262040;color:#CFC6FF}
-.pub-kbd-grid button.eq{background:#8B78FF;color:#14101F}
-.pub-disp{background:#0A0B0F;border:1px solid #262833;border-radius:12px;padding:16px;font-size:30px;font-weight:800;text-align:right;min-height:74px;word-break:break-all}
-.pub-disp .sub{display:block;font-size:14px;color:#8A8D9C;font-weight:600;min-height:20px}
+.pub-kbd-grid button{background:var(--surface-raised);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-m);min-height:56px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+.pub-kbd-grid button:hover{border-color:var(--violet)}
+.pub-kbd-grid button.op{background:var(--violet-deep);color:var(--violet-200)}
+.pub-kbd-grid button.eq{background:var(--violet);color:var(--on-accent)}
+.pub-disp{background:var(--background);border:1px solid var(--border);border-radius:var(--radius-m);padding:16px;font-size:30px;font-weight:800;text-align:right;min-height:74px;word-break:break-all}
+.pub-disp .sub{display:block;font-size:14px;color:var(--text-faint);font-weight:600;min-height:20px}
 .pub-big-time{font-size:56px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:8px 0}
 @media(max-width:560px){.pub-big-time{font-size:44px}}
 .pub-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.pub-chip{background:#1A1B26;color:#C9CBD6;border:1px solid #2C2E3E;border-radius:99px;padding:9px 15px;min-height:42px;font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
-.pub-chip[aria-pressed="true"]{background:#221E3D;color:#fff;border-color:#8B78FF}
+.pub-chip{background:var(--surface-raised);color:var(--text-dim);border:1px solid var(--border-strong);border-radius:99px;padding:9px 15px;min-height:42px;font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
+.pub-chip[aria-pressed="true"]{background:var(--violet-deep);color:var(--text);border-color:var(--violet)}
 .pub-stat{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}
 .pub-stat div b{display:block;font-size:21px}
-.pub-stat div span{font-size:12.5px;color:#8A8D9C}
+.pub-stat div span{font-size:12.5px;color:var(--text-faint)}
 .pub-searchbox{display:flex;gap:9px;margin:18px 0 6px}
 .pub-searchbox input{flex:1}
-.pub-empty{border:1px dashed #33354A;border-radius:14px;padding:26px 18px;text-align:center;color:#8A8D9C;margin:16px 0}
+.pub-empty{border:1px dashed var(--border-strong);border-radius:var(--radius-l);padding:26px 18px;text-align:center;color:var(--text-faint);margin:16px 0}
 .pub-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
-.pub-table th,.pub-table td{border-bottom:1px solid #22232f;padding:9px 8px;text-align:left;vertical-align:top}
-.pub-table th{color:#9BA0AE;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
-:focus-visible{outline:2px solid #8B78FF;outline-offset:2px}
+.pub-table th,.pub-table td{border-bottom:1px solid var(--border);padding:9px 8px;text-align:left;vertical-align:top}
+.pub-table th{color:var(--text-faint);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 `;
 const PUB_NAV = [['Explore', '/explore'], ['Learning', '/learn'], ['Productivity', '/productivity'], ['Games', '/gs'], ['Entertainment', '/entertainment'], ['Community', '/community'], ['Tools', '/tools'], ['Help', '/help']];
@@ -25506,11 +25560,11 @@ function explorePage() {
   const idx = JSON.stringify(PUB_INDEX.map((e) => ({ t: e[0], u: e[1], k: e[2] })));
   const body = '<p class="pub-kicker">Explore</p>'
     + '<h1 class="pub-h1">Everything on 6ixNetworks</h1>'
-    + '<p class="pub-lede">One map of the whole platform — games, media, chat, study tools and utilities — plus a search that covers pages, tools and help, and the live game catalog.</p>'
+    + '<div class="ex-hero"><p class="pub-lede">One map of the whole platform — games, media, chat, study tools and utilities — plus a search that covers pages, tools and help, and the live game catalog.</p>'
     + '<div class="pub-searchbox"><input class="pub-input" id="exQ" type="search" placeholder="Search pages, tools, games, help…" aria-label="Search the platform" autocomplete="off"><button class="pub-btn" id="exGo" type="button">Search</button></div>'
-    + '<div id="exResults" aria-live="polite"></div>'
+    + '<div id="exResults" aria-live="polite"></div></div>'
     + pubSecHead('Start here', 'The sections most people come for.')
-    + '<div class="pub-grid">'
+    + '<div class="pub-grid ex-start">'
     + pubCard('game', 'Play', 'Games', 'The full game catalog — arcade, puzzle, racing, sports and more, playable in the browser.', '/gs')
     + pubCard('chat', 'Community', '6ixChat', 'Public rooms, DMs, friends and voice channels. Sign in and jump in.', '/chat')
     + pubCard('book', 'Learn', 'Study tools', 'Homework help that explains step by step, original study guides and a focus space.', '/learn')
@@ -25519,7 +25573,7 @@ function explorePage() {
     + pubCard('wrench', 'Utilities', 'Tools', 'Calculator, converter, timer, text tools, notes and more small tools that just work.', '/tools')
     + '</div>'
     + pubSecHead('Popular games right now', 'Pulled live from the game catalog. Pick one and it opens in the player.')
-    + '<div class="pub-grid" id="exGames"><div class="pub-empty" style="grid-column:1/-1">Loading the catalog…</div></div>'
+    + '<div class="pub-grid ex-games" id="exGames"><div class="pub-empty" style="grid-column:1/-1">Loading the catalog…</div></div>'
     + '<p><a href="/games/categories">Browse games by category</a> · <a href="/games/requests">See requested games</a></p>'
     + pubSecHead('New on the platform', 'Real changes, most recent first. Full history on the updates page.')
     + '<div class="pub-list">' + PUB_UPDATES.slice(0, 3).map((u) => '<a href="/updates"><span class="lt">' + pubEsc(u.title) + '</span><span class="ld">' + pubEsc(u.items[0]) + '</span><span class="lm">' + pubEsc(u.date) + '</span></a>').join('') + '</div>'
@@ -25547,7 +25601,7 @@ function explorePage() {
     + 'box.innerHTML=top.map(function(g){return "<a class=\\"pub-card\\" href=\\""+exHref(g.u)+"\\"><h3>"+String(g.t||"Game").replace(/</g,"")+"</h3><p>"+String(g.c||"Arcade").replace(/</g,"")+"</p></a>";}).join("");'
     + '}).catch(function(){document.getElementById("exGames").innerHTML="<div class=\\"pub-empty\\" style=\\"grid-column:1/-1\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";});'
     + '</' + 'script>';
-  return pubPage({ path: '/explore', title: 'Explore — 6ixNetworks', desc: 'Explore everything on 6ixNetworks: games, media, chat, study tools, utilities and help, with a search across pages, tools and the game catalog.', nav: '/explore', crumbs: [['Home', '/'], ['Explore', '/explore']], body });
+  return pubPage({ path: '/explore', title: 'Explore — 6ixNetworks', desc: 'Explore everything on 6ixNetworks: games, media, chat, study tools, utilities and help, with a search across pages, tools and the game catalog.', nav: '/explore', crumbs: [['Home', '/'], ['Explore', '/explore']], css: '.ex-hero{background:linear-gradient(165deg,var(--surface-raised),var(--surface));border:1px solid var(--border-strong);border-radius:var(--radius-xl);padding:22px;margin-bottom:8px}.ex-hero .pub-lede{margin-bottom:14px}.ex-hero .pub-searchbox{margin:0}.ex-start .pub-card:first-child{grid-column:span 2}@media(max-width:640px){.ex-start .pub-card:first-child{grid-column:auto}}.ex-games{display:flex;overflow-x:auto;padding-bottom:10px}.ex-games .pub-card{flex:0 0 210px}', body });
 }
 function categoriesPage() {
   const cats = [
@@ -25564,28 +25618,25 @@ function categoriesPage() {
   ];
   const body = '<p class="pub-kicker">Directory</p><h1 class="pub-h1">Categories</h1>'
     + '<p class="pub-lede">The platform grouped by what you are trying to do. Every category leads to a real section — nothing here is a placeholder.</p>'
-    + '<div class="pub-grid">' + cats.map((c) => pubCard(c[2], '', c[0], c[3], c[1])).join('') + '</div>';
-  return pubPage({ path: '/categories', title: 'Categories — 6ixNetworks', desc: 'Browse 6ixNetworks by category: learning, productivity, games, entertainment, community, creative tools, utilities and platform resources.', nav: '/explore', crumbs: [['Home', '/'], ['Categories', '/categories']], body });
+    + '<div class="cat-dir">' + cats.map((c, i) => '<a class="cat-row" href="' + pubEscA(c[1]) + '"><span class="cat-n">' + String(i + 1).padStart(2, '0') + '</span><span class="cat-main"><span class="cat-t">' + pubEsc(c[0]) + '</span><span class="cat-d">' + pubEsc(c[3]) + '</span></span><span class="cat-arrow" aria-hidden="true">→</span></a>').join('') + '</div>';
+  return pubPage({ path: '/categories', title: 'Categories — 6ixNetworks', desc: 'Browse 6ixNetworks by category: learning, productivity, games, entertainment, community, creative tools, utilities and platform resources.', nav: '/explore', crumbs: [['Home', '/'], ['Categories', '/categories']], css: '.cat-dir{border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}.cat-row{display:flex;gap:16px;align-items:center;padding:16px 18px;background:var(--surface);border-bottom:1px solid var(--border);text-decoration:none}.cat-row:last-child{border-bottom:0}.cat-row:hover{background:var(--surface-hover)}.cat-n{font-size:26px;font-weight:800;color:var(--violet);opacity:.55;min-width:44px}.cat-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cat-t{color:var(--text);font-weight:750;font-size:16.5px}.cat-d{color:var(--text-secondary);font-size:13.5px}.cat-arrow{color:var(--violet-300);font-size:19px}', body });
 }
 function featuredPage() {
   const body = '<p class="pub-kicker">Featured</p><h1 class="pub-h1">Featured on 6ixNetworks</h1>'
     + '<p class="pub-lede">A short, hand-picked list — the parts of the platform that best show what it can do.</p>'
-    + '<div class="pub-prose"><h2>6ixChat, rebuilt</h2><p>The chat was rebuilt twice in November 2026: a Discord-style desktop layout, then a mobile-first version with full-screen conversations and proper keyboard handling. Public rooms, DMs, friends and voice channels, moderated by the owner and a moderator team.</p><p><a href="/chat">Open chat</a> · <a href="/community">How the community works</a></p>'
-    + '<h2>The World</h2><p>A 3D open-world town you can walk around in the browser, with proximity voice chat — the voice system was overhauled in v603 so its status indicator only claims "live" when audio is really flowing.</p><p><a href="/world">Enter the world</a></p>'
-    + '<h2>Study tools that explain, not just answer</h2><p>The homework helper explains problems step by step, and the study guides library covers algebra, essay writing, biology, research skills and how to study effectively — all original, all free.</p><p><a href="/learn">Visit the learning hub</a></p>'
-    + '<h2>Bring your own domain</h2><p>Since v485, users can point their own web address at 6ixNetworks and have it work as a door to the platform.</p><p><a href="/byod">How BYOD works</a></p></div>';
-  return pubPage({ path: '/featured', title: 'Featured — 6ixNetworks', desc: 'Featured parts of 6ixNetworks: the rebuilt 6ixChat, the 3D World with proximity voice, study tools that explain step by step, and bring-your-own-domain.', nav: '/explore', crumbs: [['Home', '/'], ['Featured', '/featured']], body });
+    + '<div class="ft-hero"><h2>6ixChat, rebuilt</h2><p>The chat was rebuilt twice in November 2026: a Discord-style desktop layout, then a mobile-first version with full-screen conversations and proper keyboard handling. Public rooms, DMs, friends and voice channels, moderated by the owner and a moderator team.</p><p><a href="/chat">Open chat</a> · <a href="/community">How the community works</a></p></div><div class="ft-grid"><div class="ft-panel"><h2>The World</h2><p>A 3D open-world town you can walk around in the browser, with proximity voice chat — the voice system was overhauled in v603 so its status indicator only claims "live" when audio is really flowing.</p><p><a href="/world">Enter the world</a></p></div><div class="ft-panel"><h2>Study tools that explain, not just answer</h2><p>The homework helper explains problems step by step, and the study guides library covers algebra, essay writing, biology, research skills and how to study effectively — all original, all free.</p><p><a href="/learn">Visit the learning hub</a></p></div><div class="ft-panel"><h2>Bring your own domain</h2><p>Since v485, users can point their own web address at 6ixNetworks and have it work as a door to the platform.</p><p><a href="/byod">How BYOD works</a></p></div></div>';
+  return pubPage({ path: '/featured', title: 'Featured — 6ixNetworks', desc: 'Featured parts of 6ixNetworks: the rebuilt 6ixChat, the 3D World with proximity voice, study tools that explain step by step, and bring-your-own-domain.', nav: '/explore', crumbs: [['Home', '/'], ['Featured', '/featured']], css: '.ft-hero{background:linear-gradient(150deg,var(--violet-deep),var(--surface) 62%);border:1px solid var(--violet-border);border-radius:var(--radius-xl);padding:26px;margin-bottom:14px}.ft-hero h2{font-size:27px;margin:0 0 8px;color:var(--text)}.ft-hero p{color:var(--text-secondary);line-height:1.6;margin:0 0 10px;max-width:640px}.ft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:820px){.ft-grid{grid-template-columns:1fr}}.ft-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:19px}.ft-panel h2{font-size:18.5px;margin:0 0 7px;color:var(--text)}.ft-panel p{color:var(--text-secondary);font-size:14px;line-height:1.6;margin:0 0 9px}', body });
 }
 function updatesPage() {
   const body = '<p class="pub-kicker">Changelog</p><h1 class="pub-h1">What\'s new</h1>'
     + '<p class="pub-lede">The real release history of 6ixNetworks — actual changes only, most recent first.</p>'
-    + PUB_UPDATES.map((u) => '<div class="pub-prose"><h2>' + pubEsc(u.title) + ' <span style="color:#777B8D;font-size:14px;font-weight:650">' + pubEsc((u.v ? u.v + ' · ' : '') + u.date) + '</span></h2><ul>' + u.items.map((i) => '<li>' + pubEsc(i) + '</li>').join('') + '</ul></div>').join('');
-  return pubPage({ path: '/updates', title: 'What\'s new — 6ixNetworks', desc: 'The 6ixNetworks changelog: real releases and changes, including the v604 owner and moderator roles, the v603 voice overhaul and the 6ixChat rebuilds.', nav: '/explore', crumbs: [['Home', '/'], ['What\'s new', '/updates']], body });
+    + '<div class="tl">' + PUB_UPDATES.map((u) => '<div class="tl-item"><h2>' + pubEsc(u.title) + ' <span class="tl-d">' + pubEsc((u.v ? u.v + ' · ' : '') + u.date) + '</span></h2><ul>' + u.items.map((i) => '<li>' + pubEsc(i) + '</li>').join('') + '</ul></div>').join('') + '</div>';
+  return pubPage({ path: '/updates', title: 'What\'s new — 6ixNetworks', desc: 'The 6ixNetworks changelog: real releases and changes, including the v604 owner and moderator roles, the v603 voice overhaul and the 6ixChat rebuilds.', nav: '/explore', crumbs: [['Home', '/'], ['What\'s new', '/updates']], css: '.tl{border-left:2px solid var(--border-strong);margin:8px 0 0 6px;padding-left:22px}.tl-item{position:relative;padding:13px 0 15px;border-bottom:1px solid var(--border)}.tl-item:last-child{border-bottom:0}.tl-item::before{content:\'\';position:absolute;left:-29px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--violet);border:2px solid var(--background)}.tl-item h2{font-size:18.5px;margin:0 0 5px;color:var(--text)}.tl-item .tl-d{color:var(--text-muted);font-size:13.5px;font-weight:650}.tl-item ul{margin:4px 0 0;padding-left:18px;color:var(--text-secondary);line-height:1.6;font-size:14.5px}', body });
 }
 // ---- Stage 4: learning ------------------------------------------------------
 function learnPage() {
   const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Learning hub</h1>'
-    + '<p class="pub-lede">Study tools and original guides. The homework helper explains problems step by step instead of just handing over answers, and the guides library teaches the topics themselves.</p>'
+    + '<p class="pub-lede">Study tools and original guides. The homework helper explains problems step by step instead of just handing over answers, and the guides library teaches the topics themselves.</p>' + '<div class="r5-feat"><div><span class="r5-feat-tag">Featured guide</span><h2>Study skills that work</h2><p>The evidence-backed session pattern behind the focus timer — start there, then pick a subject.</p></div><a class="pub-btn" href="/learn/guides/study-skills-that-work">Read the guide</a></div>'
     + '<div class="pub-grid">'
     + pubCard('book', 'Library', 'Study guides', 'Original guides for algebra, writing, biology, research skills, programming and study skills.', '/learn/guides')
     + pubCard('help', 'AI help', 'Homework help', 'Ask a question and get a step-by-step explanation. What it can and cannot do, honestly stated.', '/homework-help')
@@ -25595,33 +25646,33 @@ function learnPage() {
     + pubCard('wrench', 'Tools', 'Study tools', 'The full tools page — solver, calculator and more.', '/tools')
     + '</div>'
     + '<div class="pub-prose"><h2>How the AI study features work</h2><p>The homework helper and the Six assistant send your question to an AI provider and return an explanation. They are good at walking through method — showing the steps of a maths problem, outlining an essay, explaining a concept a second way. They can also be wrong, especially on multi-step problems, so treat answers as a tutor\'s draft: follow the steps, check the result, and use the guides to learn the underlying topic. The <a href="/privacy">privacy page</a> explains exactly where questions go.</p></div>';
-  return pubPage({ path: '/learn', title: 'Learning hub — 6ixNetworks', desc: 'The 6ixNetworks learning hub: original study guides, step-by-step homework help, a subject directory, a focus timer and a calm study space.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn']], body });
+  return pubPage({ path: '/learn', css: '.r5-feat{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:linear-gradient(150deg,var(--violet-deep),var(--surface) 75%);border:1px solid var(--violet-border);border-radius:var(--radius-xl);padding:20px;margin:18px 0 4px}.r5-feat h2{margin:4px 0 6px;font-size:21px}.r5-feat p{margin:0;color:var(--text-secondary);max-width:520px}.r5-feat-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet-300)}.pub-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}', title: 'Learning hub — 6ixNetworks', desc: 'The 6ixNetworks learning hub: original study guides, step-by-step homework help, a subject directory, a focus timer and a calm study space.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn']], body });
 }
 function guidesPage() {
   const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Study guides</h1>'
-    + '<p class="pub-lede">A small library of complete, original guides. Each one teaches the topic with worked examples — no filler, no copied textbook text.</p>'
+    + '<p class="pub-lede">A small library of complete, original guides. Each one teaches the topic with worked examples — no filler, no copied textbook text.</p>' + '<div class="pub-searchbox"><input class="pub-input" id="gdQ" type="search" placeholder="Filter guides by title or subject" aria-label="Filter guides"></div>'
     + '<div class="pub-list">' + PUB_GUIDES.map((g) => '<a href="/learn/guides/' + g.slug + '"><span class="lt">' + pubEsc(g.title) + '</span><span class="ld">' + pubEsc(g.desc) + '</span><span class="lm">' + pubEsc(g.subject) + '</span></a>').join('') + '</div>'
-    + '<div class="pub-note">Want a guide on a topic that is not here yet? Ask through the <a href="/ai">AI assistant</a> for an explanation right now, and the library grows over time based on what people actually study.</div>';
-  return pubPage({ path: '/learn/guides', title: 'Study guides — 6ixNetworks', desc: 'Original study guides from 6ixNetworks: linear equations, fractions and percents, essay structure, the cell, evaluating sources, programming basics and study skills.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides']], body });
+    + '<div class="pub-note">Want a guide on a topic that is not here yet? Ask through the <a href="/ai">AI assistant</a> for an explanation right now, and the library grows over time based on what people actually study.</div>' + '<script>(function(){var q=document.getElementById("gdQ");if(!q)return;q.addEventListener("input",function(){var v=q.value.toLowerCase();document.querySelectorAll(".pub-list a").forEach(function(a){a.style.display=a.textContent.toLowerCase().indexOf(v)>=0?"":"none";});});})();</'+'script>';
+  return pubPage({ path: '/learn/guides', css: '.pub-list a{border-left:3px solid transparent}.pub-list a:hover{border-left-color:var(--violet)}.pub-list .lm{background:var(--violet-deep);color:var(--violet-200);border-radius:99px;padding:3px 10px;font-weight:700}', title: 'Study guides — 6ixNetworks', desc: 'Original study guides from 6ixNetworks: linear equations, fractions and percents, essay structure, the cell, evaluating sources, programming basics and study skills.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides']], body });
 }
 function guidePage(g) {
-  const secs = g.sections.map((s) => '<h2>' + pubEsc(s.h) + '</h2>' + (s.p || []).map((p) => '<p>' + p + '</p>').join('') + (s.list ? '<ul>' + s.list.map((li) => '<li>' + li + '</li>').join('') + '</ul>' : '') + (s.ex ? '<div class="ex">' + s.ex + '</div>' : '')).join('');
+  const secs = g.sections.map((s, i) => '<h2 id="gs' + i + '">' + pubEsc(s.h) + '</h2>' + (s.p || []).map((p) => '<p>' + p + '</p>').join('') + (s.list ? '<ul>' + s.list.map((li) => '<li>' + li + '</li>').join('') + '</ul>' : '') + (s.ex ? '<div class="ex">' + s.ex + '</div>' : '')).join('');
   const rel = (g.related || []).map((slug) => guideBySlug(slug)).filter(Boolean);
   const body = '<p class="pub-kicker">' + pubEsc(g.subject) + '</p><h1 class="pub-h1">' + pubEsc(g.title) + '</h1>'
-    + '<p class="pub-lede">' + pubEsc(g.intro) + '</p><div class="pub-prose">' + secs + '</div>'
+    + '<p class="pub-lede">' + pubEsc(g.intro) + '</p><nav class="r5-toc" aria-label="In this guide"><b>In this guide</b>' + g.sections.map((s, i) => '<a href="#gs' + i + '">' + pubEsc(s.h) + '</a>').join('') + '</nav><div class="pub-prose">' + secs + '</div>'
     + (rel.length ? pubSecHead('Keep going', '') + '<div class="pub-grid">' + rel.map((r) => pubCard('book', r.subject, r.title, r.desc, '/learn/guides/' + r.slug)).join('') + '</div>' : '')
     + '<div class="pub-note">Stuck on a problem from this topic? The <a href="/homework-help">homework helper</a> explains questions step by step.</div>';
-  return pubPage({ path: '/learn/guides/' + g.slug, title: g.title + ' — 6ixNetworks', desc: g.desc, nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides'], [g.title, '/learn/guides/' + g.slug]], body });
+  return pubPage({ path: '/learn/guides/' + g.slug, css: '.pub-prose{max-width:68ch}.r5-toc{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px 16px;margin:16px 0;max-width:68ch}.r5-toc b{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet-300);margin-bottom:6px}.r5-toc a{padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--text-dim);font-weight:600}.r5-toc a:hover{background:var(--surface-raised);color:var(--text)}.pub-prose h2{scroll-margin-top:80px}.pub-prose .ex{border-radius:var(--radius-m);background:var(--violet-deep)}', title: g.title + ' — 6ixNetworks', desc: g.desc, nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides'], [g.title, '/learn/guides/' + g.slug]], body });
 }
 function homeworkHelpPage() {
   const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Homework help</h1>'
     + '<p class="pub-lede">Type a question and get an explanation, step by step. The goal is understanding the method, not just collecting answers.</p>'
-    + '<div class="pub-cta"><a class="pub-btn" href="/hw">Open homework help</a><a class="pub-btn ghost" href="/ai">Ask the AI assistant</a></div>'
+    + '<div class="pub-cta"><a class="pub-btn" href="/hw">Open homework help</a><a class="pub-btn ghost" href="/ai">Ask the AI assistant</a></div>' + '<div class="r5-steps"><div><b>1</b><span>Ask a question</span></div><div><b>2</b><span>Read the steps, not just the answer</span></div><div><b>3</b><span>Try the next one yourself</span></div></div>'
     + '<div class="pub-prose"><h2>What it can help with</h2><ul><li>Maths problems — arithmetic through algebra, shown as steps.</li><li>Science concepts explained in plain language, with examples.</li><li>Essay planning: claims, structure and paragraph shapes (see the <a href="/learn/guides/writing-an-essay">essay guide</a>).</li><li>Definitions, summaries and second explanations when the textbook is not clicking.</li></ul>'
     + '<h2>What you submit</h2><p>You type a question or paste a problem. It is sent to an AI provider to generate the explanation — the <a href="/privacy">privacy page</a> covers what is sent and stored. Do not paste personal information into questions.</p>'
     + '<h2>Known limitations</h2><ul><li>It can be wrong. Multi-step problems and anything with a diagram are the most error-prone — check the steps, not just the final answer.</li><li>It explains; it does not sit the test. Work you submit should be your own — using explanations to learn the method is the intended use.</li><li>Very long documents or images may be summarised rather than read in full.</li></ul>'
     + '<h2>Use it responsibly</h2><p>Ask "why" and "how", not just "what\'s the answer". Try the problem first, then compare your attempt with the explanation — that comparison is where the learning happens (the <a href="/learn/guides/study-skills-that-work">study skills guide</a> explains why).</p></div>';
-  return pubPage({ path: '/homework-help', title: 'Homework help — 6ixNetworks', desc: 'How 6ixNetworks homework help works: step-by-step AI explanations, what you can submit, known limitations and how to use it responsibly.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Homework help', '/homework-help']], body });
+  return pubPage({ path: '/homework-help', css: '.pub-cta{background:linear-gradient(150deg,var(--violet-deep),var(--surface) 78%);border:1px solid var(--violet-border);border-radius:var(--radius-xl);padding:20px}.r5-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}.r5-steps div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px 16px;display:flex;gap:12px;align-items:center}.r5-steps b{background:var(--violet);color:var(--on-accent);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none}', title: 'Homework help — 6ixNetworks', desc: 'How 6ixNetworks homework help works: step-by-step AI explanations, what you can submit, known limitations and how to use it responsibly.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Homework help', '/homework-help']], body });
 }
 function subjectsPage() {
   const rows = [
@@ -25643,14 +25694,14 @@ function subjectsPage() {
   const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Subjects</h1>'
     + '<p class="pub-lede">An honest directory: subjects with a full guide link straight to it; subjects without one say so and point at the tool that helps today. No empty pages.</p>'
     + '<div class="pub-list">' + rows.map((r) => r[1] ? '<a href="/learn/guides/' + r[1] + '"><span class="lt">' + r[0] + '</span><span class="ld">' + r[2] + '</span><span class="lm">guide</span></a>' : '<a href="/homework-help"><span class="lt">' + r[0] + '</span><span class="ld">' + r[2] + '</span><span class="lm">homework help</span></a>').join('') + '</div>';
-  return pubPage({ path: '/subjects', title: 'Subjects — 6ixNetworks', desc: 'The 6ixNetworks subject directory: algebra, writing, biology, research skills, programming and study skills guides, plus honest pointers for subjects still to come.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Subjects', '/subjects']], body });
+  return pubPage({ path: '/subjects', css: '.pub-list{counter-reset:subj}.pub-list a{align-items:center}.pub-list a::before{counter-increment:subj;content:counter(subj,decimal-leading-zero);font-weight:850;color:var(--violet);font-size:15px;min-width:30px}.pub-list .lm{background:var(--surface-raised);border:1px solid var(--border-strong);border-radius:99px;padding:3px 10px}', title: 'Subjects — 6ixNetworks', desc: 'The 6ixNetworks subject directory: algebra, writing, biology, research skills, programming and study skills guides, plus honest pointers for subjects still to come.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Subjects', '/subjects']], body });
 }
 
 
 // ---- Stage 4: productivity --------------------------------------------------
 function productivityPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Productivity hub</h1>'
-    + '<p class="pub-lede">Small tools that do one job properly. They run in your browser, need no account, and keep working offline once loaded.</p>'
+    + '<p class="pub-lede">Small tools that do one job properly. They run in your browser, need no account, and keep working offline once loaded.</p>' + '<div class="r5-quick"><span>Quick access</span><a href="/calculator">Calculator</a><a href="/converter">Converter</a><a href="/notes">Notes</a><a href="/timer">Timer</a><a href="/focus">Focus</a></div>'
     + '<div class="pub-grid">'
     + pubCard('calc', 'Tool', 'Calculator', 'A full calculator with keyboard support, brackets and a running history.', '/calculator')
     + pubCard('swap', 'Tool', 'Unit converter', 'Length, weight, temperature, time, speed, data and volume — with checked formulas.', '/converter')
@@ -25661,7 +25712,7 @@ function productivityPage() {
     + pubCard('key', 'Account', 'Account tools', 'Username, password, recovery email and session controls — what exists and where.', '/account-tools')
     + pubCard('wrench', 'All-in-one', 'Tools page', 'The in-app tools page: solver, flashcards, grade calculator and more.', '/tools')
     + '</div>';
-  return pubPage({ path: '/productivity', title: 'Productivity hub — 6ixNetworks', desc: 'The 6ixNetworks productivity hub: calculator, unit converter, text tools, notes, timer, focus timer and account tools — free, in your browser, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity']], body });
+  return pubPage({ path: '/productivity', css: '.r5-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--violet-border);border-radius:var(--radius-l);padding:12px 14px;margin:16px 0 2px}.r5-quick span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet-300);margin-right:4px}.r5-quick a{background:var(--surface-raised);border:1px solid var(--border-strong);border-radius:99px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;color:var(--text);font-weight:650;font-size:14px}.pub-grid .pub-card:first-child{border-color:var(--violet-border);background:linear-gradient(160deg,var(--violet-deep),var(--surface) 70%)}', title: 'Productivity hub — 6ixNetworks', desc: 'The 6ixNetworks productivity hub: calculator, unit converter, text tools, notes, timer, focus timer and account tools — free, in your browser, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity']], body });
 }
 function calculatorPage() {
   const btns = ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=', '⌫'];
@@ -25702,7 +25753,7 @@ function calculatorPage() {
     + 'document.addEventListener("keydown",function(e){var k=e.key;if("0123456789.+-*/%()".indexOf(k)>-1){press(k);e.preventDefault();}else if(k==="Enter"||k==="="){press("=");e.preventDefault();}else if(k==="Backspace"){press("⌫");}else if(k==="Escape"){press("C");}});'
     + '}'
     + '</' + 'script>';
-  return pubPage({ path: '/calculator', title: 'Calculator — 6ixNetworks', desc: 'A free online calculator from 6ixNetworks with brackets, decimals, percentages, history and full keyboard support. Runs locally in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Calculator', '/calculator']], body });
+  return pubPage({ path: '/calculator', css: '.pub-app{margin-left:auto;margin-right:auto;box-shadow:var(--shadow-md)}.pub-disp{border-color:var(--violet-border);background:linear-gradient(180deg,var(--surface-raised),var(--background))}.pub-kbd-grid button{min-height:60px}.pub-lede,.pub-h1,.pub-kicker{text-align:center}.pub-lede{margin-left:auto;margin-right:auto}', title: 'Calculator — 6ixNetworks', desc: 'A free online calculator from 6ixNetworks with brackets, decimals, percentages, history and full keyboard support. Runs locally in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Calculator', '/calculator']], body });
 }
 function converterPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Unit converter</h1>'
@@ -25738,7 +25789,7 @@ function converterPage() {
     + 'document.getElementById("convSwap").addEventListener("click",function(){var t=fromEl.value;fromEl.value=toEl.value;toEl.value=t;go();});'
     + 'paintCats();fillUnits();go();}'
     + '</' + 'script>';
-  return pubPage({ path: '/converter', title: 'Unit converter — 6ixNetworks', desc: 'Free unit converter from 6ixNetworks: length, weight, temperature, time, speed, data storage and volume, using checked base-unit formulas.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Unit converter', '/converter']], body });
+  return pubPage({ path: '/converter', css: '.pub-app{margin-left:auto;margin-right:auto;box-shadow:var(--shadow-md)}@media(min-width:700px){.pub-app .pub-row{gap:14px}}.pub-chips{justify-content:center}', title: 'Unit converter — 6ixNetworks', desc: 'Free unit converter from 6ixNetworks: length, weight, temperature, time, speed, data storage and volume, using checked base-unit formulas.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Unit converter', '/converter']], body });
 }
 function timerPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Timer & stopwatch</h1>'
@@ -25774,7 +25825,7 @@ function timerPage() {
     + 'document.getElementById("swReset").addEventListener("click",function(){if(swTick){clearInterval(swTick);swTick=null;}swElapsed=0;swN=0;swLaps.innerHTML="";document.getElementById("swStart").textContent="Start";swShow();});'
     + 'swShow();}'
     + '</' + 'script>';
-  return pubPage({ path: '/timer', title: 'Timer & stopwatch — 6ixNetworks', desc: 'A free countdown timer with presets and a stopwatch with laps from 6ixNetworks. Works on phone and desktop, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Timer', '/timer']], body });
+  return pubPage({ path: '/timer', css: '.pub-app{margin-left:auto;margin-right:auto;box-shadow:var(--shadow-md)}.pub-big-time{font-size:72px}@media(max-width:560px){.pub-big-time{font-size:52px}}', title: 'Timer & stopwatch — 6ixNetworks', desc: 'A free countdown timer with presets and a stopwatch with laps from 6ixNetworks. Works on phone and desktop, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Timer', '/timer']], body });
 }
 function textToolsPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Text tools</h1>'
@@ -25801,7 +25852,7 @@ function textToolsPage() {
     + 'document.getElementById("ttCopy").addEventListener("click",function(){if(!out.value)return;out.select();try{navigator.clipboard.writeText(out.value);document.getElementById("ttMsg").textContent="Copied.";}catch(e){document.execCommand("copy");document.getElementById("ttMsg").textContent="Copied.";}});'
     + '}'
     + '</' + 'script>';
-  return pubPage({ path: '/text-tools', title: 'Text tools — 6ixNetworks', desc: 'Free text tools from 6ixNetworks: word counter, character counter, reading time, case conversion, duplicate line removal and line cleanup — all in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Text tools', '/text-tools']], body });
+  return pubPage({ path: '/text-tools', css: '.pub-app{box-shadow:var(--shadow-md)}textarea.pub-input{min-height:180px}.pub-stat{background:var(--background);border:1px solid var(--border);border-radius:var(--radius-m);padding:12px 16px}', title: 'Text tools — 6ixNetworks', desc: 'Free text tools from 6ixNetworks: word counter, character counter, reading time, case conversion, duplicate line removal and line cleanup — all in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Text tools', '/text-tools']], body });
 }
 function notesPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Notes</h1>'
@@ -25832,7 +25883,7 @@ function notesPage() {
     + 'document.getElementById("ntQ").addEventListener("input",paint);'
     + 'paint();}'
     + '</' + 'script>';
-  return pubPage({ path: '/notes', title: 'Notes — 6ixNetworks', desc: 'Simple notes from 6ixNetworks, stored only in your own browser on your own device — never sent to the server. Create, edit, search and delete multiple notes.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Notes', '/notes']], body });
+  return pubPage({ path: '/notes', css: '.pub-searchbox{position:sticky;top:70px;background:var(--background);padding:8px 0;z-index:5}', title: 'Notes — 6ixNetworks', desc: 'Simple notes from 6ixNetworks, stored only in your own browser on your own device — never sent to the server. Create, edit, search and delete multiple notes.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Notes', '/notes']], body });
 }
 function focusPage() {
   const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Focus timer</h1>'
@@ -25875,7 +25926,7 @@ function focusPage() {
     + 'document.getElementById("fcTaskIn").addEventListener("keydown",function(e){if(e.key==="Enter")addTask();});'
     + 'paintTasks();}'
     + '</' + 'script>';
-  return pubPage({ path: '/focus', title: 'Focus timer — 6ixNetworks', desc: 'A free focus timer from 6ixNetworks: timed study sessions with breaks, preset lengths and a session task list. Built on the pattern study research supports.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Focus timer', '/focus']], body });
+  return pubPage({ path: '/focus', css: '.pub-app{margin-left:auto;margin-right:auto;box-shadow:var(--shadow-lg);border-color:var(--violet-border)}.pub-big-time{font-size:84px}@media(max-width:560px){.pub-big-time{font-size:60px}}.pub-lede,.pub-h1,.pub-kicker{text-align:center}.pub-lede{margin-left:auto;margin-right:auto}', title: 'Focus timer — 6ixNetworks', desc: 'A free focus timer from 6ixNetworks: timed study sessions with breaks, preset lengths and a session task list. Built on the pattern study research supports.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Focus timer', '/focus']], body });
 }
 function accountToolsPage() {
   const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Account tools</h1>'
@@ -25885,7 +25936,7 @@ function accountToolsPage() {
     + '<h2>Sessions</h2><p>Signing in creates a session that lasts up to 30 days. Signing out ends your current session. If your account is ever misused, the site owner can force-logout every session on an account — ask via the <a href="/contact">contact options</a>.</p>'
     + '<h2>Make a strong password</h2><p>The <a href="/tools">tools page</a> includes a password generator. A long random password you do not reuse anywhere else beats a clever one you use on five sites.</p>'
     + '<h2>Customise</h2><p>The <a href="/customize">customise page</a> controls your theme and appearance settings across the site.</p></div>';
-  return pubPage({ path: '/account-tools', title: 'Account tools — 6ixNetworks', desc: 'The account tools that actually exist on 6ixNetworks: username changes, salted-hash passwords, recovery email and reset links, sessions and customisation.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Account tools', '/account-tools']], body });
+  return pubPage({ css: ".pub-prose{max-width:700px;counter-reset:sec}.pub-prose h2{counter-increment:sec;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:12px 16px;margin-top:24px}.pub-prose h2::before{content:counter(sec);color:var(--violet);margin-right:10px}.pub-prose p{line-height:1.7}", path: '/account-tools', title: 'Account tools — 6ixNetworks', desc: 'The account tools that actually exist on 6ixNetworks: username changes, salted-hash passwords, recovery email and reset links, sessions and customisation.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Account tools', '/account-tools']], body });
 }
 
 
@@ -25897,29 +25948,31 @@ function gamesCategoriesPage() {
     + '<script>'
     + 'function gcHref(u){u=String(u||"");if(!u)return "/gs";if(u.charAt(0)==="/")return u;return "/play?u="+encodeURIComponent(u);}'
     + 'function gcEsc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
+    + 'function gcSlug(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");}'
     + 'fetch("/api/games").then(function(r){return r.json();}).then(function(j){var games=Array.isArray(j)?j:[];var root=document.getElementById("gcRoot");'
     + 'if(!games.length){root.innerHTML="<div class=\\"pub-empty\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";return;}'
     + 'var byCat={};games.forEach(function(g){var c=g.c||"Arcade";(byCat[c]=byCat[c]||[]).push(g);});'
     + 'var cats=Object.keys(byCat).sort(function(a,b){return byCat[b].length-byCat[a].length;});'
-    + 'root.innerHTML=cats.map(function(c){return "<h2 class=\\"pub-sec-h\\">"+gcEsc(c)+" <span style=\\"color:#777B8D;font-size:14px;font-weight:650\\">"+byCat[c].length+" games</span></h2><div class=\\"pub-grid\\">"+byCat[c].slice(0,12).map(function(g){return "<a class=\\"pub-card\\" href=\\""+gcHref(g.u)+"\\"><h3>"+gcEsc(g.t)+"</h3><p>"+gcEsc(c)+"</p></a>";}).join("")+"</div>"+(byCat[c].length>12?"<p><a href=\\"/gs\\">See all "+byCat[c].length+" in the games page</a></p>":"");}).join("");'
+    + 'root.innerHTML="<div class=\\"gcat-idx\\">"+cats.map(function(c){return "<a href=\\"#gcat-"+gcSlug(c)+"\\">"+gcEsc(c)+" <span>"+byCat[c].length+"</span></a>";}).join("")+"</div>"+cats.map(function(c){return "<section class=\\"gcat-sec\\" id=\\"gcat-"+gcSlug(c)+"\\"><div class=\\"gcat-head\\"><h2>"+gcEsc(c)+"</h2><span>"+byCat[c].length+" games</span>"+(byCat[c].length>12?"<a href=\\"/gs\\">see all</a>":"")+"</div><div class=\\"gcat-rail\\">"+byCat[c].slice(0,12).map(function(g){return "<a class=\\"gcat-tile\\" href=\\""+gcHref(g.u)+"\\">"+(g.img?"<img loading=\\"lazy\\" src=\\""+gcEsc(g.img)+"\\" alt=\\"\\">":"")+"<span>"+gcEsc(g.t)+"</span></a>";}).join("")+"</div></section>";}).join("");'
     + '}).catch(function(){document.getElementById("gcRoot").innerHTML="<div class=\\"pub-empty\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";});'
     + '</' + 'script>';
-  return pubPage({ path: '/games/categories', title: 'Game categories — 6ixNetworks', desc: 'Browse the 6ixNetworks game catalog by category — generated live from the catalog itself, so every category shown has real games in it.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Categories', '/games/categories']], body });
+  return pubPage({ path: '/games/categories', title: 'Game categories — 6ixNetworks', desc: 'Browse the 6ixNetworks game catalog by category — generated live from the catalog itself, so every category shown has real games in it.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Categories', '/games/categories']], css: '.gcat-idx{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.gcat-idx a{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:650;text-decoration:none}.gcat-idx a span{color:var(--violet-300)}.gcat-idx a:hover{border-color:var(--violet-border);color:var(--text)}.gcat-sec{margin-top:20px}.gcat-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}.gcat-head h2{font-size:19px;margin:0;color:var(--text)}.gcat-head span{color:var(--text-muted);font-size:13px}.gcat-head a{margin-left:auto;font-size:13.5px}.gcat-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}.gcat-tile{flex:0 0 138px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden;text-decoration:none}.gcat-tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface-raised)}.gcat-tile span{display:block;padding:8px 10px;color:var(--text);font-size:13px;font-weight:650;line-height:1.3}', body });
 }
 function gamesRequestsPage() {
   const body = '<p class="pub-kicker">Games</p><h1 class="pub-h1">Game requests</h1>'
     + '<p class="pub-lede">Games people have asked for, pulled live from the request system. Want one added, or want to vote? The requests page is where requests and votes actually happen — this page is the public board.</p>'
-    + '<div class="pub-cta"><a class="pub-btn" href="/requests">Request or vote on the requests page</a></div>'
-    + '<div id="grRoot"><div class="pub-empty">Loading requests…</div></div>'
-    + '<div class="pub-prose"><h2>Submission rules</h2><ul><li>One game per request — check the board first to avoid duplicates.</li><li>Games must be playable in a browser. Full commercial games that would need to be copied or re-hosted cannot be added.</li><li>Requests with working links get reviewed fastest.</li><li>Spam requests are removed by moderators.</li></ul></div>'
+    + '<div class="gr-layout"><div class="gr-side">'
+    + '<div class="gr-card"><h2>How it works</h2><ol><li>Drop a request on the requests page.</li><li>Everyone votes — the most wanted rise to the top.</li><li>Games that fit the catalog get added.</li></ol><p style="margin:12px 0 0"><a class="pub-btn" href="/requests">Request or vote</a></p></div>'
+    + '<div class="gr-card"><h2>Submission rules</h2><ul><li>One game per request — check the board first to avoid duplicates.</li><li>Games must be playable in a browser. Full commercial games that would need to be copied or re-hosted cannot be added.</li><li>Requests with working links get reviewed fastest.</li><li>Spam requests are removed by moderators.</li></ul></div>'
+    + '</div><div class="gr-board" id="grRoot"><div class="pub-empty">Loading requests…</div></div></div>'
     + '<script>'
     + 'function grEsc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
-    + 'fetch("/api/requests").then(function(r){return r.json();}).then(function(j){var list=Array.isArray(j)?j:((j&&j.requests)||[]);var root=document.getElementById("grRoot");'
+    + 'fetch("/api/requests").then(function(r){return r.json();}).then(function(j){var list=Array.isArray(j)?j:((j&&j.list)||[]);var root=document.getElementById("grRoot");'
     + 'if(!list.length){root.innerHTML="<div class=\\"pub-empty\\">No open requests right now — be the first on the <a href=\\"/requests\\">requests page</a>.</div>";return;}'
-    + 'root.innerHTML="<div class=\\"pub-list\\">"+list.slice(0,40).map(function(g){var name=g.name||g.t||"Game";var votes=Array.isArray(g.voters)?g.voters.length:(g.votes||g.v||0);var by=g.by||"";return "<a href=\\"/requests\\"><span class=\\"lt\\">"+grEsc(name)+"</span><span class=\\"ld\\">"+(by?"requested by "+grEsc(by):"")+"</span><span class=\\"lm\\">"+votes+" votes</span></a>";}).join("")+"</div>";'
+    + 'root.innerHTML="<div class=\\"gr-list\\">"+list.slice(0,40).map(function(g){var name=g.name||g.t||"Game";var votes=(g.votes||0);var by=g.by||"";return "<a class=\\"gr-row\\" href=\\"/requests\\"><span class=\\"gr-name\\">"+grEsc(name)+"</span><span class=\\"gr-by\\">"+(by?"requested by "+grEsc(by):"")+"</span><span class=\\"gr-votes\\">"+votes+" votes</span></a>";}).join("")+"</div>";'
     + '}).catch(function(){document.getElementById("grRoot").innerHTML="<div class=\\"pub-empty\\">Requests did not load — open the <a href=\\"/requests\\">requests page</a> directly.</div>";});'
     + '</' + 'script>';
-  return pubPage({ path: '/games/requests', title: 'Game requests — 6ixNetworks', desc: 'The public board of games requested on 6ixNetworks, live from the request system, with submission rules and a link to request and vote.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Requests', '/games/requests']], body });
+  return pubPage({ path: '/games/requests', title: 'Game requests — 6ixNetworks', desc: 'The public board of games requested on 6ixNetworks, live from the request system, with submission rules and a link to request and vote.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Requests', '/games/requests']], css: '.gr-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}@media(max-width:820px){.gr-layout{grid-template-columns:1fr}}.gr-side{display:flex;flex-direction:column;gap:12px}.gr-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:17px}.gr-card h2{font-size:16.5px;margin:0 0 9px;color:var(--text)}.gr-card ol,.gr-card ul{margin:0;padding-left:19px;color:var(--text-secondary);font-size:14px;line-height:1.65}.gr-list{display:flex;flex-direction:column;gap:8px}.gr-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:13px 15px;text-decoration:none}.gr-row:hover{border-color:var(--violet-border)}.gr-name{color:var(--text);font-weight:700;min-width:0}.gr-by{color:var(--text-muted);font-size:13px;flex:1;min-width:0}.gr-votes{flex:none;background:var(--violet-deep);border:1px solid var(--violet-border);color:var(--violet-300);font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 10px}', body });
 }
 function entertainmentPage() {
   const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Entertainment hub</h1>'
@@ -25933,7 +25986,7 @@ function entertainmentPage() {
     + pubCard('help', 'Help', 'Media help', 'Playback problems, browser support and limitations, explained.', '/media-help')
     + '</div>'
     + '<div class="pub-note">Media on 6ixNetworks comes from external sources and availability varies by title and region. If something will not play, the <a href="/media-help">media help page</a> explains what to try and what the limits are.</div>';
-  return pubPage({ path: '/entertainment', title: 'Entertainment hub — 6ixNetworks', desc: 'The 6ixNetworks entertainment hub: movies on 6ixFlix, video on 6ixTube, music, the TikTok feed and news — plus honest media help.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment']], body });
+  return pubPage({ css: ".pub-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.pub-card:first-child{grid-column:span 2;background:linear-gradient(120deg,rgba(139,120,255,.22),var(--surface))}.pub-lede{font-size:17px}@media(max-width:640px){.pub-card:first-child{grid-column:span 1}}", path: '/entertainment', title: 'Entertainment hub — 6ixNetworks', desc: 'The 6ixNetworks entertainment hub: movies on 6ixFlix, video on 6ixTube, music, the TikTok feed and news — plus honest media help.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment']], body });
 }
 function mediaHelpPage() {
   const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Media help</h1>'
@@ -25944,7 +25997,7 @@ function mediaHelpPage() {
     + '<h3>Sound but no picture, or picture but no sound</h3><p>Check the player\'s own controls first (many embeds start muted), then your device volume and browser site settings. Autoplay-with-sound is restricted by browsers, so tapping play again after the page loads often fixes sound.</p>'
     + '<h2>Limitations</h2><ul><li>Availability of external titles varies and can change without notice — the site does not host copies of commercial movies or shows.</li><li>Some sites refuse to be framed or proxied at all and will show a block page.</li><li>Logins to external services inside the player are between you and that service.</li></ul>'
     + '<h2>Still stuck?</h2><p>See the <a href="/contact">contact page</a> for the working ways to reach the site.</p></div>';
-  return pubPage({ path: '/media-help', title: 'Media help — 6ixNetworks', desc: 'How 6ixNetworks media playback works, fixes for common problems, browser compatibility and the real limitations of external sources.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Media help', '/media-help']], body });
+  return pubPage({ css: ".pub-prose{max-width:700px}.pub-prose h2{margin-top:32px}.pub-prose h3{margin-top:22px;color:var(--violet-300);font-size:16px}.pub-prose ul li{margin:8px 0;line-height:1.65}.pub-prose p{line-height:1.7}", path: '/media-help', title: 'Media help — 6ixNetworks', desc: 'How 6ixNetworks media playback works, fixes for common problems, browser compatibility and the real limitations of external sources.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Media help', '/media-help']], body });
 }
 function videoLandingPage() {
   const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Video — 6ixTube</h1>'
@@ -25952,7 +26005,7 @@ function videoLandingPage() {
     + '<div class="pub-cta"><a class="pub-btn" href="/vid">Open 6ixTube</a><a class="pub-btn ghost" href="/media-help">Playback help</a></div>'
     + '<div class="pub-prose"><h2>What you can do</h2><ul><li>Watch community uploads and shorts.</li><li>With an account: upload videos, comment, subscribe, save to your library and watch later.</li><li>Report videos that break the <a href="/community/guidelines">community guidelines</a> — reports are reviewed by the owner and moderators.</li></ul>'
     + '<h2>Good to know</h2><p>Uploads are stored on the site\'s host computer, so very large files may be limited. Content availability and playback depend on the same engine and browser factors covered in <a href="/media-help">media help</a>.</p></div>';
-  return pubPage({ path: '/video', title: 'Video — 6ixTube on 6ixNetworks', desc: '6ixTube is the video platform built into 6ixNetworks: watch community videos and shorts, upload with an account, subscribe and build a library.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Video', '/video']], body });
+  return pubPage({ css: ".pub-h1{font-size:42px;letter-spacing:-.015em}.pub-cta{margin:22px 0 28px;display:flex;gap:10px;flex-wrap:wrap}.pub-prose{max-width:680px}.pub-prose ul li{margin:8px 0;line-height:1.65}@media(max-width:640px){.pub-h1{font-size:32px}}", path: '/video', title: 'Video — 6ixTube on 6ixNetworks', desc: '6ixTube is the video platform built into 6ixNetworks: watch community videos and shorts, upload with an account, subscribe and build a library.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Video', '/video']], body });
 }
 // ---- Stage 6: community -------------------------------------------------------
 function communityPage() {
@@ -25967,7 +26020,7 @@ function communityPage() {
     + pubCard('mail', 'Discord', 'Discord server', 'The community Discord — announcements and another way to reach the site.', '/contact')
     + '</div>'
     + '<div class="pub-prose"><h2>How moderation works here</h2><p>The site owner and a small moderator team keep public spaces in line. Moderators can delete public messages, mute people and hand out temporary chat bans. They cannot read private code rooms, change accounts or touch site settings — those powers are owner-only, and every admin and moderator action is written to an audit log the owner can review. The <a href="/community/guidelines">guidelines</a> spell out the rules; the <a href="/safety">safety page</a> explains reporting.</p></div>';
-  return pubPage({ path: '/community', title: 'Community hub — 6ixNetworks', desc: 'The 6ixNetworks community hub: 6ixChat, friends and profiles, voice and video calls, community guidelines, safety and how moderation actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community']], body });
+  return pubPage({ css: ".pub-h1{font-size:40px}.pub-lede{font-size:18px;max-width:640px}.pub-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.pub-card:first-child{grid-column:span 2;background:linear-gradient(135deg,var(--violet-deep),var(--surface))}@media(max-width:640px){.pub-card:first-child{grid-column:span 1}.pub-h1{font-size:32px}}", path: '/community', title: 'Community hub — 6ixNetworks', desc: 'The 6ixNetworks community hub: 6ixChat, friends and profiles, voice and video calls, community guidelines, safety and how moderation actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community']], body });
 }
 function guidelinesPage() {
   const body = '<p class="pub-kicker">Community</p><h1 class="pub-h1">Community guidelines</h1>'
@@ -25975,7 +26028,7 @@ function guidelinesPage() {
     + '<h2>The rules</h2><ol><li><b>Respect people.</b> No harassment, hate speech, threats or targeted abuse — in public rooms, DMs or anywhere else.</li><li><b>No spam.</b> No flooding, repeated messages, or advertising your own stuff in public rooms without permission.</li><li><b>No impersonation.</b> Do not pretend to be the owner, a moderator, or another user. The owner account is the only owner account, ever.</li><li><b>Do not abuse the platform.</b> No exploiting bugs to break features, farm coins or disrupt other people\'s sessions. Found a bug? Reporting it is appreciated; abusing it is not.</li><li><b>Keep uploads legal and appropriate.</b> Do not upload content you do not have the right to share, or anything illegal.</li><li><b>Respect reports and blocks.</b> If someone asks you to stop contacting them, stop.</li></ol>'
     + '<h2>Enforcement</h2><p>Enforcement is done by the site owner and moderators, and matches the tools that exist: messages can be deleted, users can be muted or temporarily banned from chat, and the owner can suspend or delete accounts and ban users from video. Serious or repeat violations skip steps. Every moderator and admin action is recorded in an audit log.</p>'
     + '<h2>Appeals</h2><p>If you think a moderation action was a mistake, reach out through the <a href="/contact">contact options</a>. There is no guaranteed response time — the site is run by one person — but mistakes do get reviewed.</p></div>';
-  return pubPage({ path: '/community/guidelines', title: 'Community guidelines — 6ixNetworks', desc: 'The 6ixNetworks community guidelines: respectful communication, spam, impersonation, platform abuse and uploads — plus how enforcement actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Guidelines', '/community/guidelines']], body });
+  return pubPage({ css: ".pub-prose{max-width:680px;counter-reset:sec}.pub-prose h2{counter-increment:sec;border-top:1px solid var(--border);padding-top:20px;margin-top:30px}.pub-prose h2::before{content:counter(sec,decimal-leading-zero);color:var(--violet);margin-right:12px}.pub-prose ol li{margin:11px 0;line-height:1.65}.pub-prose ol{padding-left:22px}", path: '/community/guidelines', title: 'Community guidelines — 6ixNetworks', desc: 'The 6ixNetworks community guidelines: respectful communication, spam, impersonation, platform abuse and uploads — plus how enforcement actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Guidelines', '/community/guidelines']], body });
 }
 function safetyPage() {
   const body = '<p class="pub-kicker">Community</p><h1 class="pub-h1">Safety & reporting</h1>'
@@ -25984,7 +26037,7 @@ function safetyPage() {
     + '<h2>What happens next</h2><p>Reports land in a review queue visible to the site owner and moderators. Reviewers can dismiss the report or act on it: deleting messages, muting, temporary chat bans, video bans, and — owner only — account suspension or deletion. There is no promised response time and no guaranteed outcome; every case is judged on what the report shows.</p>'
     + '<h2>What moderators can and cannot see</h2><p>Moderators see reports and public rooms. They cannot open private code rooms, read DMs that were not reported, change accounts or see site settings. The owner can see report queues, the audit log and account information needed to run the site.</p>'
     + '<h2>Blocking and privacy basics</h2><p>Private code rooms are never saved to the server — when everyone leaves, they are gone. DMs are saved so your conversation is still there when you come back; the <a href="/privacy">privacy page</a> explains exactly what is stored, in plain terms.</p></div>';
-  return pubPage({ path: '/safety', title: 'Safety & reporting — 6ixNetworks', desc: 'How reporting works on 6ixNetworks: what a DM or video report sends, who reviews it, what moderators can and cannot see, and what actions exist.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Safety', '/safety']], body });
+  return pubPage({ css: ".pub-prose{max-width:680px}.pub-prose h2{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--violet);border-radius:var(--radius-m);padding:12px 16px;margin-top:28px}.pub-prose ul li{margin:10px 0;line-height:1.65}", path: '/safety', title: 'Safety & reporting — 6ixNetworks', desc: 'How reporting works on 6ixNetworks: what a DM or video report sends, who reviews it, what moderators can and cannot see, and what actions exist.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Safety', '/safety']], body });
 }
 function helpChatPage() {
   const body = '<p class="pub-kicker">Help</p><h1 class="pub-h1">Chat & calls help</h1>'
@@ -25995,7 +26048,7 @@ function helpChatPage() {
     + '<h2>Call connects but there is no audio</h2><ul><li>Calls are peer-to-peer: your device connects to the other person\'s device, with relay servers as a fallback. Strict networks (some school and work Wi-Fi) can block peer connections — try a different network.</li><li>The voice indicator only shows "live" when audio is actually flowing, so if it says connecting or waiting, the connection genuinely has not completed yet.</li><li>Walk out of and back into voice range in the World, or leave and rejoin the call, to force a fresh connection.</li></ul>'
     + '<h2>Mobile behaviour</h2><ul><li>Keep the tab in the foreground during calls — mobile browsers throttle background tabs, which can drop audio.</li><li>If the keyboard covers the message box, close and reopen the conversation; the mobile layout adjusts to the visible viewport.</li></ul>'
     + '<h2>Account problems</h2><p>Muted or banned from chat? Mutes and temporary bans expire; account-level issues go through the <a href="/contact">contact options</a>. See also <a href="/safety">safety & reporting</a>.</p></div>';
-  return pubPage({ path: '/help/chat', title: 'Chat & calls help — 6ixNetworks', desc: 'Troubleshooting for 6ixChat and 6ixNetworks calls: connection problems, microphone and camera permissions, no-audio fixes and mobile behaviour.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['Chat & calls', '/help/chat']], body });
+  return pubPage({ css: ".pub-prose{max-width:700px}.pub-prose h2{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:12px 16px;margin-top:26px}.pub-prose ul li{margin:8px 0;line-height:1.6}", path: '/help/chat', title: 'Chat & calls help — 6ixNetworks', desc: 'Troubleshooting for 6ixChat and 6ixNetworks calls: connection problems, microphone and camera permissions, no-audio fixes and mobile behaviour.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['Chat & calls', '/help/chat']], body });
 }
 // ---- Stage 7: trust and information -------------------------------------------
 function aboutPage() {
@@ -26005,7 +26058,7 @@ function aboutPage() {
     + '<h2>Who runs it</h2><p>6ixNetworks is a personal project, built and run by a student. There is no company behind it and no team — which is also why the site is hosted on a home computer and can be offline when that computer is off. That trade-off is stated plainly rather than hidden, here and on the <a href="/faq">FAQ page</a>.</p>'
     + '<h2>How it is run</h2><p>The platform has a real moderation system: an owner account with full controls, a moderator role with limited community powers, an audit log of admin actions, and published <a href="/community/guidelines">community guidelines</a>. The <a href="/privacy">privacy page</a> describes exactly what data the code stores — it was audited against the implementation, not written from a template.</p>'
     + '<h2>Get in touch</h2><p>There is no support email and no contact form collecting personal details. The working ways to reach the site are on the <a href="/contact">contact page</a>.</p></div>';
-  return pubPage({ path: '/about', title: 'About — 6ixNetworks', desc: 'What 6ixNetworks is: games, media, chat and calls, a 3D world, study tools, an AI assistant and utilities in one platform — a personal project run by a student.', nav: '/explore', crumbs: [['Home', '/'], ['About', '/about']], body });
+  return pubPage({ css: ".pub-h1{font-size:44px;letter-spacing:-.02em;line-height:1.08}.pub-prose{max-width:660px;font-size:16.5px;line-height:1.75}.pub-prose h2{margin-top:36px;font-size:22px}.pub-prose ul li{margin:9px 0}@media(max-width:640px){.pub-h1{font-size:34px}}", path: '/about', title: 'About — 6ixNetworks', desc: 'What 6ixNetworks is: games, media, chat and calls, a 3D world, study tools, an AI assistant and utilities in one platform — a personal project run by a student.', nav: '/explore', crumbs: [['Home', '/'], ['About', '/about']], body });
 }
 function contactPage() {
   const body = '<p class="pub-kicker">Platform</p><h1 class="pub-h1">Contact</h1>'
@@ -26017,19 +26070,19 @@ function contactPage() {
     + pubCard('shield', 'Safety', 'Report in-app', 'Problems with a user, a DM or a video are best reported in-app, where the report includes the context. See how reporting works.', '/safety')
     + '</div>'
     + '<div class="pub-note">Response times are not guaranteed — the site is run by one person. For "is it down?" questions, the <a href="/status">status page</a> answers faster than anyone can.</div>';
-  return pubPage({ path: '/contact', title: 'Contact — 6ixNetworks', desc: 'How to actually contact 6ixNetworks: in 6ixChat, the community Discord server, game requests, and in-app reporting. No fake email address — only methods that work.', nav: '/help', crumbs: [['Home', '/'], ['Contact', '/contact']], body });
+  return pubPage({ css: ".pub-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.pub-card .tag{color:var(--violet-300)}.pub-note{border-left:3px solid var(--violet);font-size:15px}", path: '/contact', title: 'Contact — 6ixNetworks', desc: 'How to actually contact 6ixNetworks: in 6ixChat, the community Discord server, game requests, and in-app reporting. No fake email address — only methods that work.', nav: '/help', crumbs: [['Home', '/'], ['Contact', '/contact']], body });
 }
 function helpPage() {
   const body = '<p class="pub-kicker">Support</p><h1 class="pub-h1">Help center</h1>'
     + '<p class="pub-lede">Answers organised by topic. For anything chat- or call-shaped, the dedicated <a href="/help/chat">chat & calls help page</a> goes deeper.</p>'
-    + PUB_HELP.map((sec) => '<h2 class="pub-sec-h">' + pubEsc(sec.cat) + '</h2><div class="pub-faq">' + sec.items.map((it) => '<details><summary>' + pubEsc(it[0]) + '</summary><div class="fa"><p>' + it[1] + '</p></div></details>').join('') + '</div>').join('')
+    + '<input id="helpQ" type="search" placeholder="Filter help topics\u2026" aria-label="Filter help topics">' + PUB_HELP.map((sec) => '<h2 class="pub-sec-h">' + pubEsc(sec.cat) + '</h2><div class="pub-faq">' + sec.items.map((it) => '<details><summary>' + pubEsc(it[0]) + '</summary><div class="fa"><p>' + it[1] + '</p></div></details>').join('') + '</div>').join('')
     + '<div class="pub-note">Still stuck? The <a href="/contact">contact page</a> lists the working ways to reach the site.</div>';
-  return pubPage({ path: '/help', title: 'Help center — 6ixNetworks', desc: 'The 6ixNetworks help center: getting started, accounts, games and media, chat and calls, and study tools — answers based on how the site actually works.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help']], body });
+  return pubPage({ css: "#helpQ{width:100%;padding:12px 16px;font-size:16px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-m);color:var(--text);margin:16px 0 4px;box-sizing:border-box}.pub-faq details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:12px 16px;margin:0 0 8px}.pub-faq summary{cursor:pointer;font-weight:600}", path: '/help', title: 'Help center — 6ixNetworks', desc: 'The 6ixNetworks help center: getting started, accounts, games and media, chat and calls, and study tools — answers based on how the site actually works.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help']], body: body + '<script>(function(){var q=document.getElementById("helpQ");if(!q)return;q.addEventListener("input",function(){var v=q.value.trim().toLowerCase();document.querySelectorAll(".pub-faq details").forEach(function(d){d.style.display=(!v||d.textContent.toLowerCase().indexOf(v)>-1)?"":"none";});document.querySelectorAll("h2.pub-sec-h").forEach(function(h){var f=h.nextElementSibling;if(!f)return;var any=false;f.querySelectorAll("details").forEach(function(d){if(d.style.display!=="none")any=true;});h.style.display=any?"":"none";f.style.display=any?"":"none";});});})();</' + 'script>' });
 }
 function faqPage() {
   const body = '<p class="pub-kicker">Support</p><h1 class="pub-h1">Frequently asked questions</h1>'
     + '<div class="pub-faq">' + PUB_FAQ.map((f) => '<details><summary>' + pubEsc(f[0]) + '</summary><div class="fa">' + f[1] + '</div></details>').join('') + '</div>';
-  return pubPage({ path: '/faq', title: 'FAQ — 6ixNetworks', desc: 'Accurate answers about 6ixNetworks: what it is, accounts, why it is sometimes offline, game requests, moderation, AI questions and notes privacy.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['FAQ', '/faq']], body });
+  return pubPage({ css: ".pub-faq{max-width:760px}.pub-faq details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:14px 18px;margin:0 0 10px}.pub-faq summary{cursor:pointer;font-weight:600;font-size:16px}.pub-faq .fa{padding-top:10px;line-height:1.65;color:var(--text-dim)}", path: '/faq', title: 'FAQ — 6ixNetworks', desc: 'Accurate answers about 6ixNetworks: what it is, accounts, why it is sometimes offline, game requests, moderation, AI questions and notes privacy.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['FAQ', '/faq']], body });
 }
 function termsPage() {
   const body = '<p class="pub-kicker">Legal</p><h1 class="pub-h1">Terms of service</h1>'
@@ -26042,7 +26095,7 @@ function termsPage() {
     + '<h2>Moderation and suspension</h2><p>Moderators may delete public messages, mute users and apply temporary chat bans. The owner may suspend or delete accounts that break these terms or the guidelines. Moderation decisions are final at the owner\'s discretion, with appeals through the <a href="/contact">contact options</a>.</p>'
     + '<h2>Changes</h2><p>These terms may be updated as the platform changes. The current version always lives at this page.</p>'
     + '<h2>Contact</h2><p>Questions about these terms go through the <a href="/contact">contact page</a>.</p></div>';
-  return pubPage({ path: '/terms', title: 'Terms of service — 6ixNetworks', desc: 'The 6ixNetworks terms of service in plain language: accounts, acceptable use, your content, external services, moderation and availability limits.', nav: '/help', crumbs: [['Home', '/'], ['Terms', '/terms']], body });
+  return pubPage({ css: ".pub-prose{max-width:680px;line-height:1.78;font-size:16px}.pub-prose h2{margin-top:36px;padding-top:22px;border-top:1px solid var(--border);font-size:21px}.pub-prose p{margin:12px 0}.pub-toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px;max-width:760px}.pub-toc a{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;color:var(--text-dim)}.pub-toc a:hover{border-color:var(--violet);color:var(--text)}", path: '/terms', title: 'Terms of service — 6ixNetworks', desc: 'The 6ixNetworks terms of service in plain language: accounts, acceptable use, your content, external services, moderation and availability limits.', nav: '/help', crumbs: [['Home', '/'], ['Terms', '/terms']], body: body + '<script>(function(){var p=document.querySelector(".pub-prose");if(!p)return;var hs=p.querySelectorAll("h2");if(hs.length<3)return;var nav=document.createElement("nav");nav.className="pub-toc";nav.setAttribute("aria-label","On this page");hs.forEach(function(h,i){h.id="sec-"+(i+1);var a=document.createElement("a");a.href="#sec-"+(i+1);a.textContent=h.textContent;nav.appendChild(a);});p.parentNode.insertBefore(nav,p);})();</' + 'script>' });
 }
 function accessibilityPage() {
   const body = '<p class="pub-kicker">Platform</p><h1 class="pub-h1">Accessibility</h1>'
@@ -26050,7 +26103,7 @@ function accessibilityPage() {
     + '<h2>What is in place</h2><ul><li><b>Semantic structure:</b> public pages use real headings in order, labelled forms and breadcrumb navigation, so screen readers and keyboard users get a sensible document outline.</li><li><b>Keyboard:</b> interactive elements are native links and buttons with a visible focus outline; the calculator works fully from the keyboard.</li><li><b>Touch targets:</b> navigation and tool controls are sized at 40px or larger on the public pages.</li><li><b>Reduced motion:</b> the public pages honour the prefers-reduced-motion setting by disabling transitions and animations.</li><li><b>Contrast:</b> body text on the public pages uses light text on the platform\'s dark background at ratios aimed at WCAG AA for normal text.</li><li><b>Responsive layout:</b> pages are built mobile-first with no horizontal scrolling at phone widths.</li></ul>'
     + '<h2>Known limitations</h2><ul><li>Games and media players are third-party or canvas-based and vary widely — many are not keyboard-operable and do not expose screen-reader labels. That is a property of the embedded content, and it is stated here rather than smoothed over.</li><li>Some older in-app pages predate these standards and are being brought in line over time.</li><li>Voice and video features depend on device hardware and browser permissions, which assistive setups handle differently.</li></ul>'
     + '<h2>Feedback</h2><p>If something on the site blocks you, say so through the <a href="/contact">contact options</a> — specific reports ("this button has no label") are the most useful kind.</p></div>';
-  return pubPage({ path: '/accessibility', title: 'Accessibility — 6ixNetworks', desc: 'Accessibility on 6ixNetworks: semantic structure, keyboard support, focus visibility, touch targets, reduced motion and contrast — plus the known limitations, stated honestly.', nav: '/help', crumbs: [['Home', '/'], ['Accessibility', '/accessibility']], body });
+  return pubPage({ css: ".pub-prose{max-width:700px}.pub-prose h2{border-left:3px solid var(--violet);padding-left:12px;margin-top:30px}.pub-prose ul li{margin:9px 0;line-height:1.65}", path: '/accessibility', title: 'Accessibility — 6ixNetworks', desc: 'Accessibility on 6ixNetworks: semantic structure, keyboard support, focus visibility, touch targets, reduced motion and contrast — plus the known limitations, stated honestly.', nav: '/help', crumbs: [['Home', '/'], ['Accessibility', '/accessibility']], body });
 }
 // ---- Corrected privacy page (audited against the implementation) -------------
 function privacyPage() {
@@ -26067,7 +26120,7 @@ function privacyPage() {
     + '<h2>Moderation records</h2><p>Admin and moderator actions are written to an audit log (who did what, to whom, when). Signups and reports trigger email alerts to the owner. Moderators can read public rooms and the reports queue; they cannot read your DMs unless a conversation is reported.</p>'
     + '<h2>Retention and deletion</h2><p>Sessions expire after 30 days and reset links after 30 minutes. Other records are kept until they are removed — there is no automatic deletion schedule, and no self-service account deletion yet. The site owner can delete accounts; ask through the <a href="/contact">contact options</a>.</p>'
     + '<h2>Changes</h2><p>If the code starts doing something this page does not describe, the page is wrong and will be corrected. The current version always lives here.</p></div>';
-  return pubPage({ path: '/privacy', title: 'Privacy — 6ixNetworks', desc: 'How 6ixNetworks actually handles data, audited against the code: accounts and salted password hashes, saved chat and DMs, peer-to-peer calls, AI providers, cookies and retention.', nav: '/help', crumbs: [['Home', '/'], ['Privacy', '/privacy']], body });
+  return pubPage({ css: ".pub-prose{max-width:680px;line-height:1.78;font-size:16px}.pub-prose h2{margin-top:36px;padding-top:22px;border-top:1px solid var(--border);font-size:21px}.pub-prose p{margin:12px 0}.pub-toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px;max-width:760px}.pub-toc a{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;color:var(--text-dim)}.pub-toc a:hover{border-color:var(--violet);color:var(--text)}", path: '/privacy', title: 'Privacy — 6ixNetworks', desc: 'How 6ixNetworks actually handles data, audited against the code: accounts and salted password hashes, saved chat and DMs, peer-to-peer calls, AI providers, cookies and retention.', nav: '/help', crumbs: [['Home', '/'], ['Privacy', '/privacy']], body: body + '<script>(function(){var p=document.querySelector(".pub-prose");if(!p)return;var hs=p.querySelectorAll("h2");if(hs.length<3)return;var nav=document.createElement("nav");nav.className="pub-toc";nav.setAttribute("aria-label","On this page");hs.forEach(function(h,i){h.id="sec-"+(i+1);var a=document.createElement("a");a.href="#sec-"+(i+1);a.textContent=h.textContent;nav.appendChild(a);});p.parentNode.insertBefore(nav,p);})();</' + 'script>' });
 }
 // ---- Routing ------------------------------------------------------------------
 const PUB_SITEMAP_PATHS = ['/', '/explore', '/categories', '/featured', '/updates', '/learn', '/learn/guides',
