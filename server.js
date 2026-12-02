@@ -7551,7 +7551,35 @@ async function sendCallPush(user, callObj) {
 }
 
 const ADMIN_USERS = new Set(['deion']);
-function isAdminReq(req) { const u = voterUser(req); return !!u && ADMIN_USERS.has(String(u).toLowerCase()); }
+// ===== roles: owner / moderator / user (v604) =====
+// owner is anchored in code: roleOf('deion') is ALWAYS 'owner', no stored
+// value can change that, and every role-write path rejects target=deion and
+// role='owner'. roles for everyone else live on the account record
+// (rec.role) and persist through persistAcct like every other field.
+const OWNER_USER = 'deion';
+const MOD_CAP = 10;
+const MOD_PERMS = new Set(['reports.view', 'reports.act', 'chat.delete', 'chat.mute', 'chat.tempban', 'audit.modview']);
+function roleOf(name) { const l = String(name || '').toLowerCase(); if (!l) return 'user'; if (l === OWNER_USER) return 'owner'; const rec = ACCOUNTS.get(l); return (rec && rec.role === 'moderator') ? 'moderator' : 'user'; }
+function canUser(name, perm) { const r = roleOf(name); if (r === 'owner') return true; if (r === 'moderator') return MOD_PERMS.has(perm); return false; }
+function isAdminReq(req) { const u = voterUser(req); return !!u && roleOf(u) === 'owner'; }
+function reqPerm(req, perm) { const u = voterUser(req); return (u && canUser(u, perm)) ? u : ''; }
+function isProtectedTarget(name) { return String(name || '').toLowerCase() === OWNER_USER; }
+function modCount() { let n = 0; for (const rec of ACCOUNTS.values()) if (rec && rec.role === 'moderator') n++; return n; }
+// --- audit log (cfg:audit, capped 500) ---
+let AUDIT = []; let auditLoaded = false;
+async function auditLoad() { if (auditLoaded) return; auditLoaded = true; try { const got = await storeCmd([['GET', 'cfg:audit']], 6000); if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) AUDIT = a.slice(-500); } } catch {} }
+function auditSave() { try { storeSet('cfg:audit', JSON.stringify(AUDIT.slice(-500))); } catch {} }
+async function audit(actor, action, target, ok, detail) { try { await auditLoad(); AUDIT.push({ ts: Date.now(), actor: String(actor || '').toLowerCase(), role: roleOf(actor), action: String(action || ''), target: String(target || ''), ok: !!ok, detail: String(detail || '').slice(0, 120) }); if (AUDIT.length > 500) AUDIT.splice(0, AUDIT.length - 500); auditSave(); } catch {} }
+// --- site config: maintenance mode (cfg:sitecfg) ---
+let SITECFG = { maintenance: false }; let siteCfgLoaded = false;
+async function siteCfgLoad() { if (siteCfgLoaded) return; siteCfgLoaded = true; try { const got = await storeCmd([['GET', 'cfg:sitecfg']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) SITECFG.maintenance = !!o.maintenance; } } catch {} }
+function siteCfgSave() { try { storeSet('cfg:sitecfg', JSON.stringify(SITECFG)); } catch {} }
+function maintenancePage() { return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>6ix — maintenance</title></head><body style="background:#0D0E13;color:#e8e6f2;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center"><div><div style="font-size:34px;color:#8B78FF">&#10022;</div><h1 style="font-size:20px;margin:10px 0 6px">6ix is down for maintenance</h1><p style="color:#9a94b8;font-size:14px;margin:0">brb — fixing stuff. check back in a bit.</p></div></body></html>'; }
+// --- moderator temp bans from community chat (cfg:tempbans) ---
+const TEMP_BANS = new Map(); let tempBansLoaded = false;
+async function tempBansLoad() { if (tempBansLoaded) return; tempBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:tempbans']], 6000); if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) for (const r of a) if (r && r.u && r.exp > Date.now()) TEMP_BANS.set(String(r.u).toLowerCase(), r.exp); } } catch {} }
+function tempBansSave() { try { const a = []; for (const [u, exp] of TEMP_BANS) if (exp > Date.now()) a.push({ u, exp }); storeSet('cfg:tempbans', JSON.stringify(a)); } catch {} }
+function tempBanLeft(name) { const k = String(name || '').toLowerCase(); if (!k) return 0; const exp = TEMP_BANS.get(k); if (!exp) return 0; const left = exp - Date.now(); if (left <= 0) { TEMP_BANS.delete(k); return 0; } return left; }
 let confAuto = { mins: 0, last: 0 };
 let confAutoLoaded = false;
 async function confAutoLoad() { if (confAutoLoaded) return; confAutoLoaded = true; try { const got = await storeCmd([['GET', 'cfg:confessauto']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { confAuto.mins = [0, 60, 1440].includes(o.mins) ? o.mins : 0; confAuto.last = o.last || 0; } } } catch {} }
@@ -7562,7 +7590,7 @@ const CHAT_BANS = new Set();
 let chatBansLoaded = false;
 async function chatBansLoad() { if (chatBansLoaded) return; chatBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:chatbans']], 6000); if (got && got[0]) { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) for (const u of arr) CHAT_BANS.add(String(u).toLowerCase()); } } catch {} }
 function chatBansSave() { try { storeSet('cfg:chatbans', JSON.stringify([...CHAT_BANS])); } catch {} }
-function chatBanned(name) { return !!name && CHAT_BANS.has(String(name).toLowerCase()); }
+function chatBanned(name) { return !!name && (CHAT_BANS.has(String(name).toLowerCase()) || tempBanLeft(name) > 0); }
 const IP_BANS = new Set();
 let ipBansLoaded = false;
 const LAST_IP = new Map();
@@ -7888,170 +7916,360 @@ loadCf();
 function adminPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0D0E13"><title>owner — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
-.nwrap{width:100%;max-width:860px;margin:0 auto;text-align:left;padding-bottom:120px}
-.nwrap h1{text-align:left;margin:2px 0 10px}
-.asec{font-size:16px;margin:24px 0 8px}
-.acard{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:12px 16px}
-.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:9px 0;border-top:1px solid var(--border-subtle)}
-.arow:first-child{border-top:0}
-.vchat{background:var(--bg-primary);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:9px 12px;font-size:13px;line-height:1.6;word-break:break-word;margin:4px 0 8px;flex-basis:100%;box-sizing:border-box}
-.aname{font-weight:700}
-.asub{color:var(--text-secondary);font-size:12.5px}
-.admbtn{background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
-.admbtn.danger{border-color:rgba(230,111,120,.55);color:#F6C6CA}
-.admbtn.sm{padding:4px 11px;font-size:12px}
-.ain{background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-default);border-radius:999px;padding:9px 14px;font-size:16px;font-family:inherit}
-</style></head>
-<body>${STAR_CANVAS}
-<div class="wrap">
-<div class="nwrap">
-<a class="back" href="/home">← 6ixNetworks</a>
-<h1>✦ admin</h1>
-<div style="margin:0 0 8px"><a class="admbtn" href="mailto:bro1@muse.ai" style="text-decoration:none;display:inline-block">email bro</a></div>
-<div id="adMsg" style="min-height:18px;color:#f0abfc;font-size:13.5px;margin:2px 0 4px"></div>
-<div id="adStats"></div>
-<h2 class="asec">confessions</h2>
-<div class="acard" id="adConf"></div>
-<h2 class="asec">chat rooms</h2>
-<div class="acard" id="adRooms"></div>
-<h2 class="asec">announcement</h2>
-<div class="acard"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="castText" class="ain" style="flex:1;min-width:200px" maxlength="300" placeholder="announcement text…"><select id="castRoom" class="ain"><option value="*">all public rooms</option></select><button type="button" class="admbtn" id="castSend">send</button></div></div>
-<h2 class="asec">users</h2>
-<div class="acard" id="adUsers"></div>
-<h2 class="asec">ip bans</h2>
-<div class="acard" id="adIps"></div>
-<h2 class="asec">game requests</h2>
-<div class="acard" id="adReqs"></div>
-<h2 class="asec">6ixvid reports</h2>
-<div class="acard" id="adVid"></div>
-<h2 class="asec">dm reports</h2>
-<div class="acard" id="adDm"></div>
+html,body{height:100%}
+body{display:block;padding:0;background:#0D0E13}
+.dash{display:flex;min-height:100vh;width:100%}
+.side{width:218px;flex:0 0 218px;background:#101118;border-right:1px solid rgba(139,120,255,.18);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{font-weight:800;font-size:17px;color:#fff;padding:2px 10px 4px}
+.side .brand span{color:#8B78FF}
+.side .me{font-size:12px;color:#9a94b8;padding:0 10px 12px}
+.nbtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px!important;color:#c9c4de;font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.nbtn.on{background:rgba(139,120,255,.16);color:#fff}
+.nbtn svg{flex:0 0 auto}
+.main{flex:1;min-width:0;padding:22px 22px 90px;max-width:1060px;margin:0 auto;width:100%}
+.main h1{font-size:21px;margin:0 0 4px;color:#fff;text-align:left}
+.sub{color:#9a94b8;font-size:13px;margin:0 0 16px}
+.sec{display:none}.sec.on{display:block}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.card{background:#14141d;border:1px solid rgba(139,120,255,.16);border-radius:14px;padding:13px 16px;min-width:118px}
+.card b{display:block;font-size:20px;color:#fff}
+.card span{font-size:12px;color:#9a94b8}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:#9a94b8;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.03em}
+.b-owner{background:rgba(139,120,255,.25);color:#c9bfff;border:1px solid rgba(139,120,255,.6)}
+.b-moderator{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.45)}
+.b-user{background:rgba(255,255,255,.06);color:#b9b4cc;border:1px solid rgba(255,255,255,.14)}
+.b-sus{background:rgba(248,113,113,.14);color:#fca5a5;border:1px solid rgba(248,113,113,.45)}
+.abtn{background:rgba(139,120,255,.13);border:1px solid rgba(139,120,255,.35);color:#e6e1ff;border-radius:9px!important;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin:2px 2px 2px 0}
+.abtn.danger{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:#fca5a5}
+.abtn.plain{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);color:#d8d3ea}
+input,select,textarea{background:#14141d;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:10px 12px;width:100%}
+textarea{min-height:64px}
+label{display:block;font-size:12.5px;color:#9a94b8;margin:12px 0 5px}
+.row2{display:flex;gap:10px;flex-wrap:wrap}.row2>*{flex:1;min-width:150px}
+.panel{background:#12121a;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;margin:0 0 16px}
+.panel h2{font-size:15.5px;margin:0 0 8px;color:#fff}
+.panel p{font-size:13px;color:#9a94b8;margin:4px 0}
+#adMsg{position:sticky;bottom:14px;background:#1b1b28;border:1px solid rgba(139,120,255,.4);color:#e6e1ff;border-radius:12px;padding:10px 14px;font-size:13.5px;display:none;margin-top:14px}
+.rep{background:#14141d;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px;margin:0 0 9px;font-size:13px}
+.rep .meta{color:#9a94b8;font-size:12px}
+.rep .msgs{color:#b9b4cc;font-size:12.5px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto}
+@media (max-width:760px){ .dash{flex-direction:column} .side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center} .side .brand{padding:2px 6px} .side .me{display:none} .nbtn{width:auto;padding:8px 11px} .main{padding:16px 13px 80px} table{font-size:12.5px} th,td{padding:7px 5px} }
+</style></head><body>
+<div class="dash">
+<nav class="side" id="sideNav">
+<div class="brand">6ix <span>&#10022;</span> owner</div>
+<div class="me">@deion — owner. everything here is real + logged.</div>
+</nav>
+<main class="main">
+<h1 id="secTitle">overview</h1>
+<p class="sub" id="secSub">the whole platform, one panel.</p>
+<div id="secBody">loading…</div>
+<div id="adMsg"></div>
+</main>
 </div>
-${SIDEBAR_HTML}
-</div>
-<script src="/ui.js"></script>
 <script>
-var S = null, confCount = 0;
+var S = null;
+var SECTIONS = [
+ ['overview','overview'], ['accounts','accounts'], ['roles','roles'], ['banner','announcements'], ['site','site + maintenance'], ['reports','reports'], ['requests','game requests'], ['chat','chat'], ['sessions','sessions'], ['audit','audit log']
+];
+var cur = 'overview';
 function escA(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function post(p, b){ return fetch(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(function (r) { return r.json(); }); }
-function note(t){ var m = document.getElementById('adMsg'); if (m) m.textContent = t; }
-function btn(act, label, extra, cls){ return '<button type="button" class="admbtn sm' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; }
-function chip(k, v){ return '<span style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 13px;font-size:13px"><b>' + (v == null ? 0 : v) + '</b> <span style="color:#8e8aa0">' + k + '</span></span>'; }
-function render(){
-  if (!S) return;
+function note(t){ var m = document.getElementById('adMsg'); m.style.display = 'block'; m.textContent = t; }
+function ago(ts){ if (!ts) return '—'; var s = Math.max(1, Math.round((Date.now() - ts) / 1000)); if (s < 60) return s + 's ago'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago'; }
+function roleBadge(r, sus){ return '<span class="badge b-' + r + '">' + r.toUpperCase() + '</span>' + (sus ? ' <span class="badge b-sus">SUSPENDED</span>' : ''); }
+function abtn(act, user, label, cls, extra){ return '<button type="button" class="abtn ' + (cls || '') + '" data-act="' + act + '" data-user="' + escA(user || '') + '"' + (extra || '') + '>' + label + '</button>'; }
+function statCards(){
   var st = S.stats || {};
-  document.getElementById('adStats').innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('accounts', st.accounts) + chip('sessions', st.sessions) + chip('online now', st.online) + chip('game requests', st.requests) + chip('dm rooms', S.dmRooms) + chip('private rooms', S.privRooms) + '</div>';
-  document.getElementById('adConf').innerHTML = '<div class="arow"><span class="aname">' + confCount + ' on the wall</span>' + btn('conf-clear', 'clear all', '', 'danger') + '<label class="asub">auto-clear <select id="adAuto" class="ain" style="padding:5px 10px;font-size:13px"><option value="0">off</option><option value="60">every hour</option><option value="1440">every day</option></select></label>' + '<a class="admbtn sm" href="/confess" style="text-decoration:none">open page</a></div>';
-  var asel = document.getElementById('adAuto');
-  if (asel) { asel.value = String(S.confessAuto || 0); asel.addEventListener('change', function () { post('/api/admin/confess/auto', { mins: parseInt(asel.value, 10) || 0 }).then(function () { note('auto-clear updated'); }); }); }
-  var rh = '';
-  (S.rooms || []).forEach(function (r) {
-    rh += '<div class="arow"><span class="aname">' + escA(r.name) + '</span><span class="asub">' + r.msgs + ' msgs · ' + r.online + ' in</span>' + btn('room-clear', 'clear', ' data-room="' + escA(r.name) + '"', 'danger') + btn('room-purge', 'purge user', ' data-room="' + escA(r.name) + '"') + '</div>';
-  });
-  document.getElementById('adRooms').innerHTML = rh || '<div class="asub">no rooms yet</div>';
-  var cs = document.getElementById('castRoom');
-  if (cs) { var cur = cs.value; cs.innerHTML = '<option value="*">all public rooms</option>' + (S.rooms || []).map(function (r) { return '<option value="' + escA(r.name) + '">' + escA(r.name) + '</option>'; }).join(''); cs.value = cur || '*'; }
-  var uh = '';
-  if (S.mutes && S.mutes.length) {
-    uh += '<div class="arow"><span class="asub">muted now:</span>' + S.mutes.map(function (m) { return '<span style="font-size:12.5px">' + escA(m.user) + ' · ' + m.left + 'm</span>' + btn('u-unmute', 'unmute', ' data-u="' + escA(m.user) + '"'); }).join('') + '</div>';
+  var c = [['accounts', st.accounts], ['online now', st.online], ['sessions', st.sessions], ['moderators', (st.mods || 0) + ' / ' + S.modCap], ['suspended', st.suspended], ['open reports', st.reportsOpen], ['game requests', st.requests]];
+  return '<div class="cards">' + c.map(function (x) { return '<div class="card"><b>' + (x[1] == null ? 0 : x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>';
+}
+function secOverview(){
+  var h = statCards();
+  h += '<div class="panel"><h2>maintenance mode</h2><p>' + (S.site.maintenance ? 'ON — regular users + guests see the maintenance page. u + mods still get in.' : 'off — site is live for everyone.') + '</p>' + abtn('maint', '', S.site.maintenance ? 'turn maintenance OFF' : 'turn maintenance ON', S.site.maintenance ? '' : 'danger', ' data-on="' + (S.site.maintenance ? '0' : '1') + '"') + '</div>';
+  h += '<div class="panel"><h2>announcement banner</h2><p>' + (S.banner.enabled ? 'live: "' + escA(S.banner.text) + '"' : 'off') + '</p><button type="button" class="abtn" id="goBanner">edit banner</button></div>';
+  h += '<div class="panel"><h2>recent audit</h2>' + auditTable((S.audit || []).slice(0, 8)) + '</div>';
+  return h;
+}
+function userRow(r){
+  var acts = '';
+  if (r.role === 'owner') acts = '<span class="meta" style="color:#9a94b8;font-size:12px">protected — cannot be banned, demoted, suspended or deleted</span>';
+  else {
+    if (r.role === 'moderator') acts += abtn('demote', r.name, 'demote to user', 'plain');
+    else acts += abtn('promote', r.name, 'make moderator', '');
+    acts += r.suspended ? abtn('unsuspend', r.name, 'restore', '') : abtn('suspend', r.name, 'suspend', 'danger');
+    acts += abtn('coins', r.name, 'give coins', 'plain');
+    acts += abtn('badge', r.name, 'badge', 'plain');
+    acts += abtn('mute', r.name, 'mute', 'plain') + abtn('unmute', r.name, 'unmute', 'plain');
+    acts += (S.bans.indexOf(r.name.toLowerCase()) >= 0) ? abtn('unban', r.name, 'chat unban', 'plain') : abtn('ban', r.name, 'chat ban', 'danger');
+    acts += abtn('logout', r.name, 'force logout', 'plain');
+    acts += abtn('del', r.name, 'delete', 'danger');
   }
-  (S.users || []).forEach(function (u) {
-    var banned = (S.bans || []).indexOf(String(u.name).toLowerCase()) >= 0;
-    uh += '<div class="arow"><span class="aname">@' + escA(u.name) + '</span>' + (u.disp ? '<span class="asub">' + escA(u.disp) + '</span>' : '') + '<span class="asub">joined ' + (u.created ? new Date(u.created).toLocaleDateString() : '?') + '</span>' + (u.ip ? '<span class="asub">ip ' + escA(u.ip) + '</span>' : '') + (banned ? '<span style="color:#fca5a5;font-size:12px;font-weight:700">BANNED</span>' : '');
-    if (String(u.name).toLowerCase() === 'deion') uh += '<span class="asub">— thats u</span>' + btn('u-coins', 'give coins', ' data-u="' + escA(u.name) + '"');
-    else uh += btn('u-mute', 'mute', ' data-u="' + escA(u.name) + '"') + (banned ? btn('u-unban', 'unban', ' data-u="' + escA(u.name) + '"') : btn('u-ban', 'ban', ' data-u="' + escA(u.name) + '"', 'danger')) + btn('u-ipban', 'ip ban', ' data-u="' + escA(u.name) + '"', 'danger') + btn('u-coins', 'give coins', ' data-u="' + escA(u.name) + '"') + btn('u-logout', 'log out', ' data-u="' + escA(u.name) + '"') + btn('u-del', 'delete acct', ' data-u="' + escA(u.name) + '"', 'danger');
-    uh += '</div>';
-  });
-  document.getElementById('adUsers').innerHTML = uh || '<div class="asub">no accounts</div>';
-  var ih = '';
-  (S.ipbans || []).forEach(function (ip) { ih += '<div class="arow"><span class="aname">' + escA(ip) + '</span>' + btn('ip-unban', 'unban', ' data-ip="' + escA(ip) + '"') + '</div>'; });
-  ih += '<div class="arow"><input id="ipIn" class="ain" style="padding:6px 12px;font-size:14px" placeholder="ban an ip directly"><button type="button" class="admbtn sm danger" id="ipAdd">ip ban</button></div>';
-  document.getElementById('adIps').innerHTML = ih;
-  var ia = document.getElementById('ipAdd');
-  if (ia) ia.addEventListener('click', function () { var v = document.getElementById('ipIn').value.trim(); if (!v) return; post('/api/admin/chat/ipban', { ip: v }).then(function (o) { note(o && o.ok ? 'ip banned: ' + v : 'nope: ' + ((o && o.err) || 'bad ip')); load(); }); });
-  var qh = '';
-  (S.reqs || []).forEach(function (r) {
-    qh += '<div class="arow"><span class="aname">' + escA(r.name) + '</span><span class="asub">' + r.votes + ' votes · by ' + escA(r.by || 'anon') + '</span>' + btn('req-del', 'delete', ' data-id="' + escA(r.id) + '"', 'danger') + '</div>';
-  });
-  if ((S.reqs || []).length) qh += '<div class="arow">' + btn('req-clear', 'clear all requests', '', 'danger') + '</div>';
-  document.getElementById('adReqs').innerHTML = qh || '<div class="asub">no requests</div>';
-  var vh = '';
-  var byAgainst = {};
-  (S.vidReports || []).forEach(function (r) { (byAgainst[r.against] = byAgainst[r.against] || []).push(r); });
-  if ((S.vidBans || []).length) vh += '<div class="arow"><span class="asub">banned from 6ixvid:</span>' + S.vidBans.map(function (x) { return '<span style="font-size:12.5px">@' + escA(x) + '</span>' + btn('vid-unban', 'unban', ' data-u="' + escA(x) + '"'); }).join('') + '</div>';
-  Object.keys(byAgainst).forEach(function (ag) {
-    var list = byAgainst[ag];
-    var isB = (S.vidBans || []).indexOf(ag) >= 0;
-    vh += '<div class="arow"><span class="aname">@' + escA(ag) + '</span><span class="asub">' + list.length + ' report' + (list.length > 1 ? 's' : '') + '</span>' + (isB ? btn('vid-unban', 'unban', ' data-u="' + escA(ag) + '"') : btn('vid-ban', 'ban from 6ixvid', ' data-u="' + escA(ag) + '"', 'danger')) + '</div>';
-    list.forEach(function (r) {
-      var when = r.at ? new Date(r.at).toLocaleString() : '';
-      var chat = (r.msgs && r.msgs.length) ? r.msgs.map(function (m) { return '<b>@' + escA(m.u || '') + ':</b> ' + escA(m.text || ''); }).join('<br>') : '(no chat saved)';
-      vh += '<div class="arow"><span class="asub">reported by @' + escA(r.by) + ' · ' + escA(when) + ' · ' + ((r.msgs || []).length) + ' msgs saved</span>' + btn('vid-chat', 'view chat', ' data-id="' + escA(r.id) + '"') + btn('vid-dismiss', 'dismiss', ' data-id="' + escA(r.id) + '"') + '<div class="vchat" id="vc-' + escA(r.id) + '" hidden>' + chat + '</div></div>';
-    });
-  });
-  if ((S.vidReports || []).length) vh += '<div class="arow">' + btn('vid-clear', 'clear all reports', '', 'danger') + '</div>';
-  document.getElementById('adVid').innerHTML = vh || '<div class="asub">no reports</div>';
-  var dh = '';
-  var dmBy = {};
-  (S.dmReports || []).forEach(function (r) { (dmBy[r.against] = dmBy[r.against] || []).push(r); });
-  Object.keys(dmBy).forEach(function (ag) {
-    var list = dmBy[ag];
-    dh += '<div class="arow"><span class="aname">@' + escA(ag) + '</span><span class="asub">' + list.length + ' dm report' + (list.length > 1 ? 's' : '') + '</span>' + btn('dm-ban', 'chat ban', ' data-u="' + escA(ag) + '"', 'danger') + '</div>';
-    list.forEach(function (r) {
-      var when = r.at ? new Date(r.at).toLocaleString() : '';
-      var convo = (r.msgs && r.msgs.length) ? r.msgs.map(function (m) { return '<b>@' + escA(m.u || '') + ':</b> ' + escA(m.text || (m.img ? '[image]' : '')); }).join('<br>') : '(no messages saved)';
-      dh += '<div class="arow"><span class="asub">reported by @' + escA(r.by) + ' · ' + escA(when) + ' · ' + ((r.msgs || []).length) + ' msgs saved</span>' + btn('dm-chat', 'view convo', ' data-id="' + escA(r.id) + '"') + btn('dm-dismiss', 'dismiss', ' data-id="' + escA(r.id) + '"') + '</div>';
-      dh += '<div class="arow" id="dc-' + escA(r.id) + '" style="display:none"><div style="font-size:13px;line-height:1.55;max-height:300px;overflow:auto">' + convo + '</div></div>';
-    });
-  });
-  if ((S.dmReports || []).length) dh += '<div class="arow">' + btn('dm-clear', 'clear all dm reports', '', 'danger') + '</div>';
-  document.getElementById('adDm').innerHTML = dh || '<div class="asub">no dm reports</div>';
+  return '<tr data-name="' + escA(r.name.toLowerCase()) + '"><td><b>@' + escA(r.name) + '</b>' + (r.disp ? '<br><span style="color:#9a94b8">' + escA(r.disp) + '</span>' : '') + '</td><td>' + roleBadge(r.role, r.suspended) + '</td><td>' + (r.created ? new Date(r.created).toLocaleDateString() : '—') + '<br><span style="color:#9a94b8">seen ' + ago(r.seen) + '</span></td><td>' + (r.sessions || 0) + '</td><td>' + escA(r.ip || '—') + '</td><td>' + acts + '</td></tr>';
 }
-function load(){
-  fetch('/api/admin/state').then(function (r) { return r.json(); }).then(function (o) { S = o; render(); }).catch(function () {});
-  fetch('/api/confess').then(function (r) { return r.json(); }).then(function (o) { confCount = (o && o.list) ? o.list.length : 0; if (S) render(); }).catch(function () {});
+function secAccounts(){
+  var h = '<div class="panel"><label style="margin-top:0">search accounts</label><input id="uSearch" type="text" placeholder="type a name…" autocomplete="off"></div>';
+  h += '<div class="panel"><table><thead><tr><th>user</th><th>role</th><th>joined</th><th>sess</th><th>last ip</th><th>actions</th></tr></thead><tbody id="uBody">';
+  h += S.users.map(userRow).join('') + '</tbody></table></div>';
+  return h;
 }
-document.addEventListener('click', function (ev) {
-  var b = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
-  if (!b) return;
-  var act = b.getAttribute('data-act'), u = b.getAttribute('data-u'), room = b.getAttribute('data-room'), id = b.getAttribute('data-id'), ip = b.getAttribute('data-ip');
-  if (act === 'conf-clear') { if (!confirm('wipe ALL confessions?')) return; post('/api/admin/confess/clear').then(function () { note('confessions wiped'); confCount = 0; render(); }); }
-  else if (act === 'vid-chat') { var vc = document.getElementById('vc-' + id); if (vc) vc.hidden = !vc.hidden; }
-  else if (act === 'vid-dismiss') { post('/api/admin/vid/dismiss', { id: id }).then(function () { note('report dismissed'); load(); }); }
-  else if (act === 'vid-clear') { if (!confirm('clear ALL 6ixvid reports?')) return; post('/api/admin/vid/clear').then(function () { note('reports cleared'); load(); }); }
-  else if (act === 'vid-ban') { if (!confirm('ban @' + u + ' from 6ixvid?')) return; post('/api/admin/vid/ban', { user: u }).then(function () { note('banned ' + u + ' from 6ixvid'); load(); }); }
-  else if (act === 'vid-unban') { post('/api/admin/vid/unban', { user: u }).then(function () { note('unbanned ' + u); load(); }); }
-  else if (act === 'dm-chat') { var dc = document.getElementById('dc-' + id); if (dc) dc.style.display = dc.style.display === 'none' ? '' : 'none'; }
-  else if (act === 'dm-dismiss') { post('/api/admin/dm/dismiss', { id: id }).then(function () { note('dm report dismissed'); load(); }); }
-  else if (act === 'dm-clear') { if (!confirm('clear ALL dm reports?')) return; post('/api/admin/dm/clear').then(function () { note('dm reports cleared'); load(); }); }
-  else if (act === 'dm-ban') { if (!confirm('BAN @' + u + ' from chat? they get kicked and cannot rejoin until unbanned')) return; post('/api/admin/chat/ban', { user: u }).then(function () { note('banned ' + u + ' from chat'); load(); }); }
-  else if (act === 'u-coins') { var amt = prompt('give @' + u + ' how many coins? type max for basically infinite', '1000'); if (!amt) return; var nn = /^(max|inf|infinite)$/i.test(amt.trim()) ? 999999999 : parseInt(amt, 10); if (!nn || nn <= 0) { note('bad amount'); return; } post('/api/coins/grant', { u: u, n: nn }).then(function (o) { note(o && o.ok ? 'gave @' + u + ' ' + nn + ' coins - new bal ' + o.bal : 'could not grant'); }); }
-  else if (act === 'room-clear') { if (!confirm('clear room ' + room + '?')) return; post('/api/admin/chat/clear', { room: room }).then(function () { note('cleared ' + room); load(); }); }
-  else if (act === 'room-purge') { var un2 = prompt('delete ALL messages from who in ' + room + '?'); if (!un2) return; post('/api/admin/chat/purgeuser', { room: room, user: un2 }).then(function (o) { note('purged ' + ((o && o.removed) || 0) + ' msgs'); load(); }); }
-  else if (act === 'u-mute') { var mins = parseInt(prompt('mute @' + u + ' for how many minutes?', '10') || '10', 10) || 10; post('/api/admin/chat/mute', { user: u, mins: mins }).then(function () { note('muted ' + u + ' for ' + mins + 'm'); load(); }); }
-  else if (act === 'u-unmute') { post('/api/admin/chat/unmute', { user: u }).then(function () { note('unmuted ' + u); load(); }); }
-  else if (act === 'u-ban') { if (!confirm('BAN @' + u + ' from chat? they get kicked and cannot rejoin until unbanned')) return; post('/api/admin/chat/ban', { user: u }).then(function () { note('banned ' + u); load(); }); }
-  else if (act === 'u-unban') { post('/api/admin/chat/unban', { user: u }).then(function () { note('unbanned ' + u); load(); }); }
-  else if (act === 'u-logout') { post('/api/admin/user/logout', { user: u }).then(function (o) { note('logged out ' + ((o && o.killed) || 0) + ' session(s) for ' + u); load(); }); }
-  else if (act === 'u-del') { if (!confirm('DELETE the account @' + u + '? this is permanent')) return; post('/api/admin/user/delete', { user: u }).then(function (o) { note(o && o.ok ? 'deleted ' + u : 'could not delete ' + u); load(); }); }
-  else if (act === 'u-ipban') { if (!confirm('IP BAN @' + u + '? this blocks their whole network from chat — anyone sharing their wifi gets blocked too')) return; post('/api/admin/chat/ipban', { user: u }).then(function (o) { note(o && o.ok ? 'ip banned: ' + o.ip : 'nope: ' + ((o && o.err) || 'unknown')); load(); }); }
-  else if (act === 'ip-unban') { post('/api/admin/chat/ipunban', { ip: ip }).then(function () { note('ip unbanned: ' + ip); load(); }); }
-  else if (act === 'req-del') { post('/api/admin/req/del', { id: id }).then(function () { load(); }); }
-  else if (act === 'req-clear') { if (!confirm('clear ALL game requests?')) return; post('/api/admin/req/clear').then(function () { note('requests cleared'); load(); }); }
+function secRoles(){
+  var mods = S.users.filter(function (r) { return r.role === 'moderator'; });
+  var h = '<div class="panel"><h2>the owner</h2><p>@deion — <span class="badge b-owner">OWNER</span> the only owner. anchored in the server code: no stored value, api call or dashboard action can demote, ban, suspend or delete this account, and nobody else can ever be made owner.</p></div>';
+  h += '<div class="panel"><h2>moderators (' + mods.length + ' / ' + S.modCap + ')</h2>';
+  h += mods.length ? '<table><tbody>' + mods.map(function (r) { return '<tr><td><b>@' + escA(r.name) + '</b></td><td>' + roleBadge(r.role, r.suspended) + '</td><td>' + abtn('demote', r.name, 'demote to user', 'plain') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>none yet. promote someone from the accounts tab — role changes ask for confirmation and are written to the audit log.</p>';
+  h += '<p>mods get: view + dismiss reports, delete public chat messages, mute, temp-ban (chat). mods never get: roles, accounts, coins, badges, site config, maintenance, sessions, or this page.</p></div>';
+  return h;
+}
+function secBanner(){
+  var b = S.banner || {};
+  var tones = ['nebula', 'amber', 'violet', 'ice', 'blood'];
+  var h = '<div class="panel"><h2>global announcement banner</h2>';
+  h += '<label>enabled</label><select id="bnEnabled"><option value="1"' + (b.enabled ? ' selected' : '') + '>on</option><option value="0"' + (!b.enabled ? ' selected' : '') + '>off</option></select>';
+  h += '<label>text</label><input id="bnText" type="text" value="' + escA(b.text || '') + '">';
+  h += '<div class="row2"><div><label>sub text</label><input id="bnSub" type="text" value="' + escA(b.sub || '') + '"></div><div><label>tone</label><select id="bnTone">' + tones.map(function (t) { return '<option value="' + t + '"' + (b.tone === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div></div>';
+  h += '<div class="row2"><div><label>button text</label><input id="bnCtaText" type="text" value="' + escA(b.ctaText || '') + '"></div><div><label>button link (/path or https://…)</label><input id="bnCtaHref" type="text" value="' + escA(b.ctaHref || '') + '"></div></div>';
+  h += '<p style="margin-top:14px"><button type="button" class="abtn" id="bnSave">save banner</button></p></div>';
+  return h;
+}
+function secSite(){
+  var h = '<div class="panel"><h2>maintenance mode</h2><p>' + (S.site.maintenance ? 'ON' : 'off') + ' — when on, everyone except u + mods gets the maintenance page.</p>' + abtn('maint', '', S.site.maintenance ? 'turn OFF' : 'turn ON', S.site.maintenance ? '' : 'danger', ' data-on="' + (S.site.maintenance ? '0' : '1') + '"') + '</div>';
+  h += '<div class="panel"><h2>announcement broadcast (chat)</h2><label>message</label><input id="castText" type="text" placeholder="announcement text"><label>room (* = all public rooms)</label><input id="castRoom" type="text" value="*"><p style="margin-top:12px"><button type="button" class="abtn" id="castSend">broadcast</button></p></div>';
+  h += '<div class="panel"><h2>confessions</h2><label>auto-wipe confessions every</label><select id="cfAuto"><option value="0">never</option><option value="60">1 hour</option><option value="1440">24 hours</option></select><p style="margin-top:12px"><button type="button" class="abtn" id="cfAutoSave">save</button> <button type="button" class="abtn danger" id="cfClear">wipe all confessions now</button></p></div>';
+  return h;
+}
+function repMsgs(msgs){ return (msgs || []).map(function (m) { return '<b>' + escA(m.u || m.name || '') + ':</b> ' + escA(m.text || ''); }).join('<br>'); }
+function secReports(){
+  var h = '<div class="panel"><h2>dm reports (' + S.dmReports.length + ')</h2>';
+  h += S.dmReports.length ? S.dmReports.map(function (r) { return '<div class="rep"><b>@' + escA(r.by) + '</b> reported <b>@' + escA(r.against) + '</b> <span class="meta">' + ago(r.at) + '</span><div class="msgs">' + repMsgs(r.msgs) + '</div><p style="margin-top:8px">' + abtn('dm-dismiss', '', 'dismiss', 'plain', ' data-id="' + escA(r.id) + '"') + '</p></div>'; }).join('') : '<p>none open.</p>';
+  h += '<p><button type="button" class="abtn danger" id="dmClear">clear all dm reports</button></p></div>';
+  h += '<div class="panel"><h2>6ixvid reports (' + S.vidReports.length + ')</h2>';
+  h += S.vidReports.length ? S.vidReports.map(function (r) { return '<div class="rep"><b>@' + escA(r.by) + '</b> reported <b>@' + escA(r.against) + '</b> <span class="meta">' + ago(r.at) + '</span><div class="msgs">' + repMsgs(r.msgs) + '</div><p style="margin-top:8px">' + abtn('vid-dismiss', '', 'dismiss', 'plain', ' data-id="' + escA(r.id) + '"') + abtn('vid-ban', r.against, 'ban from 6ixvid', 'danger') + '</p></div>'; }).join('') : '<p>none open.</p>';
+  h += '<p><button type="button" class="abtn danger" id="vidClear">clear all vid reports</button></p>';
+  h += '<h2 style="font-size:14px;color:#fff">6ixvid bans</h2><p>' + (S.vidBans.length ? S.vidBans.map(function (u) { return abtn('vid-unban', u, 'unban @' + u, 'plain'); }).join(' ') : 'none') + '</p></div>';
+  return h;
+}
+function secRequests(){
+  var h = '<div class="panel"><h2>game requests (' + S.reqs.length + ')</h2>';
+  h += S.reqs.length ? '<table><tbody>' + S.reqs.map(function (r) { return '<tr><td><b>' + escA(r.name) + '</b><br><span style="color:#9a94b8">by ' + escA(r.by || 'anon') + ' · ' + (r.votes || 0) + ' votes</span></td><td>' + abtn('req-del', '', 'delete', 'danger', ' data-id="' + escA(String(r.id)) + '"') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>none.</p>';
+  h += '<p><button type="button" class="abtn danger" id="reqClear">clear all requests</button></p></div>';
+  return h;
+}
+function secChat(){
+  var h = '<div class="panel"><h2>public rooms</h2>';
+  h += S.rooms.length ? '<table><tbody>' + S.rooms.map(function (r) { return '<tr><td><b>' + escA(r.name) + '</b><br><span style="color:#9a94b8">' + r.msgs + ' msgs · ' + r.online + ' online</span></td><td>' + abtn('room-purge', '', 'purge a user', 'plain', ' data-room="' + escA(r.name) + '"') + abtn('room-clear', '', 'clear room', 'danger', ' data-room="' + escA(r.name) + '"') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>no public rooms loaded.</p>';
+  h += '<p style="color:#9a94b8;font-size:12.5px">dm rooms: ' + S.dmRooms + ' · private rooms: ' + S.privRooms + ' (not listed — private means private)</p></div>';
+  h += '<div class="panel"><h2>muted</h2><p>' + (S.mutes.length ? S.mutes.map(function (m) { return '@' + escA(m.user) + ' (' + m.left + 'm left) ' + abtn('unmute', m.user, 'unmute', 'plain'); }).join('<br>') : 'nobody muted') + '</p>';
+  h += '<h2 style="font-size:14px;color:#fff">temp-banned (by mods)</h2><p>' + (S.tempbans.length ? S.tempbans.map(function (m) { return '@' + escA(m.user) + ' (' + m.left + 'm left) ' + abtn('untempban', m.user, 'lift', 'plain'); }).join('<br>') : 'none') + '</p>';
+  h += '<h2 style="font-size:14px;color:#fff">chat banned</h2><p>' + (S.bans.length ? S.bans.map(function (u) { return abtn('unban', u, 'unban @' + u, 'plain'); }).join(' ') : 'none') + '</p>';
+  h += '<h2 style="font-size:14px;color:#fff">ip banned</h2><p>' + (S.ipbans.length ? S.ipbans.map(function (ip) { return '<button type="button" class="abtn plain" data-act="ip-unban" data-ip="' + escA(ip) + '">unban ' + escA(ip) + '</button>'; }).join(' ') : 'none') + '</p></div>';
+  return h;
+}
+function secSessions(){
+  var byUser = {};
+  (S.sessionsList || []).forEach(function (s) { byUser[s.user] = (byUser[s.user] || 0) + 1; });
+  var names = Object.keys(byUser);
+  var h = '<div class="panel"><h2>active sessions (' + (S.sessionsList || []).length + ')</h2>';
+  h += names.length ? '<table><tbody>' + names.map(function (n) { return '<tr><td><b>@' + escA(n) + '</b></td><td>' + byUser[n] + ' session(s)</td><td>' + (n.toLowerCase() === 'deion' ? '<span style="color:#9a94b8;font-size:12px">owner — protected</span>' : abtn('logout', n, 'force logout all', 'danger')) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>no active sessions.</p>';
+  h += '<p>suspending or deleting an account kills its sessions automatically. sessions are server-side — force logout actually logs them out everywhere.</p></div>';
+  return h;
+}
+function auditTable(rows){
+  if (!rows || !rows.length) return '<p>no admin actions logged yet.</p>';
+  return '<table><thead><tr><th>when</th><th>who</th><th>action</th><th>target</th><th>ok</th></tr></thead><tbody>' + rows.map(function (a) { return '<tr><td>' + ago(a.ts) + '</td><td>@' + escA(a.actor) + ' <span class="badge b-' + a.role + '">' + a.role + '</span></td><td>' + escA(a.action) + '</td><td>' + escA(a.target || '—') + '</td><td>' + (a.ok ? 'yes' : '<b style="color:#fca5a5">no</b>') + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function secAudit(){ return '<div class="panel"><h2>audit log (newest 120)</h2><p>every owner + moderator action lands here — including mods who tried an owner-only api and got denied.</p>' + auditTable(S.audit) + '</div>'; }
+var RENDER = { overview: secOverview, accounts: secAccounts, roles: secRoles, banner: secBanner, site: secSite, reports: secReports, requests: secRequests, chat: secChat, sessions: secSessions, audit: secAudit };
+var TITLES = { overview: ['overview', 'the whole platform, one panel.'], accounts: ['accounts', 'search, roles, bans, suspensions, sessions, coins, badges.'], roles: ['roles', 'one owner. a few mods. everyone else is a user.'], banner: ['announcements', 'the global banner on the home page.'], site: ['site + maintenance', 'site-wide switches. all real, all logged.'], reports: ['reports', 'dm reports + 6ixvid reports.'], requests: ['game requests', 'what people asked for.'], chat: ['chat', 'rooms, mutes, bans.'], sessions: ['sessions', 'who is logged in, and kicking them out.'], audit: ['audit log', 'who did what, when.'] };
+function render(){
+  document.querySelectorAll('.nbtn[data-sec]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sec') === cur); });
+  var t = TITLES[cur]; document.getElementById('secTitle').textContent = t[0]; document.getElementById('secSub').textContent = t[1];
+  document.getElementById('secBody').innerHTML = RENDER[cur]();
+  wire();
+}
+function load(){ fetch('/api/admin/state').then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.admin) { document.getElementById('secBody').textContent = 'not owner — this panel is deion-only.'; return; } S = o; render(); }).catch(function () { note('could not load admin state'); }); }
+function wire(){
+  var us = document.getElementById('uSearch');
+  if (us) us.addEventListener('input', function () { var q = us.value.toLowerCase(); document.querySelectorAll('#uBody tr').forEach(function (tr) { tr.style.display = tr.getAttribute('data-name').indexOf(q) >= 0 ? '' : 'none'; }); });
+  var gb = document.getElementById('goBanner'); if (gb) gb.addEventListener('click', function () { cur = 'banner'; render(); });
+  var bs = document.getElementById('bnSave'); if (bs) bs.addEventListener('click', function () { post('/api/admin/site/banner', { enabled: document.getElementById('bnEnabled').value === '1', text: document.getElementById('bnText').value, sub: document.getElementById('bnSub').value, tone: document.getElementById('bnTone').value, ctaText: document.getElementById('bnCtaText').value, ctaHref: document.getElementById('bnCtaHref').value }).then(function (o) { note(o && o.ok ? 'banner saved' : 'nope: ' + ((o && o.err) || 'failed')); load(); }); });
+  var cs = document.getElementById('castSend'); if (cs) cs.addEventListener('click', function () { var t = document.getElementById('castText').value.trim(); if (!t) return; post('/api/admin/chat/broadcast', { room: document.getElementById('castRoom').value || '*', text: t }).then(function (o) { note('broadcast to ' + ((o && o.rooms) || 0) + ' room(s)'); load(); }); });
+  var ca = document.getElementById('cfAuto'); if (ca) ca.value = String(S.confessAuto || 0);
+  var cas = document.getElementById('cfAutoSave'); if (cas) cas.addEventListener('click', function () { post('/api/admin/confess/auto', { mins: parseInt(document.getElementById('cfAuto').value, 10) || 0 }).then(function () { note('confession auto-wipe saved'); load(); }); });
+  var cc = document.getElementById('cfClear'); if (cc) cc.addEventListener('click', function () { if (!confirm('wipe ALL confessions?')) return; post('/api/admin/confess/clear').then(function () { note('confessions wiped'); load(); }); });
+  var dc = document.getElementById('dmClear'); if (dc) dc.addEventListener('click', function () { if (!confirm('clear ALL dm reports?')) return; post('/api/admin/dm/clear').then(function () { note('dm reports cleared'); load(); }); });
+  var vc = document.getElementById('vidClear'); if (vc) vc.addEventListener('click', function () { if (!confirm('clear ALL 6ixvid reports?')) return; post('/api/admin/vid/clear').then(function () { note('vid reports cleared'); load(); }); });
+  var rc = document.getElementById('reqClear'); if (rc) rc.addEventListener('click', function () { if (!confirm('clear ALL game requests?')) return; post('/api/admin/req/clear').then(function () { note('requests cleared'); load(); }); });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b) return;
+  var act = b.getAttribute('data-act'), u = b.getAttribute('data-user') || '', id = b.getAttribute('data-id') || '', room = b.getAttribute('data-room') || '', ip = b.getAttribute('data-ip') || '';
+  function done(o, msg) { note(o && o.ok ? msg : 'nope: ' + ((o && o.err) || 'failed')); load(); }
+  if (act === 'promote') { if (!confirm('make @' + u + ' a MODERATOR? they get reports, public chat delete, mute + temp-ban. nothing else.')) return; post('/api/admin/role/set', { user: u, role: 'moderator' }).then(function (o) { done(o, '@' + u + ' is now a moderator'); }); }
+  else if (act === 'demote') { if (!confirm('demote @' + u + ' back to a regular user?')) return; post('/api/admin/role/set', { user: u, role: 'user' }).then(function (o) { done(o, '@' + u + ' demoted to user'); }); }
+  else if (act === 'suspend') { if (!confirm('SUSPEND @' + u + '? they get logged out everywhere and cannot log in until restored.')) return; post('/api/admin/user/suspend', { user: u }).then(function (o) { done(o, '@' + u + ' suspended'); }); }
+  else if (act === 'unsuspend') { post('/api/admin/user/unsuspend', { user: u }).then(function (o) { done(o, '@' + u + ' restored'); }); }
+  else if (act === 'del') { if (!confirm('DELETE the account @' + u + '? this is permanent.')) return; if (!confirm('for real? @' + u + ' is gone forever.')) return; post('/api/admin/user/delete', { user: u }).then(function (o) { done(o, 'deleted @' + u); }); }
+  else if (act === 'logout') { if (!confirm('force logout @' + u + ' everywhere?')) return; post('/api/admin/user/logout', { user: u }).then(function (o) { done(o, 'logged out ' + ((o && o.killed) || 0) + ' session(s) for @' + u); }); }
+  else if (act === 'coins') { var amt = prompt('give @' + u + ' how many coins? (max 1,000,000,000)', '1000'); if (!amt) return; var nn = parseInt(amt, 10); if (!nn || nn <= 0) { note('bad amount'); return; } post('/api/coins/grant', { u: u, n: nn }).then(function (o) { done(o, 'gave @' + u + ' ' + nn + ' coins'); }); }
+  else if (act === 'badge') { var opts = (S.badgeList || []).map(function (x) { return x.id; }).join(', '); var bid = prompt('badge id for @' + u + ' — one of: ' + opts); if (!bid) return; var mode = confirm('OK = grant this badge. Cancel = revoke it instead.') ? 'grant' : 'revoke'; post('/api/admin/badge/' + mode, { user: u, id: bid }).then(function (o) { done(o, mode + ' badge ' + bid + ' for @' + u); }); }
+  else if (act === 'mute') { var mins = parseInt(prompt('mute @' + u + ' for how many minutes?', '10') || '10', 10) || 10; post('/api/admin/chat/mute', { user: u, mins: mins }).then(function (o) { done(o, 'muted @' + u + ' ' + mins + 'm'); }); }
+  else if (act === 'unmute') { post('/api/admin/chat/unmute', { user: u }).then(function (o) { done(o, 'unmuted @' + u); }); }
+  else if (act === 'ban') { if (!confirm('BAN @' + u + ' from chat? kicked + cannot rejoin until unbanned.')) return; post('/api/admin/chat/ban', { user: u }).then(function (o) { done(o, 'chat-banned @' + u); }); }
+  else if (act === 'unban') { post('/api/admin/chat/unban', { user: u }).then(function (o) { done(o, 'chat-unbanned @' + u); }); }
+  else if (act === 'untempban') { post('/api/mod/chat/untempban', { user: u }).then(function (o) { done(o, 'temp-ban lifted for @' + u); }); }
+  else if (act === 'maint') { var on = b.getAttribute('data-on') === '1'; if (!confirm(on ? 'turn maintenance mode ON? regular users get the maintenance page.' : 'turn maintenance mode OFF? site goes live for everyone.')) return; post('/api/admin/site/maintenance', { on: on }).then(function (o) { done(o, 'maintenance ' + (on ? 'ON' : 'OFF')); }); }
+  else if (act === 'dm-dismiss') { post('/api/admin/dm/dismiss', { id: id }).then(function (o) { done(o, 'report dismissed'); }); }
+  else if (act === 'vid-dismiss') { post('/api/admin/vid/dismiss', { id: id }).then(function (o) { done(o, 'report dismissed'); }); }
+  else if (act === 'vid-ban') { if (!confirm('ban @' + u + ' from 6ixvid?')) return; post('/api/admin/vid/ban', { user: u }).then(function (o) { done(o, 'banned @' + u + ' from 6ixvid'); }); }
+  else if (act === 'vid-unban') { post('/api/admin/vid/unban', { user: u }).then(function (o) { done(o, 'unbanned @' + u + ' from 6ixvid'); }); }
+  else if (act === 'req-del') { post('/api/admin/req/del', { id: id }).then(function (o) { done(o, 'request deleted'); }); }
+  else if (act === 'room-clear') { if (!confirm('clear room ' + room + '?')) return; post('/api/admin/chat/clear', { room: room }).then(function (o) { done(o, 'cleared ' + room); }); }
+  else if (act === 'room-purge') { var un2 = prompt('delete ALL messages from who in ' + room + '?'); if (!un2) return; post('/api/admin/chat/purgeuser', { room: room, user: un2 }).then(function (o) { done(o, 'purged ' + ((o && o.removed) || 0) + ' msgs'); }); }
+  else if (act === 'ip-unban') { post('/api/admin/chat/ipunban', { ip: ip }).then(function (o) { done(o, 'ip unbanned'); }); }
 });
-document.getElementById('castSend').addEventListener('click', function () {
-  var t = document.getElementById('castText').value.trim(); if (!t) return;
-  var room = document.getElementById('castRoom').value || '*';
-  post('/api/admin/chat/broadcast', { room: room, text: t }).then(function (o) { note('announced to ' + ((o && o.rooms) || 0) + ' room(s)'); document.getElementById('castText').value = ''; load(); });
-});
+(function initNav(){
+  var nav = document.getElementById('sideNav');
+  SECTIONS.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'nbtn'; b.setAttribute('data-sec', s[0]); b.textContent = s[1];
+    b.addEventListener('click', function () { cur = s[0]; render(); });
+    nav.appendChild(b);
+  });
+  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/home'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
+})();
 load();
 </script>
 <script>${NOTIF_JS}</script>
 </body></html>`;
 }
 
+function modPage() {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0D0E13"><title>mod — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
+${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
+html,body{height:100%}
+body{display:block;padding:0;background:#0D0E13}
+.dash{display:flex;min-height:100vh;width:100%}
+.side{width:200px;flex:0 0 200px;background:#101118;border-right:1px solid rgba(52,211,153,.2);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{font-weight:800;font-size:17px;color:#fff;padding:2px 10px 4px}
+.side .brand span{color:#34d399}
+.side .me{font-size:12px;color:#9a94b8;padding:0 10px 12px}
+.nbtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px!important;color:#c9c4de;font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.nbtn.on{background:rgba(52,211,153,.14);color:#fff}
+.main{flex:1;min-width:0;padding:22px 22px 90px;max-width:960px;margin:0 auto;width:100%}
+.main h1{font-size:21px;margin:0 0 4px;color:#fff;text-align:left}
+.sub{color:#9a94b8;font-size:13px;margin:0 0 16px}
+.sec{display:none}.sec.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:#9a94b8;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.b-moderator{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.45)}
+.abtn{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#d1fae5;border-radius:9px!important;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin:2px 2px 2px 0}
+.abtn.danger{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:#fca5a5}
+.abtn.plain{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);color:#d8d3ea}
+input{background:#14141d;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:10px 12px;width:100%}
+.panel{background:#12121a;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;margin:0 0 16px}
+.panel h2{font-size:15.5px;margin:0 0 8px;color:#fff}
+.panel p{font-size:13px;color:#9a94b8;margin:4px 0}
+.rep{background:#14141d;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px 13px;margin:0 0 9px;font-size:13px}
+.rep .msgs{color:#b9b4cc;font-size:12.5px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto}
+.msg{border-bottom:1px solid rgba(255,255,255,.06);padding:7px 0;font-size:13px}
+.msg .who{color:#9a94b8;font-size:12px}
+#mdMsg{position:sticky;bottom:14px;background:#1b1b28;border:1px solid rgba(52,211,153,.4);color:#e6e1ff;border-radius:12px;padding:10px 14px;font-size:13.5px;display:none;margin-top:14px}
+@media (max-width:760px){ .dash{flex-direction:column} .side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center} .side .me{display:none} .nbtn{width:auto;padding:8px 11px} .main{padding:16px 13px 80px} }
+</style></head><body>
+<div class="dash">
+<nav class="side" id="sideNav">
+<div class="brand">6ix <span>&#10022;</span> mod</div>
+<div class="me" id="meLine">moderator panel — community stuff only. everything u do here is logged.</div>
+</nav>
+<main class="main">
+<h1 id="secTitle">reports</h1>
+<p class="sub" id="secSub">keep the community clean. that is the whole job.</p>
+<div id="secBody">loading…</div>
+<div id="mdMsg"></div>
+</main>
+</div>
+<script>
+var S = null; var cur = 'reports';
+var SECTIONS = [['reports', 'reports'], ['chat', 'public chat'], ['sanctions', 'mutes + temp-bans'], ['audit', 'mod activity']];
+function escA(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function post(p, b){ return fetch(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(function (r) { return r.json(); }); }
+function note(t){ var m = document.getElementById('mdMsg'); m.style.display = 'block'; m.textContent = t; }
+function ago(ts){ if (!ts) return '—'; var s = Math.max(1, Math.round((Date.now() - ts) / 1000)); if (s < 60) return s + 's ago'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago'; }
+function abtn(act, user, label, cls, extra){ return '<button type="button" class="abtn ' + (cls || '') + '" data-act="' + act + '" data-user="' + escA(user || '') + '"' + (extra || '') + '>' + label + '</button>'; }
+function repMsgs(msgs){ return (msgs || []).map(function (m) { return '<b>' + escA(m.u || m.name || '') + ':</b> ' + escA(m.text || ''); }).join('<br>'); }
+function secReports(){
+  var h = '<div class="panel"><h2>dm reports (' + S.dmReports.length + ')</h2>';
+  h += S.dmReports.length ? S.dmReports.map(function (r) { return '<div class="rep"><b>@' + escA(r.by) + '</b> reported <b>@' + escA(r.against) + '</b> <span style="color:#9a94b8">' + ago(r.at) + '</span><div class="msgs">' + repMsgs(r.msgs) + '</div><p style="margin-top:8px">' + abtn('dm-dismiss', '', 'dismiss', 'plain', ' data-id="' + escA(r.id) + '"') + abtn('mute', r.against, 'mute them', 'plain') + abtn('tempban', r.against, 'temp-ban (chat)', 'danger') + '</p></div>'; }).join('') : '<p>none open.</p></div>';
+  h += '<div class="panel"><h2>6ixvid reports (' + S.vidReports.length + ')</h2>';
+  h += S.vidReports.length ? S.vidReports.map(function (r) { return '<div class="rep"><b>@' + escA(r.by) + '</b> reported <b>@' + escA(r.against) + '</b> <span style="color:#9a94b8">' + ago(r.at) + '</span><div class="msgs">' + repMsgs(r.msgs) + '</div><p style="margin-top:8px">' + abtn('vid-dismiss', '', 'dismiss', 'plain', ' data-id="' + escA(r.id) + '"') + abtn('mute', r.against, 'mute them', 'plain') + abtn('tempban', r.against, 'temp-ban (chat)', 'danger') + '</p></div>'; }).join('') : '<p>none open.</p></div>';
+  return h;
+}
+function secChat(){
+  var h = '';
+  if (!S.rooms.length) h += '<div class="panel"><p>no public rooms loaded rn.</p></div>';
+  S.rooms.forEach(function (r) {
+    h += '<div class="panel"><h2>' + escA(r.name) + ' <span style="color:#9a94b8;font-size:12px">' + r.online + ' online</span></h2>';
+    h += r.msgs.length ? r.msgs.map(function (m) { return '<div class="msg"><span class="who">@' + escA(m.name || '') + ' · ' + ago(m.ts) + '</span><br>' + escA(m.text || '') + '<br>' + abtn('msg-del', m.name, 'delete msg', 'danger', ' data-id="' + escA(m.id || '') + '" data-room="' + escA(r.name) + '"') + abtn('mute', m.name, 'mute', 'plain') + abtn('tempban', m.name, 'temp-ban', 'plain') + '</div>'; }).join('') : '<p>no messages.</p>';
+    h += '</div>';
+  });
+  return h;
+}
+function secSanctions(){
+  var h = '<div class="panel"><h2>muted</h2><p>' + (S.mutes.length ? S.mutes.map(function (m) { return '@' + escA(m.user) + ' (' + m.left + 'm left) ' + abtn('unmute', m.user, 'unmute', 'plain'); }).join('<br>') : 'nobody muted') + '</p>';
+  h += '<h2 style="font-size:14px;color:#fff">temp-banned from chat</h2><p>' + (S.tempbans.length ? S.tempbans.map(function (m) { return '@' + escA(m.user) + ' (' + m.left + 'm left) ' + abtn('untempban', m.user, 'lift ban', 'plain'); }).join('<br>') : 'none') + '</p>';
+  h += '<p>u can only mute / temp-ban regular users — not other mods, not the owner. permanent bans are owner-only.</p></div>';
+  return h;
+}
+function secAudit(){
+  var rows = S.audit || [];
+  var h = '<div class="panel"><h2>moderation activity</h2>';
+  h += rows.length ? '<table><thead><tr><th>when</th><th>who</th><th>action</th><th>target</th><th>ok</th></tr></thead><tbody>' + rows.map(function (a) { return '<tr><td>' + ago(a.ts) + '</td><td>@' + escA(a.actor) + '</td><td>' + escA(a.action) + '</td><td>' + escA(a.target || '—') + '</td><td>' + (a.ok ? 'yes' : '<b style="color:#fca5a5">no</b>') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>no moderation actions logged yet.</p>';
+  h += '</div>';
+  return h;
+}
+var RENDER = { reports: secReports, chat: secChat, sanctions: secSanctions, audit: secAudit };
+var TITLES = { reports: ['reports', 'dm + 6ixvid reports u can act on.'], chat: ['public chat', 'recent public messages. delete what breaks the rules.'], sanctions: ['mutes + temp-bans', 'active sanctions + undo.'], audit: ['mod activity', 'what mods have done.'] };
+function render(){
+  document.querySelectorAll('.nbtn[data-sec]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sec') === cur); });
+  var t = TITLES[cur]; document.getElementById('secTitle').textContent = t[0]; document.getElementById('secSub').textContent = t[1];
+  document.getElementById('secBody').innerHTML = RENDER[cur]();
+}
+function load(){ fetch('/api/mod/state').then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.ok) { document.getElementById('secBody').textContent = 'moderators only.'; return; } S = o; document.getElementById('meLine').textContent = '@' + o.me + ' — ' + o.role + '. community stuff only, everything is logged.'; render(); }).catch(function () { note('could not load mod state'); }); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b) return;
+  var act = b.getAttribute('data-act'), u = b.getAttribute('data-user') || '', id = b.getAttribute('data-id') || '', room = b.getAttribute('data-room') || '';
+  function done(o, msg) { note(o && o.ok ? msg : 'nope: ' + ((o && o.err) || 'failed')); load(); }
+  if (act === 'msg-del') { if (!confirm('delete this message from ' + room + '?')) return; post('/api/mod/chat/del', { room: room, id: id }).then(function (o) { done(o, 'message deleted'); }); }
+  else if (act === 'mute') { var mins = parseInt(prompt('mute @' + u + ' for how many minutes? (max 1440)', '10') || '10', 10) || 10; post('/api/mod/chat/mute', { user: u, mins: mins }).then(function (o) { done(o, 'muted @' + u + ' ' + mins + 'm'); }); }
+  else if (act === 'unmute') { post('/api/mod/chat/unmute', { user: u }).then(function (o) { done(o, 'unmuted @' + u); }); }
+  else if (act === 'tempban') { var mins2 = parseInt(prompt('temp-ban @' + u + ' from chat for how many minutes? (max 10080 = 7 days)', '60') || '60', 10) || 60; if (!confirm('temp-ban @' + u + ' from chat for ' + mins2 + ' minutes?')) return; post('/api/mod/chat/tempban', { user: u, mins: mins2 }).then(function (o) { done(o, 'temp-banned @' + u); }); }
+  else if (act === 'untempban') { post('/api/mod/chat/untempban', { user: u }).then(function (o) { done(o, 'temp-ban lifted for @' + u); }); }
+  else if (act === 'dm-dismiss') { post('/api/mod/dm/dismiss', { id: id }).then(function (o) { done(o, 'report dismissed'); }); }
+  else if (act === 'vid-dismiss') { post('/api/mod/vid/dismiss', { id: id }).then(function (o) { done(o, 'report dismissed'); }); }
+});
+(function initNav(){
+  var nav = document.getElementById('sideNav');
+  SECTIONS.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'nbtn'; b.setAttribute('data-sec', s[0]); b.textContent = s[1];
+    b.addEventListener('click', function () { cur = s[0]; render(); });
+    nav.appendChild(b);
+  });
+  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/home'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
+})();
+load();
+</script>
+<script>${NOTIF_JS}</script>
+</body></html>`;
+}
 function vaultPage() {
   // v259: THE VAULT gets its own page — archive.org classics with its
   // own movies / tv shows tabs, a genre (collection) dropdown and a
@@ -17933,7 +18151,7 @@ async function vidApi(req, res, u) {
   if (req.method === 'POST') { try { b = (await readJsonBody(req)) || {}; } catch { b = {}; } }
   const myPair = () => { const st = VIDOF.get(me); return st && st.mode === 'pair' ? VIDPAIRS.get(st.id) : null; };
   if (u.pathname === '/api/vid/reports') {
-    if (!isAdminReq(req)) { partyJson(res, 403, { ok: false, err: 'admins only' }); return true; }
+    if (!reqPerm(req, 'reports.view')) { partyJson(res, 403, { ok: false, err: 'admins only' }); return true; }
     partyJson(res, 200, { ok: true, reports: VIDREPORTS.slice(-50) });
     return true;
   }
@@ -19629,11 +19847,12 @@ async function socialApi(req, res, u) {
     return true;
   }
   if (u.pathname === '/api/coins/grant' && req.method === 'POST') {
-    if (!isAdminReq(req)) { jres(res, 403, { ok: false, err: 'admin only' }); return true; }
+    if (!reqPerm(req, 'coins.grant')) { jres(res, 403, { ok: false, err: 'admin only' }); return true; }
     const b = await readJsonBody(req, 2048).then((x) => x).catch(() => null);
     const who = b && String(b.u || '').toLowerCase(); const n = b ? Math.floor(Number(b.n)) : NaN;
     if (!who || !isFinite(n) || n <= 0 || n > 1000000000) { jres(res, 400, { ok: false, err: 'bad grant' }); return true; }
     const bal = await coinsAward(who, n);
+    audit(voterUser(req), 'coins.grant', who, true, '+' + n);
     jres(res, 200, { ok: true, bal });
     return true;
   }
@@ -19714,7 +19933,7 @@ function worldMod() {
       wset: (k, v) => { try { wdataLoad(); if (v === undefined) delete WDATA.data[k]; else WDATA.data[k] = v; wdataSave(); } catch (e) { } },
       storeReady: () => { try { centsLoad(); wdataLoad(); return !CENTS.loading && !WDATA.loading; } catch (e) { return false; } },
       friendsOf: (u) => { try { const rec = ACCOUNTS.get(String(u || '').toLowerCase()); const l = rec ? frLists(rec) : null; return l ? l.friends.slice(0, 200) : []; } catch (e) { return []; } },
-      isAdmin: (u) => { try { return ADMIN_USERS.has(String(u).toLowerCase()); } catch (e) { return false; } },
+      isAdmin: (u) => { try { return roleOf(u) === 'owner'; } catch (e) { return false; } },
       FONT_LINKS, GALAXY_CSS, SIDEBAR_HTML, STAR_CANVAS, NOTIF_JS,
     });
   }
@@ -23881,6 +24100,18 @@ process.on('uncaughtException', (e) => { try { console.error('uncaughtException:
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
   if (u.pathname.length > 1 && u.pathname.endsWith('/') && !/^\/(uv|sj|px|browse|gproxy|wisp)/.test(u.pathname)) u.pathname = u.pathname.slice(0, -1);
+  // maintenance mode (cfg:sitecfg): owner + moderators keep full access,
+  // everyone else gets the maintenance page on page routes. APIs, auth,
+  // admin/mod pages, assets and proxy infra stay reachable so staff can
+  // still log in and turn it back off.
+  if (req.method === 'GET') {
+    await siteCfgLoad();
+    if (SITECFG.maintenance) {
+      const mp = u.pathname;
+      const mExempt = mp === '/healthz' || mp === '/admin' || mp === '/mod' || mp === '/login' || mp === '/signup' || mp === '/account' || mp === '/ui.js' || mp === '/cloak.js' || mp === '/sw.js' || mp === '/fonts.css' || mp === '/favicon.ico' || mp === '/manifest.webmanifest' || mp.startsWith('/api/') || mp.startsWith('/auth') || mp.startsWith('/font/') || mp.startsWith('/icons/') || mp.startsWith('/go') || mp.startsWith('/px/') || mp.startsWith('/gproxy') || mp.startsWith('/browse') || mp.startsWith('/sj') || mp.startsWith('/uv') || mp.startsWith('/wisp') || mp.startsWith('/baremux') || mp.startsWith('/epoxy') || mp.startsWith('/libcurl') || mp.startsWith('/dl') || mp.startsWith('/s/') || mp.startsWith('/yt/stream');
+      if (!mExempt) { const mr = roleOf(voterUser(req)); if (mr !== 'owner' && mr !== 'moderator') { res.writeHead(503, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(maintenancePage()); } }
+    }
+  }
   // v412: user sites live on their own subdomain (<slug>.usareme.site) via
   // the wildcard — the /s/<slug> path stays as the fallback door. reserved
   // slugs can never be sites, so real subdomains (s, www, api) never match.
@@ -24032,6 +24263,12 @@ const server = http.createServer(async (req, res) => {
     if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — admins only</body></html>'); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(adminPage());
+  }
+  if (u.pathname === '/mod') {
+    if (!voterUser(req)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(needAccountPage('mod')); }
+    if (!reqPerm(req, 'reports.view')) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — moderators only</body></html>'); }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(modPage());
   }
   if (u.pathname === '/customize') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
@@ -24248,46 +24485,95 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/api/admin/state' && req.method === 'GET') {
     await vidDataLoad(); await dmRepLoad();
     const adm = isAdminReq(req);
-    if (!adm) { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, admin: false })); }
+    if (!adm) { const mu = voterUser(req); const isMod = !!mu && roleOf(mu) === 'moderator'; res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, admin: false, mod: isMod, role: mu ? roleOf(mu) : 'user' })); }
     await confAutoLoad(); await chatBansLoad(); await ipBansLoad();
     const roomsPub = []; let dmRooms = 0, privRooms = 0;
     for (const [rn, rm] of CHAT_ROOMS) { if (rn.startsWith('dm-')) dmRooms++; else if (rn.startsWith('p-')) privRooms++; else roomsPub.push({ name: rn, msgs: rm.msgs.length, online: rm.socks.size }); }
     roomsPub.sort((x, y) => y.online - x.online || y.msgs - x.msgs);
     let online = 0; const nowMs = Date.now(); for (const ts of onlineSeen.values()) if (nowMs - ts < 90000) online++;
-    const users = [...ACCOUNTS.values()].map(r => ({ name: r.name, disp: r.disp || '', created: r.created || 0, ip: LAST_IP.get(String(r.name).toLowerCase()) || '' })).sort((x, y) => y.created - x.created).slice(0, 300);
+    const sessCount = {}; for (const s of SESSIONS.values()) { const k = String(s.name || '').toLowerCase(); sessCount[k] = (sessCount[k] || 0) + 1; }
+    const users = [...ACCOUNTS.values()].map(r => ({ name: r.name, disp: r.disp || '', created: r.created || 0, ip: LAST_IP.get(String(r.name).toLowerCase()) || '', role: roleOf(r.name), suspended: !!r.suspended, sessions: sessCount[String(r.name).toLowerCase()] || 0, seen: seenOf(r.name) })).sort((x, y) => y.created - x.created).slice(0, 500);
     const reqs = [...GAME_REQUESTS.values()].map(r => ({ id: r.id, name: r.name, by: r.by || '', votes: r.voters ? r.voters.size : 0, ts: r.ts || 0 })).sort((x, y) => y.votes - x.votes);
     const mutes = [...CHAT_MUTES.entries()].map(([user, exp]) => ({ user, left: Math.max(0, Math.round((exp - nowMs) / 60000)) })).filter(m => m.left > 0);
+    await tempBansLoad(); await auditLoad(); await badgesLoad(); const bannerNow = await bannerLoad();
+    const tempbans = [...TEMP_BANS.entries()].map(([user, exp]) => ({ user, left: Math.max(0, Math.round((exp - nowMs) / 60000)) })).filter(m => m.left > 0);
+    const sessList = [...SESSIONS.entries()].map(([tok, s]) => ({ user: s.name, exp: s.exp })).sort((a, b) => b.exp - a.exp).slice(0, 300);
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' });
-    return res.end(JSON.stringify({ ok: true, admin: true, confessAuto: confAuto.mins, mutes, dmReports: DMREPORTS.slice(-40).reverse(), vidReports: VIDREPORTS.slice(-50).reverse(), vidBans: [...VIDBANS], bans: [...CHAT_BANS], ipbans: [...IP_BANS], rooms: roomsPub, dmRooms, privRooms, users, reqs, stats: { accounts: ACCOUNTS.size, sessions: SESSIONS.size, requests: GAME_REQUESTS.size, online } }));
+    return res.end(JSON.stringify({ ok: true, admin: true, role: 'owner', me: voterUser(req), confessAuto: confAuto.mins, mutes, tempbans, dmReports: DMREPORTS.slice(-40).reverse(), vidReports: VIDREPORTS.slice(-50).reverse(), vidBans: [...VIDBANS], bans: [...CHAT_BANS], ipbans: [...IP_BANS], rooms: roomsPub, dmRooms, privRooms, users, reqs, sessionsList: sessList, audit: AUDIT.slice(-120).reverse(), site: { maintenance: SITECFG.maintenance }, banner: bannerShape(bannerNow), badgeList: BADGES.map(b => ({ id: b.id, name: b.n })), modCap: MOD_CAP, stats: { accounts: ACCOUNTS.size, sessions: SESSIONS.size, requests: GAME_REQUESTS.size, online, mods: modCount(), suspended: [...ACCOUNTS.values()].filter(r => r.suspended).length, reportsOpen: DMREPORTS.length + VIDREPORTS.length } }));
   }
   if (u.pathname.startsWith('/api/admin/') && req.method === 'POST') {
-    if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"not admin"}'); }
+    const actor = voterUser(req);
+    // per-endpoint permission map. anything unlisted defaults to an
+    // owner-only perm: moderators only hold MOD_PERMS, so a mod crafting
+    // an owner request by hand gets a 403 here (and the attempt is logged).
+    const APERM = { '/api/admin/chat/del': 'chat.delete', '/api/admin/chat/clear': 'chat.admin', '/api/admin/chat/mute': 'chat.admin', '/api/admin/chat/unmute': 'chat.admin', '/api/admin/chat/kick': 'chat.admin', '/api/admin/chat/ban': 'chat.admin', '/api/admin/chat/unban': 'chat.admin', '/api/admin/chat/ipban': 'chat.admin', '/api/admin/chat/ipunban': 'chat.admin', '/api/admin/chat/broadcast': 'chat.admin', '/api/admin/chat/purgeuser': 'chat.admin', '/api/admin/user/logout': 'sessions.manage', '/api/admin/user/delete': 'accounts.delete', '/api/admin/user/suspend': 'accounts.suspend', '/api/admin/user/unsuspend': 'accounts.suspend', '/api/admin/role/set': 'roles.manage', '/api/admin/req/del': 'requests.manage', '/api/admin/req/clear': 'requests.manage', '/api/admin/confess/clear': 'site.config', '/api/admin/confess/del': 'site.config', '/api/admin/confess/auto': 'site.config', '/api/admin/site/maintenance': 'site.maintenance', '/api/admin/site/banner': 'banner.manage', '/api/admin/badge/grant': 'badges.manage', '/api/admin/badge/revoke': 'badges.manage', '/api/admin/dm/dismiss': 'reports.act', '/api/admin/dm/clear': 'reports.act', '/api/admin/vid/dismiss': 'vid.moderate', '/api/admin/vid/clear': 'vid.moderate', '/api/admin/vid/ban': 'vid.moderate', '/api/admin/vid/unban': 'vid.moderate' };
+    const needPerm = APERM[u.pathname] || 'site.config';
+    if (!actor || !canUser(actor, needPerm)) { if (actor && roleOf(actor) === 'moderator') audit(actor, 'denied:' + u.pathname, '', false, 'mod hit owner api'); res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"not admin"}'); }
     const b = await readJsonBody(req);
-    const done = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(o || { ok: true })); };
+    const done = (o) => { const out = o || { ok: true }; audit(actor, u.pathname, (b && (b.user || b.id)) || '', out.ok !== false, (b && b.role) || ''); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(out)); };
     if (u.pathname === '/api/admin/confess/clear') { await confLoad(); confWipe(); return done(); }
     if (u.pathname === '/api/admin/confess/del') { await confLoad(); const id = String(b.id || ''); const before = (confList || []).length; confList = (confList || []).filter(c => c.id !== id); if (confList.length !== before) confPersist(); return done({ ok: confList.length !== before }); }
     if (u.pathname === '/api/admin/confess/auto') { await confAutoLoad(); const m = [0, 60, 1440].includes(b.mins) ? b.mins : 0; confAuto.mins = m; confAuto.last = Date.now(); confAutoSave(); return done({ ok: true, confessAuto: m }); }
     if (u.pathname === '/api/admin/chat/clear') { chatClearRoom(cleanRoom(b.room)); return done(); }
-    if (u.pathname === '/api/admin/chat/del') { return done({ ok: chatDelMsg(cleanRoom(b.room), String(b.id || '')) }); }
+    if (u.pathname === '/api/admin/chat/del') { const drn = cleanRoom(b.room); if (roleOf(actor) !== 'owner' && (drn.startsWith('dm-') || drn.startsWith('p-'))) return done({ ok: false, err: 'public rooms only' }); return done({ ok: chatDelMsg(drn, String(b.id || '')) }); }
     if (u.pathname === '/api/admin/chat/mute') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); if (un) CHAT_MUTES.set(un, Date.now() + mins * 60000); return done({ ok: !!un }); }
     if (u.pathname === '/api/admin/chat/unmute') { CHAT_MUTES.delete(String(b.user || '').toLowerCase()); return done(); }
     if (u.pathname === '/api/admin/chat/kick') { const un = String(b.user || '').toLowerCase(); return done({ ok: true, kicked: un ? chatKickUser(un) : 0 }); }
-    if (u.pathname === '/api/admin/chat/ban') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (un && !ADMIN_USERS.has(un)) { await chatBansLoad(); CHAT_BANS.add(un); chatBansSave(); chatKickUser(un); } return done({ ok: !!un && !ADMIN_USERS.has(un) }); }
+    if (u.pathname === '/api/admin/chat/ban') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (un && !isProtectedTarget(un)) { await chatBansLoad(); CHAT_BANS.add(un); chatBansSave(); chatKickUser(un); } return done({ ok: !!un && !isProtectedTarget(un) }); }
     if (u.pathname === '/api/admin/chat/unban') { const un = String(b.user || '').toLowerCase(); await chatBansLoad(); CHAT_BANS.delete(un); chatBansSave(); return done(); }
     if (u.pathname === '/api/admin/chat/broadcast') { const text = cleanText(b.text); if (!text) return done({ ok: false }); const targets = b.room === '*' ? [...CHAT_ROOMS.keys()].filter(rn => !rn.startsWith('dm-') && !rn.startsWith('p-')) : [cleanRoom(b.room)]; for (const rn of targets) chatPost(rn, { name: 'deion', disp: '✦ admin', text, ts: Date.now(), bot: false }); return done({ ok: true, rooms: targets.length }); }
     if (u.pathname === '/api/admin/chat/purgeuser') { const rn = cleanRoom(b.room); const un = String(b.user || '').toLowerCase(); const room = chatRoomOf(rn); const before = room.msgs.length; room.msgs = room.msgs.filter(m => String(m.name || '').toLowerCase() !== un); const removed = before - room.msgs.length; if (removed) { persistChatRoom(rn); chatBroadcast(room, { type: 'clear' }); chatBroadcast(room, { type: 'history', msgs: room.msgs.slice(-50).map(enrichMsgAv) }); } return done({ ok: true, removed }); }
-    if (u.pathname === '/api/admin/user/logout') { const un = String(b.user || '').toLowerCase(); return done({ ok: true, killed: un ? adminKillSessions(un) : 0 }); }
-    if (u.pathname === '/api/admin/user/delete') { const un = String(b.user || '').toLowerCase(); if (!un || ADMIN_USERS.has(un) || !ACCOUNTS.has(un)) return done({ ok: false }); ACCOUNTS.delete(un); try { storeDel('acct:' + un); } catch {} adminKillSessions(un); CHAT_BANS.delete(un); chatBansSave(); return done({ ok: true }); }
+    if (u.pathname === '/api/admin/user/logout') { const un = String(b.user || '').toLowerCase(); if (isProtectedTarget(un) && un !== String(actor).toLowerCase()) return done({ ok: false, err: 'the owner account is protected' }); return done({ ok: true, killed: un ? adminKillSessions(un) : 0 }); }
+    if (u.pathname === '/api/admin/user/delete') { const un = String(b.user || '').toLowerCase(); if (!un || isProtectedTarget(un) || !ACCOUNTS.has(un)) return done({ ok: false, err: isProtectedTarget(un) ? 'the owner account is protected' : 'no such account' }); ACCOUNTS.delete(un); try { storeDel('acct:' + un); } catch {} adminKillSessions(un); CHAT_BANS.delete(un); chatBansSave(); return done({ ok: true }); }
     if (u.pathname === '/api/admin/chat/ipban') { await ipBansLoad(); const un = String(b.user || '').toLowerCase(); const ip = String(b.ip || (un ? LAST_IP.get(un) : '') || '').trim(); if (!ip) return done({ ok: false, err: 'no ip known for them yet — they show one after they chat or log in' }); if (ip === '127.0.0.1' || ip === '::1') return done({ ok: false, err: 'thats localhost, not a real visitor ip' }); if (ip === clientIp(req)) return done({ ok: false, err: 'thats YOUR ip rn — shared network? banning it would lock u out too' }); IP_BANS.add(ip); ipBansSave(); if (un) chatKickUser(un); return done({ ok: true, ip }); }
     if (u.pathname === '/api/admin/chat/ipunban') { await ipBansLoad(); IP_BANS.delete(String(b.ip || '').trim()); ipBansSave(); return done(); }
     if (u.pathname === '/api/admin/req/del') { const rawId = b.id; const key = GAME_REQUESTS.has(rawId) ? rawId : (GAME_REQUESTS.has(+rawId) ? +rawId : String(rawId)); const had = GAME_REQUESTS.delete(key); if (had) { try { storeDel('greq:' + key); } catch {} } return done({ ok: had }); }
     if (u.pathname === '/api/admin/req/clear') { for (const id of [...GAME_REQUESTS.keys()]) { GAME_REQUESTS.delete(id); try { storeDel('greq:' + id); } catch {} } return done(); }
     if (u.pathname === '/api/admin/vid/dismiss') { await vidDataLoad(); const rid = String(b.id || ''); const ix = VIDREPORTS.findIndex(r => r.id === rid); if (ix >= 0) { VIDREPORTS.splice(ix, 1); vidDataSave(); } return done({ ok: ix >= 0 }); }
     if (u.pathname === '/api/admin/vid/clear') { await vidDataLoad(); VIDREPORTS.length = 0; vidDataSave(); return done(); }
-    if (u.pathname === '/api/admin/vid/ban') { await vidDataLoad(); const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (un && !ADMIN_USERS.has(un)) { VIDBANS.add(un); vidDataSave(); const qi = VIDQ.findIndex(q => q.u === un); if (qi >= 0) { VIDQ.splice(qi, 1); VIDOF.delete(un); } const st2 = VIDOF.get(un); if (st2 && st2.mode === 'pair') { const pr = VIDPAIRS.get(st2.id); if (pr) vidDissolve(pr, pr.a === un ? null : 'stranger left', pr.a === un ? 'stranger left' : null); } VIDNOTE.set(un, 'u were banned from 6ixvid'); } return done({ ok: !!un && !ADMIN_USERS.has(un) }); }
+    if (u.pathname === '/api/admin/vid/ban') { await vidDataLoad(); const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (un && !isProtectedTarget(un)) { VIDBANS.add(un); vidDataSave(); const qi = VIDQ.findIndex(q => q.u === un); if (qi >= 0) { VIDQ.splice(qi, 1); VIDOF.delete(un); } const st2 = VIDOF.get(un); if (st2 && st2.mode === 'pair') { const pr = VIDPAIRS.get(st2.id); if (pr) vidDissolve(pr, pr.a === un ? null : 'stranger left', pr.a === un ? 'stranger left' : null); } VIDNOTE.set(un, 'u were banned from 6ixvid'); } return done({ ok: !!un && !isProtectedTarget(un) }); }
     if (u.pathname === '/api/admin/vid/unban') { await vidDataLoad(); const un = String(b.user || '').toLowerCase(); VIDBANS.delete(un); vidDataSave(); return done(); }
     if (u.pathname === '/api/admin/dm/dismiss') { await dmRepLoad(); const rid = String(b.id || ''); const dx = DMREPORTS.findIndex(r => r.id === rid); if (dx >= 0) { DMREPORTS.splice(dx, 1); dmRepSave(); } return done({ ok: dx >= 0 }); }
     if (u.pathname === '/api/admin/dm/clear') { await dmRepLoad(); DMREPORTS.length = 0; dmRepSave(); return done(); }
+    if (u.pathname === '/api/admin/role/set') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const role = String(b.role || ''); if (role === 'owner') return done({ ok: false, err: 'there is only one owner' }); if (role !== 'moderator' && role !== 'user') return done({ ok: false, err: 'bad role' }); if (isProtectedTarget(un)) return done({ ok: false, err: 'the owner account is protected' }); const rec = ACCOUNTS.get(un); if (!rec) return done({ ok: false, err: 'no such account' }); if (role === 'moderator' && rec.role !== 'moderator' && modCount() >= MOD_CAP) return done({ ok: false, err: 'mod cap reached (' + MOD_CAP + ')' }); rec.role = role; persistAcct(un); return done({ ok: true, user: un, role }); }
+    if (u.pathname === '/api/admin/user/suspend') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (isProtectedTarget(un)) return done({ ok: false, err: 'the owner account is protected' }); const rec = ACCOUNTS.get(un); if (!rec) return done({ ok: false, err: 'no such account' }); rec.suspended = true; persistAcct(un); const killed = adminKillSessions(un); return done({ ok: true, killed }); }
+    if (u.pathname === '/api/admin/user/unsuspend') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const rec = ACCOUNTS.get(un); if (!rec) return done({ ok: false, err: 'no such account' }); rec.suspended = false; persistAcct(un); return done({ ok: true }); }
+    if (u.pathname === '/api/admin/site/maintenance') { SITECFG.maintenance = !!b.on; siteCfgSave(); return done({ ok: true, maintenance: SITECFG.maintenance }); }
+    if (u.pathname === '/api/admin/site/banner') { const next = bannerShape({ enabled: !!b.enabled, text: b.text, sub: b.sub, ctaText: b.ctaText, ctaHref: b.ctaHref, tone: b.tone, id: Date.now().toString(36), updated: Date.now() }); if (next.enabled && !next.text) return done({ ok: false, err: 'an enabled banner needs text' }); if (!bannerHrefOk(next.ctaHref)) return done({ ok: false, err: 'cta link must start with / or https://' }); bannerCfg = next; bannerPersist(); return done(Object.assign({ ok: true }, next)); }
+    if (u.pathname === '/api/admin/badge/grant') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const id = String(b.id || ''); if (!ACCOUNTS.has(un)) return done({ ok: false, err: 'no such account' }); if (!BADGES.some(x => x.id === id)) return done({ ok: false, err: 'no such badge' }); await badgesGrant(un, id); return done({ ok: true }); }
+    if (u.pathname === '/api/admin/badge/revoke') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const id = String(b.id || ''); await badgesLoad(); const r = BADATA.u[un]; if (r && r.got && r.got[id]) { delete r.got[id]; badgesSave(); return done({ ok: true }); } return done({ ok: false }); }
+    res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{"ok":false}');
+  }
+  // ===== moderator api (limited perms only; owner can use it too) =====
+  if (u.pathname === '/api/mod/state' && req.method === 'GET') {
+    const me = reqPerm(req, 'reports.view');
+    if (!me) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"moderators only"}'); }
+    await vidDataLoad(); await dmRepLoad(); await tempBansLoad(); await auditLoad();
+    const nowMs = Date.now();
+    const roomsPub = [];
+    for (const [rn, rm] of CHAT_ROOMS) { if (rn.startsWith('dm-') || rn.startsWith('p-')) continue; roomsPub.push({ name: rn, online: rm.socks.size, msgs: rm.msgs.slice(-25).map(m => ({ id: m.id, name: m.name, text: String(m.text || '').slice(0, 300), ts: m.ts || 0 })) }); }
+    roomsPub.sort((x, y) => y.online - x.online || y.msgs.length - x.msgs.length);
+    const mutes = [...CHAT_MUTES.entries()].map(([user, exp]) => ({ user, left: Math.max(0, Math.round((exp - nowMs) / 60000)) })).filter(m => m.left > 0);
+    const tempbans = [...TEMP_BANS.entries()].map(([user, exp]) => ({ user, left: Math.max(0, Math.round((exp - nowMs) / 60000)) })).filter(m => m.left > 0);
+    const modAudit = AUDIT.filter(a => a.action.startsWith('mod.') || a.action.startsWith('denied:')).slice(-80).reverse();
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' });
+    return res.end(JSON.stringify({ ok: true, me, role: roleOf(me), dmReports: DMREPORTS.slice(-40).reverse(), vidReports: VIDREPORTS.slice(-50).reverse(), mutes, tempbans, rooms: roomsPub, audit: modAudit }));
+  }
+  if (u.pathname.startsWith('/api/mod/') && req.method === 'POST') {
+    const actor = voterUser(req);
+    const MPERM = { '/api/mod/chat/del': 'chat.delete', '/api/mod/chat/mute': 'chat.mute', '/api/mod/chat/unmute': 'chat.mute', '/api/mod/chat/tempban': 'chat.tempban', '/api/mod/chat/untempban': 'chat.tempban', '/api/mod/dm/dismiss': 'reports.act', '/api/mod/vid/dismiss': 'reports.act' };
+    const needPerm = MPERM[u.pathname];
+    if (!actor || !needPerm || !canUser(actor, needPerm)) { if (actor && roleOf(actor) === 'user') audit(actor, 'denied:' + u.pathname, '', false, 'user hit mod api'); res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"moderators only"}'); }
+    const b = await readJsonBody(req);
+    const done = (o) => { const out = o || { ok: true }; audit(actor, 'mod.' + u.pathname.slice('/api/mod/'.length), (b && (b.user || b.id)) || '', out.ok !== false, ''); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(out)); };
+    const tgtUser = () => String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (u.pathname === '/api/mod/chat/del') { const rn = cleanRoom(b.room); if (rn.startsWith('dm-') || rn.startsWith('p-')) return done({ ok: false, err: 'public rooms only' }); return done({ ok: chatDelMsg(rn, String(b.id || '')) }); }
+    if (u.pathname === '/api/mod/chat/mute') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only mute regular users' }); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); CHAT_MUTES.set(un, Date.now() + mins * 60000); return done({ ok: true, mins }); }
+    if (u.pathname === '/api/mod/chat/unmute') { CHAT_MUTES.delete(tgtUser()); return done(); }
+    if (u.pathname === '/api/mod/chat/tempban') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only temp-ban regular users' }); const mins = Math.max(1, Math.min(10080, parseInt(b.mins, 10) || 60)); await tempBansLoad(); TEMP_BANS.set(un, Date.now() + mins * 60000); tempBansSave(); chatKickUser(un); return done({ ok: true, mins }); }
+    if (u.pathname === '/api/mod/chat/untempban') { const un = tgtUser(); await tempBansLoad(); TEMP_BANS.delete(un); tempBansSave(); return done(); }
+    if (u.pathname === '/api/mod/dm/dismiss') { await dmRepLoad(); const rid = String(b.id || ''); const dx = DMREPORTS.findIndex(r => r.id === rid); if (dx >= 0) { DMREPORTS.splice(dx, 1); dmRepSave(); } return done({ ok: dx >= 0 }); }
+    if (u.pathname === '/api/mod/vid/dismiss') { await vidDataLoad(); const rid = String(b.id || ''); const ix = VIDREPORTS.findIndex(r => r.id === rid); if (ix >= 0) { VIDREPORTS.splice(ix, 1); vidDataSave(); } return done({ ok: ix >= 0 }); }
     res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{"ok":false}');
   }
   if (u.pathname === '/api/splash/next' && req.method === 'GET') {
@@ -24632,12 +24918,13 @@ const server = http.createServer(async (req, res) => {
         else if (pass.length < 8) out = { ok: false, err: 'password needs 8+ characters' };
         else if (b.email && !validEmail(b.email)) out = { ok: false, err: 'that email looks off — fix it or leave it blank' };
         else if (ACCOUNTS.has(lower)) out = { ok: false, err: 'that name is taken — log in instead' };
-        else { const salt = randHex(16); ACCOUNTS.set(lower, { name, salt, hash: await sha256hex(salt + ':' + pass), disp: '', bio: '', hue: null, av: '', status: '', banner: null, email: validEmail(b.email) || '', created: Date.now() }); persistAcct(lower); try { signupAlert(name); } catch (e) {} const token = randHex(24); SESSIONS.set(token, { name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: name, token }; }
+        else { const salt = randHex(16); ACCOUNTS.set(lower, { name, salt, hash: await sha256hex(salt + ':' + pass), disp: '', bio: '', hue: null, av: '', status: '', banner: null, email: validEmail(b.email) || '', created: Date.now(), role: 'user', suspended: false }); persistAcct(lower); try { signupAlert(name); } catch (e) {} const token = randHex(24); SESSIONS.set(token, { name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: name, token }; }
       } else {
         const rec = ACCOUNTS.get(lower);
         if (locked) out = { ok: false, err: 'too many tries — wait a few minutes' };
         else if (!rec) out = { ok: false, err: 'no account with that name — sign up first' };
         else if (rec.hash !== await sha256hex(rec.salt + ':' + pass)) out = { ok: false, err: 'wrong password' };
+        else if (rec.suspended) out = { ok: false, err: 'this account is suspended — talk to deion' };
         else { const token = randHex(24); SESSIONS.set(token, { name: rec.name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: rec.name, token }; }
       }
       if (kind === 'login' && lkey && !gateErr) { if (out.ok) LOGIN_FAILS.delete(lkey); else if (!locked) { const e = lf && Date.now() - lf.at < 600e3 ? lf : { n: 0, at: Date.now() }; e.n++; e.at = Date.now(); LOGIN_FAILS.set(lkey, e); if (LOGIN_FAILS.size > 500) LOGIN_FAILS.delete(LOGIN_FAILS.keys().next().value); } }
@@ -24679,7 +24966,8 @@ const server = http.createServer(async (req, res) => {
       const b = await readJsonBody(req);
       const name = String(b.name || '').trim(); const lower = name.toLowerCase();
       let out;
-      if (!validUsername(lower)) out = { ok: false, err: 'username: 3-16 chars, lowercase letters, numbers, _ only' };
+      if (s.name.toLowerCase() === OWNER_USER) out = { ok: false, err: 'the owner account cannot be renamed' };
+      else if (!validUsername(lower)) out = { ok: false, err: 'username: 3-16 chars, lowercase letters, numbers, _ only' };
       else if (RESERVED_NAMES.includes(lower)) out = { ok: false, err: 'that name is taken' };
       else if (lower !== s.name.toLowerCase() && ACCOUNTS.has(lower)) out = { ok: false, err: 'that name is taken' };
       else {
