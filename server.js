@@ -12197,6 +12197,952 @@ const HOME_FUN = `<style>
   }
 })();
 </script>`;
+/* ===== 6ixOS (v606): the root route serves a real OS shell — desktop
+   environment on wide screens, phone home screen on narrow ones. ONE
+   registry (OS_APPS in the client script) drives desktop shortcuts, the
+   launcher, the mobile grid, the dock and all search. The v605 homepage
+   stays at /home. No user-agent content fork: every visitor gets this
+   same page, with its real title, description, canonical and visible
+   semantic content/links. Windowed apps are same-origin iframes created
+   on open and removed on close; heavy/proxied/call apps navigate
+   full-page (see windowMode in the registry). No COOP/COEP anywhere. */
+function osPage() { return OS_HTML; }
+const OS_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D0E13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="6ixNetworks">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>6ixNetworks — games, chat, media, study tools & more</title>
+<meta name="description" content="6ixNetworks is one platform for browser games, movies and video, music, chat and calls, study tools, an AI assistant and everyday utilities.">
+<link rel="canonical" href="https://s.usareme.site/">
+<link rel="icon" href="/logo-blue-192.png?v=2">
+${FONT_LINKS}
+<style>
+:root{--os-acc:#8B78FF;--os-bg:#0D0E13;--os-surface:rgba(24,25,35,.92);--os-surface2:rgba(32,33,45,.96);--os-border:rgba(255,255,255,.11);--os-text:#F5F4FA;--os-sub:#9B9AA8;--os-win:#17181F;--os-winbar:#1E2129;--os-shadow:0 24px 70px rgba(0,0,0,.55);--os-rad:14px}
+#osRoot[data-theme="light"]{--os-bg:#EDEEF2;--os-surface:rgba(255,255,255,.94);--os-surface2:rgba(255,255,255,.98);--os-border:rgba(15,15,30,.14);--os-text:#17181F;--os-sub:#5B5B6B;--os-win:#FFFFFF;--os-winbar:#F0F0F5;--os-shadow:0 24px 60px rgba(30,25,70,.28)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--os-bg);color:var(--os-text);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font-family:inherit}
+a{color:var(--os-acc)}
+#osRoot{position:fixed;inset:0;overflow:hidden}
+.os-wall{position:absolute;inset:0;transition:background .3s ease}
+.wp-violet{background:radial-gradient(1100px 600px at 78% -10%,rgba(139,120,255,.38),transparent 60%),radial-gradient(900px 700px at -10% 105%,rgba(95,142,255,.22),transparent 55%),linear-gradient(160deg,#14101F 0%,#0D0E13 58%,#0A0B10 100%)}
+.wp-black{background:radial-gradient(760px 420px at 50% 118%,rgba(139,120,255,.30),transparent 62%),radial-gradient(420px 260px at 84% -6%,rgba(139,120,255,.16),transparent 60%),#050507}
+.wp-abstract{background:linear-gradient(115deg,transparent 55%,rgba(139,120,255,.13) 55.2%,transparent 72%),linear-gradient(24deg,transparent 62%,rgba(95,142,255,.10) 62.2%,transparent 80%),radial-gradient(700px 500px at 18% 8%,rgba(255,255,255,.05),transparent 60%),linear-gradient(165deg,#101118,#0B0C10)}
+.wp-light{background:radial-gradient(900px 560px at 82% -10%,rgba(139,120,255,.20),transparent 60%),linear-gradient(160deg,#F4F4F8,#E4E5EC)}
+.wp-nebula{background:radial-gradient(620px 420px at 22% 26%,rgba(139,120,255,.42),transparent 62%),radial-gradient(520px 380px at 76% 64%,rgba(64,120,255,.30),transparent 60%),radial-gradient(340px 260px at 58% 18%,rgba(244,114,182,.16),transparent 62%),radial-gradient(900px 700px at 50% 115%,rgba(45,212,191,.12),transparent 60%),linear-gradient(170deg,#0B0918,#07070C)}
+#osRoot[data-theme="light"] .os-wall.wp-violet,#osRoot[data-theme="light"] .os-wall.wp-black,#osRoot[data-theme="light"] .os-wall.wp-abstract,#osRoot[data-theme="light"] .os-wall.wp-nebula{filter:brightness(1.65) saturate(.72)}
+/* ---------- desktop chrome ---------- */
+.os-desk{position:absolute;inset:0;display:none}
+@media (min-width:821px){.os-desk{display:block}.os-mob{display:none!important}}
+.os-topbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--os-surface);border-bottom:1px solid var(--os-border);backdrop-filter:blur(14px);z-index:400}
+.os-brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.01em;font-size:14.5px}
+.os-brand img{width:22px;height:22px;display:block}
+.os-brand .os-ver{color:var(--os-sub);font-weight:600;font-size:12px}
+.os-top-right{margin-left:auto;display:flex;align-items:center;gap:4px}
+.os-tbtn{position:relative;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--os-text)}
+.os-tbtn:hover{background:rgba(127,127,160,.16)}
+.os-tbtn svg{width:19px;height:19px}
+.os-badge{position:absolute;top:3px;right:3px;min-width:16px;height:16px;border-radius:999px;background:#E66F78;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+.os-badge.on{display:flex}
+.os-clockbox{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;margin-left:8px;padding-right:2px}
+.os-clockbox b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.os-clockbox span{font-size:11px;color:var(--os-sub)}
+.os-welcome{position:absolute;top:64px;right:22px;width:min(348px,32vw);background:var(--os-surface);border:1px solid var(--os-border);border-radius:18px;padding:18px 20px;backdrop-filter:blur(14px);z-index:5}
+.os-welcome h1{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
+.os-welcome p{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--os-sub)}
+.os-welcome nav{display:flex;flex-wrap:wrap;gap:6px}
+.os-welcome nav a{font-size:12.5px;font-weight:700;text-decoration:none;padding:6px 11px;border:1px solid var(--os-border);border-radius:999px;color:var(--os-text)}
+.os-welcome nav a:hover{border-color:var(--os-acc);color:var(--os-acc)}
+.os-welcome .os-wx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;color:var(--os-sub);display:flex;align-items:center;justify-content:center}
+.os-welcome .os-wx:hover{background:rgba(127,127,160,.16);color:var(--os-text)}
+.os-welcome .os-wx svg{width:14px;height:14px}
+.os-icons{position:absolute;top:56px;left:10px;bottom:64px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);gap:2px 6px;align-content:start;z-index:4}
+.os-icon{width:86px;height:96px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+.os-icon:hover{background:rgba(255,255,255,.10)}
+.os-icon.sel{background:rgba(139,120,255,.28);outline:1px solid rgba(139,120,255,.55)}
+.os-icon .os-ic{width:46px;height:46px;border-radius:13px;background:var(--os-surface2);border:1px solid var(--os-border);display:flex;align-items:center;justify-content:center;color:var(--os-acc);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.os-icon .os-ic svg{width:24px;height:24px}
+.os-icon span{font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;max-width:84px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#osRoot[data-theme="light"] .os-icon{color:#17181F;text-shadow:none}
+/* ---------- taskbar ---------- */
+.os-taskbar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px calc(0px + env(safe-area-inset-bottom));background:var(--os-surface);border-top:1px solid var(--os-border);backdrop-filter:blur(14px);z-index:400}
+.os-launch-btn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.os-launch-btn:hover,.os-launch-btn.on{background:rgba(139,120,255,.24)}
+.os-launch-btn img{width:25px;height:25px;display:block}
+.os-task-groups{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.os-task-groups::-webkit-scrollbar{display:none}
+.os-task-groups.center{justify-content:center}
+.os-tapp{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:11px;color:var(--os-text);flex:none;max-width:172px}
+.os-tapp:hover{background:rgba(127,127,160,.16)}
+.os-tapp svg{width:19px;height:19px;color:var(--os-acc);flex:none}
+.os-tapp span{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-tapp .os-dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:5px;height:5px;border-radius:99px;background:var(--os-sub);display:none}
+.os-tapp.open .os-dot{display:block}
+.os-tapp.active{background:rgba(139,120,255,.20)}
+.os-tapp.active .os-dot{background:var(--os-acc);width:16px}
+.os-tray{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+.os-tray .os-tclock{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px;text-align:right;line-height:1.2}
+.os-tray .os-tclock span{display:block;font-size:10.5px;color:var(--os-sub);font-weight:500}
+/* ---------- launcher ---------- */
+.os-launcher{position:absolute;left:10px;bottom:62px;width:min(430px,94vw);max-height:min(620px,calc(100% - 130px));display:flex;flex-direction:column;background:var(--os-surface2);border:1px solid var(--os-border);border-radius:18px;box-shadow:var(--os-shadow);z-index:600;overflow:hidden}
+.os-launcher[hidden]{display:none}
+.os-lsearch{display:flex;align-items:center;gap:9px;margin:14px 14px 6px;padding:0 13px;background:rgba(127,127,160,.14);border:1px solid var(--os-border);border-radius:12px}
+.os-lsearch svg{width:17px;height:17px;color:var(--os-sub);flex:none}
+.os-lsearch input{flex:1;background:none;border:0;outline:0;color:var(--os-text);font-size:16px;height:42px;min-width:0}
+.os-lbody{overflow-y:auto;padding:6px 14px 10px}
+.os-lsec{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--os-sub);margin:13px 2px 7px}
+.os-lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.os-lapp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border-radius:12px;color:var(--os-text)}
+.os-lapp:hover{background:rgba(127,127,160,.15)}
+.os-lapp .os-ic{width:42px;height:42px;border-radius:12px;background:rgba(127,127,160,.14);border:1px solid var(--os-border);display:flex;align-items:center;justify-content:center;color:var(--os-acc)}
+.os-lapp .os-ic svg{width:22px;height:22px}
+.os-lapp span{font-size:11px;font-weight:600;text-align:center;line-height:1.15}
+.os-llist{display:flex;flex-direction:column}
+.os-lrow{display:flex;align-items:center;gap:11px;padding:8px 8px;border-radius:11px;color:var(--os-text);text-align:left;width:100%}
+.os-lrow:hover{background:rgba(127,127,160,.15)}
+.os-lrow .os-ic{width:34px;height:34px;border-radius:10px;background:rgba(127,127,160,.14);border:1px solid var(--os-border);display:flex;align-items:center;justify-content:center;color:var(--os-acc);flex:none}
+.os-lrow .os-ic svg{width:18px;height:18px}
+.os-lrow b{font-size:13.5px;display:block}
+.os-lrow small{color:var(--os-sub);font-size:11.5px}
+.os-lempty{padding:20px 10px;text-align:center;color:var(--os-sub);font-size:13.5px}
+.os-lfoot{display:flex;gap:8px;padding:11px 14px;border-top:1px solid var(--os-border)}
+.os-lfoot button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:38px;border-radius:11px;border:1px solid var(--os-border);font-size:13px;font-weight:700;color:var(--os-text)}
+.os-lfoot button:hover{border-color:var(--os-acc)}
+.os-lfoot svg{width:16px;height:16px;color:var(--os-acc)}
+/* ---------- windows ---------- */
+.os-win{position:absolute;background:var(--os-win);border:1px solid var(--os-border);border-radius:var(--os-rad);box-shadow:var(--os-shadow);display:flex;flex-direction:column;overflow:hidden;min-width:320px;min-height:220px}
+.os-win.active{border-color:rgba(139,120,255,.45)}
+.os-win-bar{height:40px;flex:none;display:flex;align-items:center;gap:9px;padding:0 8px 0 13px;background:var(--os-winbar);border-bottom:1px solid var(--os-border);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.os-win-bar:active{cursor:grabbing}
+.os-win-bar .os-wic{color:var(--os-acc);display:flex}
+.os-win-bar .os-wic svg{width:17px;height:17px}
+.os-win-bar b{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-wbtn{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--os-sub);flex:none}
+.os-wbtn:hover{background:rgba(127,127,160,.18);color:var(--os-text)}
+.os-wbtn.close:hover{background:#E66F78;color:#fff}
+.os-wbtn svg{width:14px;height:14px}
+.os-win-body{flex:1;position:relative;background:var(--os-win)}
+.os-win-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.os-win.min{display:none}
+.os-win.max{border-radius:0}
+.os-rz{position:absolute;z-index:6}
+.os-rz.n{top:-4px;left:10px;right:10px;height:8px;cursor:ns-resize}
+.os-rz.s{bottom:-4px;left:10px;right:10px;height:8px;cursor:ns-resize}
+.os-rz.e{right:-4px;top:10px;bottom:10px;width:8px;cursor:ew-resize}
+.os-rz.w{left:-4px;top:10px;bottom:10px;width:8px;cursor:ew-resize}
+.os-rz.ne{right:-2px;top:-2px;width:16px;height:16px;cursor:nesw-resize}
+.os-rz.sw{left:-2px;bottom:-2px;width:16px;height:16px;cursor:nesw-resize}
+.os-rz.nw{left:-2px;top:-2px;width:16px;height:16px;cursor:nwse-resize}
+.os-rz.se{right:-2px;bottom:-2px;width:16px;height:16px;cursor:nwse-resize}
+.os-dragshield{position:absolute;inset:0;z-index:900;display:none}
+/* ---------- context menu / notifications / settings ---------- */
+.os-ctx{position:absolute;min-width:218px;background:var(--os-surface2);border:1px solid var(--os-border);border-radius:13px;box-shadow:var(--os-shadow);padding:5px;z-index:800}
+.os-ctx[hidden]{display:none}
+.os-ctx button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--os-text);text-align:left}
+.os-ctx button:hover{background:rgba(139,120,255,.20)}
+.os-ctx svg{width:16px;height:16px;color:var(--os-acc)}
+.os-notif{position:absolute;top:52px;right:10px;width:min(360px,94vw);max-height:min(480px,calc(100% - 130px));overflow-y:auto;background:var(--os-surface2);border:1px solid var(--os-border);border-radius:16px;box-shadow:var(--os-shadow);z-index:700;padding:8px}
+.os-notif[hidden]{display:none}
+.os-notif h3{margin:8px 10px 6px;font-size:13px;letter-spacing:.02em}
+.os-nitem{display:flex;gap:10px;padding:10px;border-radius:12px;position:relative}
+.os-nitem:hover{background:rgba(127,127,160,.12)}
+.os-nitem .os-nic{width:34px;height:34px;border-radius:10px;background:rgba(139,120,255,.18);color:var(--os-acc);display:flex;align-items:center;justify-content:center;flex:none}
+.os-nitem .os-nic svg{width:17px;height:17px}
+.os-nitem b{font-size:13px;display:block}
+.os-nitem p{margin:1px 0 0;font-size:12.5px;color:var(--os-sub);line-height:1.4}
+.os-nitem time{font-size:11px;color:var(--os-sub)}
+.os-nitem.unread{outline:1px solid rgba(139,120,255,.35)}
+.os-nx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:7px;color:var(--os-sub);display:flex;align-items:center;justify-content:center}
+.os-nx:hover{background:rgba(127,127,160,.2);color:var(--os-text)}
+.os-nx svg{width:12px;height:12px}
+.os-nempty{padding:22px 14px;text-align:center;color:var(--os-sub);font-size:13.5px}
+.os-set{padding:16px 18px 20px;overflow-y:auto;font-size:14px}
+.os-set h3{margin:18px 0 8px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--os-sub)}
+.os-set h3:first-child{margin-top:0}
+.os-set .row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.os-set .row label{flex:1;font-weight:600}
+.os-set .seg{display:flex;border:1px solid var(--os-border);border-radius:10px;overflow:hidden}
+.os-set .seg button{padding:7px 13px;font-size:13px;font-weight:700;color:var(--os-sub)}
+.os-set .seg button.on{background:var(--os-acc);color:#fff}
+.os-set input[type="checkbox"]{width:20px;height:20px;accent-color:var(--os-acc)}
+.os-wps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.os-wp{height:52px;border-radius:10px;border:2px solid transparent;position:relative;overflow:hidden;padding:0}
+.os-wp.on{border-color:var(--os-acc)}
+.os-wp span{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;font-weight:700;padding:2px 0;background:rgba(0,0,0,.45);color:#fff}
+.os-accs{display:flex;gap:8px}
+.os-accw{width:30px;height:30px;border-radius:99px;border:2px solid transparent;padding:0}
+.os-accw.on{border-color:var(--os-text)}
+.os-dockpick{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.os-dockpick label{display:flex;align-items:center;gap:8px;font-weight:500;padding:4px 0}
+.os-set .os-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--os-border);border-radius:11px;font-weight:700;font-size:13.5px;color:var(--os-text);text-decoration:none}
+.os-set .os-btn:hover{border-color:var(--os-acc)}
+.os-set .os-btn.danger:hover{border-color:#E66F78;color:#E66F78}
+.os-set .muted{color:var(--os-sub);font-size:12.5px;line-height:1.45}
+.os-sheet{position:absolute;inset:0;background:var(--os-win);z-index:750;display:none;flex-direction:column}
+.os-sheet.open{display:flex}
+.os-sheet .os-win-bar{height:48px}
+.os-sheet .os-set{flex:1}
+/* ---------- mobile ---------- */
+.os-mob{position:absolute;inset:0;display:none;flex-direction:column}
+@media (max-width:820px){.os-mob{display:flex}}
+.os-mwall{position:absolute;inset:0}
+.os-mstatus{position:relative;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 18px 4px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.5);z-index:5}
+#osRoot[data-theme="light"] .os-mstatus{color:#17181F;text-shadow:none}
+.os-mstatus b{font-size:15px;font-variant-numeric:tabular-nums}
+.os-mstatus span{font-size:12.5px;opacity:.85}
+.os-mstatus .os-tbtn{margin-left:auto;color:inherit}
+.os-mwidget{position:relative;margin:10px 16px 4px;padding:14px 16px;background:var(--os-surface);border:1px solid var(--os-border);border-radius:20px;backdrop-filter:blur(12px);z-index:4}
+.os-mwidget .os-mclock{font-size:37px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.os-mwidget .os-mdate{color:var(--os-sub);font-size:13px;margin-top:3px}
+.os-mwidget p{margin:9px 0 10px;font-size:12.5px;line-height:1.45;color:var(--os-sub)}
+.os-mwidget nav{display:flex;gap:6px;flex-wrap:wrap}
+.os-mwidget nav a{font-size:12px;font-weight:700;text-decoration:none;padding:5px 10px;border:1px solid var(--os-border);border-radius:999px;color:var(--os-text)}
+.os-msearchbtn{position:relative;margin:10px 16px 2px;height:44px;border-radius:13px;background:var(--os-surface);border:1px solid var(--os-border);display:flex;align-items:center;gap:9px;padding:0 14px;color:var(--os-sub);font-size:14px;font-weight:600;z-index:4;backdrop-filter:blur(12px)}
+.os-msearchbtn svg{width:17px;height:17px}
+.os-mgrid{position:relative;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:16px 14px 12px;align-content:start;z-index:3}
+.os-mapp{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);padding:2px 0}
+#osRoot[data-theme="light"] .os-mapp{color:#17181F;text-shadow:none}
+.os-mapp .os-ic{width:56px;height:56px;border-radius:16px;background:var(--os-surface2);border:1px solid var(--os-border);display:flex;align-items:center;justify-content:center;color:var(--os-acc);box-shadow:0 8px 20px rgba(0,0,0,.30)}
+.os-mapp .os-ic svg{width:27px;height:27px}
+.os-mapp span{font-size:11px;font-weight:600;text-align:center;line-height:1.15}
+.os-mdock{position:relative;margin:0 12px calc(10px + env(safe-area-inset-bottom));background:var(--os-surface);border:1px solid var(--os-border);border-radius:24px;backdrop-filter:blur(14px);display:flex;justify-content:space-around;padding:10px 8px;z-index:5}
+.os-mdock .os-mapp .os-ic{width:54px;height:54px}
+.os-msearch-screen{position:absolute;inset:0;background:var(--os-bg);z-index:760;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+.os-msearch-screen.open{display:flex}
+.os-msbar{display:flex;align-items:center;gap:9px;background:var(--os-surface);border:1px solid var(--os-border);border-radius:13px;padding:0 8px 0 13px}
+.os-msbar svg{width:18px;height:18px;color:var(--os-sub);flex:none}
+.os-msbar input{flex:1;background:none;border:0;outline:0;color:var(--os-text);font-size:16px;height:46px;min-width:0}
+.os-msbar button{width:34px;height:34px;border-radius:9px;color:var(--os-sub);display:flex;align-items:center;justify-content:center;flex:none}
+.os-msbar button svg{width:15px;height:15px}
+.os-msresults{flex:1;overflow-y:auto;margin-top:12px}
+.os-msresults .os-lrow{padding:11px 8px}
+.os-noscript{position:absolute;inset:auto 12px 70px 12px;background:var(--os-surface2);border:1px solid var(--os-border);border-radius:14px;padding:16px 18px;z-index:950;font-size:14px;line-height:1.55}
+#osRoot.os-nomotion *,#osRoot.os-nomotion *::before,#osRoot.os-nomotion *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.os-wall{transition:none}}
+</style>
+</head>
+<body>
+<div id="osRoot" data-theme="dark">
+  <div class="os-desk" id="osDesk">
+    <div class="os-wall wp-violet" id="osWallD"></div>
+    <header class="os-topbar">
+      <div class="os-brand"><img src="/logo-blue-192.png?v=2" alt="6ixNetworks logo"><span>6ixNetworks</span><span class="os-ver">6ixOS</span></div>
+      <div class="os-top-right">
+        <button class="os-tbtn" id="osBellD" type="button" aria-label="notifications"></button>
+        <button class="os-tbtn" id="osAcctD" type="button" aria-label="account"></button>
+        <button class="os-tbtn" id="osSetD" type="button" aria-label="settings"></button>
+        <div class="os-clockbox"><b id="osClockD">--:--</b><span id="osDateD"></span></div>
+      </div>
+    </header>
+    <section class="os-welcome" id="osWelcome">
+      <button class="os-wx" id="osWelcomeX" type="button" aria-label="dismiss welcome panel"></button>
+      <h1>6ixNetworks</h1>
+      <p>Games, chat and calls, movies and video, music, study tools, an AI assistant and everyday utilities — one platform, right in your browser. Open an app from the desktop, the launcher, or search.</p>
+      <nav aria-label="Explore 6ixNetworks">
+        <a href="/explore">Explore</a><a href="/gs">Games</a><a href="/learn">Learn</a><a href="/entertainment">Entertainment</a><a href="/about">About</a><a href="/help">Help</a><a href="/privacy">Privacy</a>
+      </nav>
+    </section>
+    <div class="os-icons" id="osIcons" aria-label="desktop applications"></div>
+    <div id="osWins"></div>
+    <div class="os-dragshield" id="osShield"></div>
+    <nav class="os-taskbar" aria-label="taskbar">
+      <button class="os-launch-btn" id="osLaunchBtn" type="button" aria-label="open launcher"><img src="/logo-blue-192.png?v=2" alt=""></button>
+      <div class="os-task-groups" id="osTaskGroups">
+        <div class="os-task-groups" id="osTaskPin" style="flex:none;overflow:visible"></div>
+        <div class="os-task-groups" id="osTaskOpen" style="overflow:visible"></div>
+      </div>
+      <div class="os-tray">
+        <button class="os-tbtn" id="osBellT" type="button" aria-label="notifications"></button>
+        <div class="os-tclock"><span id="osTDate"></span><b id="osTClock">--:--</b></div>
+      </div>
+    </nav>
+    <div class="os-launcher" id="osLauncher" hidden>
+      <div class="os-lsearch"><span id="osLSearchIc"></span><input id="osLSearch" type="text" placeholder="Search apps" autocomplete="off" aria-label="Search apps"></div>
+      <div class="os-lbody" id="osLBody"></div>
+      <div class="os-lfoot">
+        <button id="osLAccount" type="button"></button>
+        <button id="osLSettings" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <div class="os-mob" id="osMob">
+    <div class="os-wall os-mwall wp-violet" id="osWallM"></div>
+    <div class="os-mstatus"><b id="osClockM">--:--</b><span id="osDateM"></span><button class="os-tbtn" id="osBellM" type="button" aria-label="notifications"></button></div>
+    <section class="os-mwidget">
+      <div class="os-mclock" id="osMClockBig">--:--</div>
+      <div class="os-mdate" id="osMDateBig"></div>
+      <p>Games, chat, movies, music, study tools and utilities — the whole platform, one tap away.</p>
+      <nav aria-label="Explore 6ixNetworks"><a href="/explore">Explore</a><a href="/about">About</a><a href="/help">Help</a><a href="/privacy">Privacy</a></nav>
+    </section>
+    <button class="os-msearchbtn" id="osMSearchBtn" type="button"><span id="osMSearchIc"></span>Search apps</button>
+    <div class="os-mgrid" id="osMGrid" aria-label="applications"></div>
+    <div class="os-mdock" id="osMDock" aria-label="dock"></div>
+    <div class="os-msearch-screen" id="osMSearch">
+      <div class="os-msbar"><span id="osMSSearchIc"></span><input id="osMSInput" type="text" placeholder="Search apps" autocomplete="off" aria-label="Search apps"><button id="osMSClear" type="button" aria-label="clear search"></button><button id="osMSClose" type="button" aria-label="close search"></button></div>
+      <div class="os-msresults" id="osMSResults"></div>
+    </div>
+  </div>
+  <div class="os-notif" id="osNotif" hidden>
+    <h3>Notifications</h3>
+    <div id="osNotifList"></div>
+  </div>
+  <div class="os-ctx" id="osCtx" hidden></div>
+  <div class="os-sheet" id="osSheet">
+    <div class="os-win-bar"><span class="os-wic" id="osSheetIc"></span><b>Settings</b><button class="os-wbtn close" id="osSheetX" type="button" aria-label="close settings"></button></div>
+    <div id="osSheetBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  </div>
+  <div id="osSetHolder" hidden></div>
+  <noscript><div class="os-noscript"><b>6ixNetworks</b> — games, chat and calls, movies and video, music, study tools, an AI assistant and utilities in one platform. JavaScript is off, so the 6ixOS shell cannot start; the full site still works: <a href="/explore">Explore</a> · <a href="/gs">Games</a> · <a href="/chat">Chat</a> · <a href="/learn">Learn</a> · <a href="/entertainment">Entertainment</a> · <a href="/about">About</a> · <a href="/help">Help</a> · <a href="/privacy">Privacy</a></div></noscript>
+</div>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var root = $('osRoot');
+var MQ = window.matchMedia('(max-width: 820px)');
+function isMob(){ return MQ.matches; }
+/* ================= registry: the ONE app list ================= */
+var P = {
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  send:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+  pad:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4A3 3 0 0 0 5.9 17c.8 0 1.6-.4 2.1-1L9.5 14h5L16 16c.5.6 1.3 1 2.1 1a3 3 0 0 0 2.9-2.4l.9-4A4.7 4.7 0 0 0 17.3 5z"/>',
+  chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  film:'<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>',
+  tube:'<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>',
+  note:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="8.01" y2="19"/><line x1="12" y1="19" x2="12.01" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/>',
+  conv:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  type:'<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+  news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/>',
+  inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  playc:'<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  act:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 1 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  cap:'<path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.66 2.69 3 6 3s6-1.34 6-3v-4.5"/><line x1="22" y1="9" x2="22" y2="14"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  minus:'<line x1="5" y1="12" x2="19" y2="12"/>',
+  square:'<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'
+};
+function svgOf(inner, size){ return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
+/* fields: id, name, icon, route (null = OS panel), cat, win: 'win'|'full', desk, mob, dock (default-dock), dockOk (dock-eligible), pin (taskbar/launcher pinned), auth */
+var OS_APPS = [
+  { id:'explore', name:'Explore', icon:P.compass, route:'/explore', cat:'Discover', win:'win', desk:1, mob:1, pin:1 },
+  { id:'proxy', name:'Proxy', icon:P.send, route:'/go', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1 },
+  { id:'games', name:'Games', icon:P.pad, route:'/gs', cat:'Play', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
+  { id:'chat', name:'6ixChat', icon:P.chat, route:'/chat', cat:'Social', win:'full', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
+  { id:'music', name:'Music', icon:P.music, route:'/music', cat:'Media', win:'win', desk:1, mob:1, dock:1, dockOk:1, pin:1 },
+  { id:'movies', name:'Movies', icon:P.film, route:'/movies', cat:'Media', win:'full', desk:1, mob:1, dockOk:1 },
+  { id:'vid', name:'6ixTube', icon:P.tube, route:'/vid', cat:'Media', win:'full', desk:0, mob:1, dockOk:1 },
+  { id:'tiktok', name:'TikTok Feed', icon:P.note, route:'/tiktok', cat:'Media', win:'full', desk:0, mob:1 },
+  { id:'study', name:'Study', icon:P.book, route:'/study', cat:'Learn', win:'win', desk:1, mob:1, pin:1 },
+  { id:'hw', name:'Homework Help', icon:P.pen, route:'/hw', cat:'Learn', win:'win', desk:1, mob:1, auth:1 },
+  { id:'learn', name:'Learn', icon:P.cap, route:'/learn', cat:'Learn', win:'win', desk:0, mob:1 },
+  { id:'tools', name:'Tools', icon:P.tool, route:'/tools', cat:'Tools', win:'win', desk:1, mob:1, pin:1 },
+  { id:'calculator', name:'Calculator', icon:P.calc, route:'/calculator', cat:'Tools', win:'win', desk:0, mob:1 },
+  { id:'converter', name:'Converter', icon:P.conv, route:'/converter', cat:'Tools', win:'win', desk:0, mob:1 },
+  { id:'texttools', name:'Text Tools', icon:P.type, route:'/text-tools', cat:'Tools', win:'win', desk:0, mob:1 },
+  { id:'notes', name:'Notes', icon:P.file, route:'/notes', cat:'Tools', win:'win', desk:0, mob:1 },
+  { id:'timer', name:'Timer', icon:P.clock, route:'/timer', cat:'Tools', win:'win', desk:0, mob:1 },
+  { id:'ai', name:'Six AI', icon:P.cpu, route:'/ai', cat:'Discover', win:'full', desk:1, mob:1, dockOk:1 },
+  { id:'apps', name:'Apps', icon:P.grid, route:'/apps', cat:'Play', win:'full', desk:0, mob:1 },
+  { id:'sites', name:'Sites', icon:P.layout, route:'/sites', cat:'Discover', win:'full', desk:0, mob:0 },
+  { id:'news', name:'News', icon:P.news, route:'/news', cat:'Media', win:'win', desk:0, mob:1 },
+  { id:'requests', name:'Game Requests', icon:P.inbox, route:'/requests', cat:'Play', win:'win', desk:0, mob:1 },
+  { id:'people', name:'People', icon:P.users, route:'/people', cat:'Social', win:'win', desk:0, mob:1 },
+  { id:'party', name:'Watch Party', icon:P.playc, route:'/party', cat:'Social', win:'full', desk:0, mob:1 },
+  { id:'confess', name:'Confessions', icon:P.msg, route:'/confess', cat:'Social', win:'win', desk:0, mob:1 },
+  { id:'vault', name:'Vault', icon:P.lock, route:'/vault', cat:'Tools', win:'win', desk:0, mob:0 },
+  { id:'download', name:'Downloads', icon:P.dl, route:'/download', cat:'Tools', win:'full', desk:0, mob:0 },
+  { id:'world', name:'World', icon:P.globe, route:'/world', cat:'Play', win:'full', desk:1, mob:1, dockOk:1 },
+  { id:'space', name:'Space', icon:P.moon, route:'/space', cat:'Learn', win:'full', desk:0, mob:1 },
+  { id:'status', name:'Status', icon:P.act, route:'/status', cat:'System', win:'win', desk:0, mob:0 },
+  { id:'byod', name:'BYOD', icon:P.link, route:'/byod', cat:'System', win:'win', desk:0, mob:0, auth:1 },
+  { id:'linkgen', name:'Link Doors', icon:P.share, route:'/linkgen', cat:'System', win:'full', desk:0, mob:0 },
+  { id:'account', name:'Account', icon:P.user, route:'/account', cat:'System', win:'win', desk:1, mob:1, dockOk:1, auth:1 },
+  { id:'customize', name:'Customize', icon:P.sliders, route:'/customize', cat:'System', win:'full', desk:0, mob:1 },
+  { id:'help', name:'Help', icon:P.help, route:'/help', cat:'System', win:'win', desk:0, mob:1 },
+  { id:'about', name:'About', icon:P.info, route:'/about', cat:'System', win:'win', desk:0, mob:0 },
+  { id:'settings', name:'Settings', icon:P.gear, route:null, cat:'System', win:'panel', desk:1, mob:1, pin:1 }
+];
+var APP_BY_ID = {};
+OS_APPS.forEach(function(a){ APP_BY_ID[a.id] = a; });
+var CATS = ['Discover','Play','Media','Social','Learn','Tools','System'];
+/* ================= prefs / state ================= */
+var DEF_PREFS = { theme:'dark', wallpaper:'wp-violet', accent:'#8B78FF', motion:0, welcome:1, showIcons:1, clock24:0, taskAlign:'left', dock:['chat','games','music','proxy'], notifBanner:1, notifFeed:1 };
+var prefs = (function(){ try { var p = JSON.parse(localStorage.getItem('sixos_prefs') || 'null'); if (p && typeof p === 'object') { var o = {}; for (var k in DEF_PREFS) o[k] = (p[k] === undefined ? DEF_PREFS[k] : p[k]); return o; } } catch(e){} return Object.assign({}, DEF_PREFS); })();
+function savePrefs(){ try { localStorage.setItem('sixos_prefs', JSON.stringify(prefs)); } catch(e){} }
+var recents = (function(){ try { var r = JSON.parse(localStorage.getItem('sixos_recents') || '[]'); return Array.isArray(r) ? r.filter(function(id){ return APP_BY_ID[id]; }) : []; } catch(e){ return []; } })();
+function pushRecent(id){ recents = [id].concat(recents.filter(function(x){ return x !== id; })).slice(0, 8); try { localStorage.setItem('sixos_recents', JSON.stringify(recents)); } catch(e){} }
+var notifRead = (function(){ try { return JSON.parse(localStorage.getItem('sixos_notif_read') || '[]'); } catch(e){ return []; } })();
+var notifHide = (function(){ try { return JSON.parse(localStorage.getItem('sixos_notif_hide') || '[]'); } catch(e){ return []; } })();
+function saveNotifState(){ try { localStorage.setItem('sixos_notif_read', JSON.stringify(notifRead.slice(-80))); localStorage.setItem('sixos_notif_hide', JSON.stringify(notifHide.slice(-80))); } catch(e){} }
+var WALLPAPERS = [ ['wp-violet','Violet'], ['wp-black','Black Glow'], ['wp-abstract','Abstract'], ['wp-light','Light'], ['wp-nebula','Nebula'] ];
+var ACCENTS = ['#8B78FF','#5F8EFF','#2DD4BF','#45C98A','#E9B65B','#F472B6'];
+var meUser = '';
+/* ================= clock ================= */
+function fmtTime(d){ var h = d.getHours(), m = d.getMinutes(); var s = (m < 10 ? '0' : '') + m; if (prefs.clock24) return (h < 10 ? '0' : '') + h + ':' + s; var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (h === 0) h = 12; return h + ':' + s + ' ' + ap; }
+var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(d){ return DAYS[d.getDay()] + ', ' + MONS[d.getMonth()] + ' ' + d.getDate(); }
+function tickClock(){ var d = new Date(), t = fmtTime(d), dt = fmtDate(d); var a = $('osClockD'); if (a) a.textContent = t; a = $('osDateD'); if (a) a.textContent = dt; a = $('osTClock'); if (a) a.textContent = t; a = $('osTDate'); if (a) a.textContent = MONS[d.getMonth()] + ' ' + d.getDate(); a = $('osClockM'); if (a) a.textContent = t; a = $('osDateM'); if (a) a.textContent = dt; a = $('osMClockBig'); if (a) a.textContent = t; a = $('osMDateBig'); if (a) a.textContent = dt; }
+setInterval(tickClock, 1000);
+/* ================= apply prefs ================= */
+function applyPrefs(){
+  var theme = prefs.theme;
+  if (theme === 'system') theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  root.setAttribute('data-theme', theme);
+  root.style.setProperty('--os-acc', prefs.accent);
+  ['osWallD','osWallM'].forEach(function(id){ var w = $(id); if (!w) return; WALLPAPERS.forEach(function(wp){ w.classList.remove(wp[0]); }); w.classList.add(prefs.wallpaper); });
+  root.classList.toggle('os-nomotion', !!prefs.motion);
+  var ic = $('osIcons'); if (ic) ic.style.display = prefs.showIcons ? '' : 'none';
+  var wel = $('osWelcome'); if (wel) wel.style.display = prefs.welcome ? '' : 'none';
+  var tg = $('osTaskGroups'); if (tg) tg.classList.toggle('center', prefs.taskAlign === 'center');
+  tickClock();
+  renderDock();
+}
+if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(){ if (prefs.theme === 'system') applyPrefs(); }); } catch(e){} }
+/* ================= rendering: desktop icons / taskbar ================= */
+function iconBtn(app, cls){ var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('data-app', app.id); b.innerHTML = '<span class="os-ic">' + svgOf(app.icon, 24) + '</span><span>' + app.name + '</span>'; return b; }
+function renderDeskIcons(){
+  var box = $('osIcons'); box.innerHTML = '';
+  OS_APPS.filter(function(a){ return a.desk; }).forEach(function(a){
+    var b = iconBtn(a, 'os-icon');
+    b.addEventListener('click', function(){ var all = box.querySelectorAll('.os-icon'); for (var i = 0; i < all.length; i++) all[i].classList.remove('sel'); b.classList.add('sel'); });
+    b.addEventListener('dblclick', function(){ openApp(a.id); });
+    box.appendChild(b);
+  });
+}
+function renderTaskbar(){
+  var pin = $('osTaskPin'); pin.innerHTML = '';
+  OS_APPS.filter(function(a){ return a.pin; }).forEach(function(a){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'os-tapp'; b.setAttribute('data-taskapp', a.id);
+    b.innerHTML = svgOf(a.icon, 19) + '<span>' + a.name + '</span><i class="os-dot"></i>';
+    b.addEventListener('click', function(){ taskbarTap(a.id); });
+    pin.appendChild(b);
+  });
+  syncTaskOpen();
+}
+function syncTaskOpen(){
+  var box = $('osTaskOpen'); box.innerHTML = '';
+  Object.keys(wins).forEach(function(id){
+    var a = APP_BY_ID[id]; if (!a) return;
+    if (a.pin) { var p = document.querySelector('[data-taskapp="' + id + '"]'); if (p) { p.classList.add('open'); p.classList.toggle('active', activeId === id && !wins[id].min); } return; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'os-tapp open' + (activeId === id && !wins[id].min ? ' active' : '');
+    b.setAttribute('data-taskapp', id);
+    b.innerHTML = svgOf(a.icon, 19) + '<span>' + a.name + '</span><i class="os-dot"></i>';
+    b.addEventListener('click', function(){ taskbarTap(id); });
+    box.appendChild(b);
+  });
+  OS_APPS.filter(function(a){ return a.pin && !wins[a.id]; }).forEach(function(a){ var p = document.querySelector('[data-taskapp="' + a.id + '"]'); if (p) { p.classList.remove('open'); p.classList.remove('active'); } });
+}
+function taskbarTap(id){
+  var w = wins[id];
+  if (!w) { openApp(id); return; }
+  if (activeId === id && !w.min) { minWin(id); } else { restoreWin(id); }
+}
+/* ================= launcher ================= */
+var launcherOpen = false;
+function appRow(a){
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'os-lrow'; b.setAttribute('data-app', a.id);
+  b.innerHTML = '<span class="os-ic">' + svgOf(a.icon, 18) + '</span><span><b>' + a.name + '</b><small>' + a.cat + '</small></span>';
+  b.addEventListener('click', function(){ closeLauncher(); openApp(a.id); });
+  return b;
+}
+function renderLauncher(){
+  var q = ($('osLSearch').value || '').trim().toLowerCase();
+  var body = $('osLBody'); body.innerHTML = '';
+  if (q) {
+    var hits = OS_APPS.filter(function(a){ return a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0; });
+    if (!hits.length) { body.innerHTML = '<div class="os-lempty">No apps match &ldquo;' + q.replace(/</g, '') + '&rdquo;</div>'; return; }
+    var list = document.createElement('div'); list.className = 'os-llist';
+    hits.forEach(function(a){ list.appendChild(appRow(a)); });
+    body.appendChild(list); return;
+  }
+  function sec(title){ var d = document.createElement('div'); d.className = 'os-lsec'; d.textContent = title; body.appendChild(d); }
+  function grid(apps){ var g = document.createElement('div'); g.className = 'os-lgrid'; apps.forEach(function(a){ var b = iconBtn(a, 'os-lapp'); b.querySelector('.os-ic').innerHTML = svgOf(a.icon, 22); b.addEventListener('click', function(){ closeLauncher(); openApp(a.id); }); g.appendChild(b); }); body.appendChild(g); }
+  sec('Pinned'); grid(OS_APPS.filter(function(a){ return a.pin; }));
+  if (recents.length) { sec('Recent'); grid(recents.map(function(id){ return APP_BY_ID[id]; }).filter(Boolean)); }
+  CATS.forEach(function(c){ var apps = OS_APPS.filter(function(a){ return a.cat === c; }); if (apps.length) { sec(c); grid(apps); } });
+}
+function openLauncher(){ launcherOpen = true; $('osLauncher').hidden = false; $('osLaunchBtn').classList.add('on'); renderLauncher(); setTimeout(function(){ try { $('osLSearch').focus(); } catch(e){} }, 30); }
+function closeLauncher(){ launcherOpen = false; $('osLauncher').hidden = true; $('osLaunchBtn').classList.remove('on'); }
+$('osLaunchBtn').addEventListener('click', function(e){ e.stopPropagation(); launcherOpen ? closeLauncher() : openLauncher(); });
+$('osLSearch').addEventListener('input', renderLauncher);
+$('osLAccount').innerHTML = svgOf(P.user, 16) + '<span id="osLAccountTx">Account</span>';
+$('osLAccount').addEventListener('click', function(){ closeLauncher(); openApp('account'); });
+$('osLSettings').innerHTML = svgOf(P.gear, 16) + '<span>Settings</span>';
+$('osLSettings').addEventListener('click', function(){ closeLauncher(); openSettings(); });
+/* ================= mobile ================= */
+function renderMobile(){
+  var g = $('osMGrid'); g.innerHTML = '';
+  OS_APPS.filter(function(a){ return a.mob; }).forEach(function(a){
+    var b = iconBtn(a, 'os-mapp');
+    b.addEventListener('click', function(){ openApp(a.id); });
+    g.appendChild(b);
+  });
+  renderDock();
+}
+function renderDock(){
+  var d = $('osMDock'); if (!d) return; d.innerHTML = '';
+  var ids = (prefs.dock || []).filter(function(id){ return APP_BY_ID[id]; }).slice(0, 4);
+  if (!ids.length) ids = DEF_PREFS.dock.slice();
+  ids.forEach(function(id){ var a = APP_BY_ID[id]; var b = iconBtn(a, 'os-mapp'); b.setAttribute('data-dock', id); b.addEventListener('click', function(){ openApp(id); }); d.appendChild(b); });
+}
+function renderMSearch(){
+  var q = ($('osMSInput').value || '').trim().toLowerCase();
+  var box = $('osMSResults'); box.innerHTML = '';
+  var hits = OS_APPS.filter(function(a){ return !q || a.name.toLowerCase().indexOf(q) >= 0 || a.cat.toLowerCase().indexOf(q) >= 0; });
+  if (!hits.length) { box.innerHTML = '<div class="os-lempty">No apps match your search.</div>'; return; }
+  hits.forEach(function(a){ box.appendChild(appRow(a)); });
+}
+$('osMSearchBtn').addEventListener('click', function(){ $('osMSearch').classList.add('open'); renderMSearch(); setTimeout(function(){ try { $('osMSInput').focus(); } catch(e){} }, 30); });
+$('osMSClose').innerHTML = svgOf(P.x, 15);
+$('osMSClose').addEventListener('click', function(){ $('osMSearch').classList.remove('open'); });
+$('osMSClear').innerHTML = svgOf(P.minus, 15);
+$('osMSClear').addEventListener('click', function(){ $('osMSInput').value = ''; renderMSearch(); try { $('osMSInput').focus(); } catch(e){} });
+$('osMSInput').addEventListener('input', renderMSearch);
+$('osMSearchIc').innerHTML = svgOf(P.search, 17);
+$('osMSSearchIc').innerHTML = svgOf(P.search, 18);
+$('osLSearchIc').innerHTML = svgOf(P.search, 17);
+/* ================= open apps ================= */
+function openApp(id){
+  var a = APP_BY_ID[id]; if (!a) return;
+  pushRecent(id);
+  if (id === 'settings') { openSettings(); return; }
+  if (isMob()) { location.href = a.route; return; }
+  if (a.win === 'win') { openWin(a); return; }
+  location.href = a.route;
+}
+/* ================= window manager ================= */
+var wins = {}, zTop = 100, activeId = null, winSeq = 0;
+function deskRect(){ var r = $('osDesk').getBoundingClientRect(); return { w: r.width, h: r.height - 54, top: 44 }; }
+function focusWin(id){
+  activeId = id;
+  Object.keys(wins).forEach(function(k){ wins[k].el.classList.toggle('active', k === id); });
+  var w = wins[id]; if (w) { w.el.style.zIndex = ++zTop; }
+  syncTaskOpen();
+}
+function openWin(a){
+  if (wins[a.id]) { restoreWin(a.id); return; }
+  var dr = deskRect();
+  var el = document.createElement('div');
+  el.className = 'os-win'; el.id = 'win-' + a.id; el.setAttribute('data-win', a.id);
+  var w0 = Math.min(880, Math.max(340, dr.w - 90)), h0 = Math.min(600, Math.max(240, dr.h - 70));
+  var off = (winSeq++ % 6) * 26;
+  el.style.left = Math.max(6, Math.min(70 + off, dr.w - w0 - 8)) + 'px';
+  el.style.top = (56 + off) + 'px';
+  el.style.width = w0 + 'px'; el.style.height = h0 + 'px';
+  el.innerHTML = '<div class="os-win-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>' + a.name + '</b>'
+    + '<button class="os-wbtn" data-wact="min" type="button" aria-label="minimize">' + svgOf(P.minus, 14) + '</button>'
+    + '<button class="os-wbtn" data-wact="max" type="button" aria-label="maximize">' + svgOf(P.square, 13) + '</button>'
+    + '<button class="os-wbtn close" data-wact="close" type="button" aria-label="close">' + svgOf(P.x, 14) + '</button></div>'
+    + '<div class="os-win-body"></div>'
+    + '<div class="os-rz n" data-rz="n"></div><div class="os-rz s" data-rz="s"></div><div class="os-rz e" data-rz="e"></div><div class="os-rz w" data-rz="w"></div>'
+    + '<div class="os-rz ne" data-rz="ne"></div><div class="os-rz nw" data-rz="nw"></div><div class="os-rz se" data-rz="se"></div><div class="os-rz sw" data-rz="sw"></div>';
+  var body = el.querySelector('.os-win-body');
+  var ifr = document.createElement('iframe');
+  ifr.setAttribute('title', a.name); ifr.setAttribute('src', a.route);
+  body.appendChild(ifr);
+  $('osWins').appendChild(el);
+  wins[a.id] = { el: el, ifr: ifr, min: false, max: false, prev: null };
+  el.addEventListener('pointerdown', function(){ focusWin(a.id); }, true);
+  el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin(a.id); });
+  el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax(a.id); });
+  el.querySelector('[data-wact="close"]').addEventListener('click', function(e){ e.stopPropagation(); closeWin(a.id); });
+  var bar = el.querySelector('.os-win-bar');
+  bar.addEventListener('dblclick', function(e){ if (!e.target.closest || !e.target.closest('.os-wbtn')) toggleMax(a.id); });
+  bar.addEventListener('pointerdown', function(e){
+    if (e.target.closest && e.target.closest('.os-wbtn')) return;
+    if (e.button !== 0) return;
+    startDrag(a.id, e);
+  });
+  el.querySelectorAll('.os-rz').forEach(function(h){
+    h.addEventListener('pointerdown', function(e){ if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); startResize(a.id, h.getAttribute('data-rz'), e); });
+  });
+  focusWin(a.id);
+  syncTaskOpen();
+}
+function startDrag(id, e){
+  var w = wins[id]; if (!w || w.max) return;
+  var el = w.el, sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+  var shield = $('osShield'); shield.style.display = 'block';
+  function mv(ev){
+    var dr = deskRect();
+    var nx = ox + (ev.clientX - sx), ny = oy + (ev.clientY - sy);
+    nx = Math.max(-el.offsetWidth + 110, Math.min(nx, dr.w - 90));
+    ny = Math.max(46, Math.min(ny, dr.top + dr.h - 34));
+    el.style.left = nx + 'px'; el.style.top = ny + 'px';
+  }
+  function up(ev){
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
+    shield.style.display = 'none';
+    var dr = deskRect();
+    if (ev.clientX <= 6) snapWin(id, 'left'); else if (ev.clientX >= dr.w - 6) snapWin(id, 'right');
+  }
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+}
+function startResize(id, dir, e){
+  var w = wins[id]; if (!w || w.max) return;
+  var el = w.el, sx = e.clientX, sy = e.clientY;
+  var r0 = { l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  var shield = $('osShield'); shield.style.display = 'block';
+  function mv(ev){
+    var dx = ev.clientX - sx, dy = ev.clientY - sy;
+    var L = r0.l, T = r0.t, W = r0.w, H = r0.h;
+    if (dir.indexOf('e') >= 0) W = r0.w + dx;
+    if (dir.indexOf('s') >= 0) H = r0.h + dy;
+    if (dir.indexOf('w') >= 0) { W = r0.w - dx; L = r0.l + dx; }
+    if (dir.indexOf('n') >= 0) { H = r0.h - dy; T = r0.t + dy; }
+    if (W < 320) { if (dir.indexOf('w') >= 0) L = r0.l + (r0.w - 320); W = 320; }
+    if (H < 220) { if (dir.indexOf('n') >= 0) T = r0.t + (r0.h - 220); H = 220; }
+    if (T < 46) { H -= (46 - T); T = 46; }
+    el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
+  }
+  function up(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); shield.style.display = 'none'; }
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+}
+function rectOf(el){ return { l: el.style.left, t: el.style.top, w: el.style.width, h: el.style.height }; }
+function setRect(el, r){ el.style.left = r.l; el.style.top = r.t; el.style.width = r.w; el.style.height = r.h; }
+function toggleMax(id){
+  var w = wins[id]; if (!w) return;
+  var el = w.el, dr = deskRect();
+  if (w.max) { if (w.prev) setRect(el, w.prev); w.max = false; el.classList.remove('max'); }
+  else { w.prev = rectOf(el); el.style.left = '0px'; el.style.top = '44px'; el.style.width = dr.w + 'px'; el.style.height = dr.h + 'px'; w.max = true; el.classList.add('max'); }
+  focusWin(id);
+}
+function snapWin(id, side){
+  var w = wins[id]; if (!w) return;
+  var el = w.el, dr = deskRect();
+  if (!w.max) w.prev = rectOf(el);
+  var hw = Math.floor(dr.w / 2);
+  el.style.left = (side === 'left' ? 0 : hw) + 'px'; el.style.top = '44px';
+  el.style.width = hw + 'px'; el.style.height = dr.h + 'px';
+  w.max = false; el.classList.remove('max');
+  focusWin(id);
+}
+function minWin(id){ var w = wins[id]; if (!w) return; w.min = true; w.el.classList.add('min'); if (activeId === id) activeId = null; syncTaskOpen(); }
+function restoreWin(id){ var w = wins[id]; if (!w) return; w.min = false; w.el.classList.remove('min'); focusWin(id); }
+function closeWin(id){
+  var w = wins[id]; if (!w) return;
+  try { w.ifr.src = 'about:blank'; } catch(e){}
+  w.el.remove();
+  delete wins[id];
+  if (activeId === id) activeId = null;
+  syncTaskOpen();
+}
+/* ================= context menu ================= */
+var ctxOpen = false;
+function closeCtx(){ ctxOpen = false; $('osCtx').hidden = true; }
+function openCtx(x, y){
+  var m = $('osCtx');
+  var items = [
+    ['wall', P.moon, 'Change wallpaper'],
+    ['refresh', P.refresh, 'Refresh desktop'],
+    ['launcher', P.grid, 'Open launcher'],
+    ['settings', P.gear, 'Open settings'],
+    ['reset', P.x, 'Reset desktop layout']
+  ];
+  m.innerHTML = '';
+  items.forEach(function(it){
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-ctx', it[0]);
+    b.innerHTML = svgOf(it[1], 16) + '<span>' + it[2] + '</span>';
+    b.addEventListener('click', function(){ closeCtx(); ctxAction(it[0]); });
+    m.appendChild(b);
+  });
+  m.hidden = false; ctxOpen = true;
+  var mw = 230, mh = 230;
+  m.style.left = Math.max(4, Math.min(x, window.innerWidth - mw)) + 'px';
+  m.style.top = Math.max(48, Math.min(y, window.innerHeight - mh)) + 'px';
+}
+function ctxAction(k){
+  if (k === 'wall') { var ix = WALLPAPERS.map(function(w){ return w[0]; }).indexOf(prefs.wallpaper); prefs.wallpaper = WALLPAPERS[(ix + 1) % WALLPAPERS.length][0]; savePrefs(); applyPrefs(); }
+  else if (k === 'refresh') { renderDeskIcons(); renderTaskbar(); applyPrefs(); }
+  else if (k === 'launcher') { openLauncher(); }
+  else if (k === 'settings') { openSettings(); }
+  else if (k === 'reset') { prefs.showIcons = 1; prefs.welcome = 1; prefs.dock = DEF_PREFS.dock.slice(); recents = []; try { localStorage.removeItem('sixos_recents'); } catch(e){} savePrefs(); applyPrefs(); renderMobile(); }
+}
+$('osDesk').addEventListener('contextmenu', function(e){
+  if (isMob()) return;
+  var t = e.target;
+  if (t.closest && (t.closest('.os-win') || t.closest('.os-icon') || t.closest('.os-taskbar') || t.closest('.os-topbar') || t.closest('.os-launcher') || t.closest('.os-welcome'))) return;
+  e.preventDefault();
+  openCtx(e.clientX, e.clientY);
+});
+/* ================= notifications (real data only) ================= */
+var notifItems = [];
+function notifKey(it){ return it.key; }
+function loadNotifs(){
+  var items = [];
+  var jobs = [];
+  if (prefs.notifBanner) jobs.push(fetch('/api/banner').then(function(r){ return r.json(); }).then(function(b){
+    if (b && b.enabled && b.text) items.push({ key:'banner:' + (b.id || ''), kind:'Announcement', title: String(b.text), desc: String(b.sub || ''), href: (b.ctaHref && String(b.ctaHref).charAt(0) === '/') ? String(b.ctaHref) : '', at: b.updated || 0 });
+  }).catch(function(){}));
+  if (prefs.notifFeed) jobs.push(fetch('/api/feed').then(function(r){ return r.json(); }).then(function(f){
+    ((f && f.items) || []).slice(0, 14).forEach(function(it){
+      items.push({ key:'feed:' + it.at + ':' + (it.u || ''), kind:'Site activity', title: (it.u ? it.u + ' ' : '') + String(it.x || ''), desc: '', href: '', at: it.at || 0 });
+    });
+  }).catch(function(){}));
+  return Promise.all(jobs).then(function(){
+    items.sort(function(x, y){ return (y.at || 0) - (x.at || 0); });
+    notifItems = items.filter(function(it){ return notifHide.indexOf(notifKey(it)) < 0; });
+    renderNotifs(); updateBadge();
+  });
+}
+function unreadCount(){ return notifItems.filter(function(it){ return notifRead.indexOf(notifKey(it)) < 0; }).length; }
+function updateBadge(){
+  var n = unreadCount();
+  ['osBellD','osBellT','osBellM'].forEach(function(id){ var b = $(id); if (!b) return; var bd = b.querySelector('.os-badge'); if (bd) { bd.textContent = n > 9 ? '9+' : String(n); bd.classList.toggle('on', n > 0); } });
+}
+function ago(at){ if (!at) return ''; var s = Math.max(1, Math.floor((Date.now() - at) / 1000)); if (s < 60) return s + 's ago'; var m = Math.floor(s / 60); if (m < 60) return m + 'm ago'; var h = Math.floor(m / 60); if (h < 24) return h + 'h ago'; return Math.floor(h / 24) + 'd ago'; }
+function renderNotifs(){
+  var box = $('osNotifList'); box.innerHTML = '';
+  if (!notifItems.length) { box.innerHTML = '<div class="os-nempty">Nothing new right now.<br>Announcements and site activity show up here.</div>'; return; }
+  notifItems.forEach(function(it){
+    var d = document.createElement('div'); d.className = 'os-nitem' + (notifRead.indexOf(notifKey(it)) < 0 ? ' unread' : '');
+    d.innerHTML = '<span class="os-nic">' + svgOf(it.kind === 'Announcement' ? P.bell : P.act, 17) + '</span><span style="flex:1;min-width:0"><b></b><p></p><time></time></span>';
+    d.querySelector('b').textContent = it.title;
+    var p = d.querySelector('p'); if (it.desc) p.textContent = it.desc; else p.remove();
+    d.querySelector('time').textContent = it.kind + (it.at ? ' · ' + ago(it.at) : '');
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'os-nx'; x.setAttribute('aria-label', 'dismiss'); x.innerHTML = svgOf(P.x, 12);
+    x.addEventListener('click', function(ev){ ev.stopPropagation(); notifHide.push(notifKey(it)); saveNotifState(); notifItems = notifItems.filter(function(z){ return z !== it; }); renderNotifs(); updateBadge(); });
+    d.appendChild(x);
+    if (it.href) { d.style.cursor = 'pointer'; d.addEventListener('click', function(){ location.href = it.href; }); }
+    box.appendChild(d);
+  });
+}
+var notifOpenState = false;
+function toggleNotif(force){
+  var p = $('osNotif');
+  notifOpenState = (force !== undefined) ? force : !notifOpenState;
+  p.hidden = !notifOpenState;
+  if (notifOpenState) {
+    loadNotifs().then(function(){
+      notifItems.forEach(function(it){ var k = notifKey(it); if (notifRead.indexOf(k) < 0) notifRead.push(k); });
+      saveNotifState(); renderNotifs(); updateBadge();
+    });
+    if (isMob()) { p.style.top = 'calc(54px + env(safe-area-inset-top))'; } else { p.style.top = '52px'; }
+  }
+}
+['osBellD','osBellT','osBellM'].forEach(function(id){ var b = $(id); if (b) { b.innerHTML = svgOf(P.bell, 19) + '<span class="os-badge"></span>'; b.addEventListener('click', function(e){ e.stopPropagation(); toggleNotif(); }); } });
+/* ================= account ================= */
+function paintAccount(){
+  var tx = meUser ? meUser : 'Account';
+  var lt = $('osLAccountTx'); if (lt) lt.textContent = tx;
+  var b = $('osAcctD'); if (b) b.innerHTML = svgOf(P.user, 19);
+  var el = $('osSetAccount'); if (el) {
+    el.innerHTML = meUser
+      ? '<div class="row"><label>Signed in as <b>' + meUser.replace(/</g, '') + '</b></label></div><div class="row"><a class="os-btn" href="/account">Open account page</a> <a class="os-btn" href="/customize">Customize profile</a></div>'
+      : '<p class="muted">You are not signed in. Accounts unlock chat, friends, uploads, coins and saving your place in games.</p><div class="row"><a class="os-btn" href="/login">Log in</a> <a class="os-btn" href="/signup">Sign up</a></div>';
+  }
+}
+fetch('/auth/me').then(function(r){ return r.json(); }).then(function(o){ if (o && o.user) meUser = String(o.user); paintAccount(); }).catch(function(){ paintAccount(); });
+$('osAcctD').addEventListener('click', function(){ openApp('account'); });
+$('osSetD').innerHTML = svgOf(P.gear, 19);
+$('osSetD').addEventListener('click', function(){ openSettings(); });
+$('osSheetIc').innerHTML = svgOf(P.gear, 17);
+$('osSheetX').innerHTML = svgOf(P.x, 14);
+$('osWelcomeX').innerHTML = svgOf(P.x, 14);
+$('osWelcomeX').addEventListener('click', function(){ prefs.welcome = 0; savePrefs(); applyPrefs(); });
+/* ================= settings ================= */
+function segRow(label, options, cur, cb){
+  var row = document.createElement('div'); row.className = 'row';
+  var l = document.createElement('label'); l.textContent = label; row.appendChild(l);
+  var seg = document.createElement('div'); seg.className = 'seg';
+  options.forEach(function(o){
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; if (o[0] === cur) b.className = 'on';
+    b.addEventListener('click', function(){ cb(o[0]); var bs = seg.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) bs[i].classList.remove('on'); b.classList.add('on'); });
+    seg.appendChild(b);
+  });
+  row.appendChild(seg); return row;
+}
+function checkRow(label, cur, cb){
+  var row = document.createElement('div'); row.className = 'row';
+  var l = document.createElement('label'); l.textContent = label; row.appendChild(l);
+  var c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!cur;
+  c.addEventListener('change', function(){ cb(c.checked); });
+  row.appendChild(c); return row;
+}
+function buildSettings(){
+  var body = document.createElement('div');
+  body.className = 'os-set'; body.id = 'osSetBody';
+  function h(t){ var e = document.createElement('h3'); e.textContent = t; body.appendChild(e); }
+  h('Appearance');
+  body.appendChild(segRow('Theme', [['dark','Dark'],['light','Light'],['system','System']], prefs.theme, function(v){ prefs.theme = v; savePrefs(); applyPrefs(); }));
+  var wl = document.createElement('div'); wl.className = 'row'; var wlab = document.createElement('label'); wlab.textContent = 'Wallpaper'; wl.appendChild(wlab); body.appendChild(wl);
+  var wps = document.createElement('div'); wps.className = 'os-wps';
+  WALLPAPERS.forEach(function(wp){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'os-wp ' + wp[0] + (prefs.wallpaper === wp[0] ? ' on' : ''); b.setAttribute('data-wp', wp[0]);
+    b.innerHTML = '<span>' + wp[1] + '</span>';
+    b.addEventListener('click', function(){ prefs.wallpaper = wp[0]; savePrefs(); applyPrefs(); var all = wps.querySelectorAll('.os-wp'); for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i].getAttribute('data-wp') === wp[0]); });
+    wps.appendChild(b);
+  });
+  body.appendChild(wps);
+  var al = document.createElement('div'); al.className = 'row'; var alab = document.createElement('label'); alab.textContent = 'Accent color'; al.appendChild(alab);
+  var accs = document.createElement('div'); accs.className = 'os-accs';
+  ACCENTS.forEach(function(c){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'os-accw' + (prefs.accent === c ? ' on' : ''); b.style.background = c; b.setAttribute('data-acc', c); b.setAttribute('aria-label', 'accent ' + c);
+    b.addEventListener('click', function(){ prefs.accent = c; savePrefs(); applyPrefs(); var all = accs.querySelectorAll('.os-accw'); for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i].getAttribute('data-acc') === c); });
+    accs.appendChild(b);
+  });
+  al.appendChild(accs); body.appendChild(al);
+  body.appendChild(checkRow('Reduced motion', prefs.motion, function(v){ prefs.motion = v ? 1 : 0; savePrefs(); applyPrefs(); }));
+  h('Desktop');
+  body.appendChild(checkRow('Show desktop shortcuts', prefs.showIcons, function(v){ prefs.showIcons = v ? 1 : 0; savePrefs(); applyPrefs(); }));
+  body.appendChild(checkRow('Show welcome panel', prefs.welcome, function(v){ prefs.welcome = v ? 1 : 0; savePrefs(); applyPrefs(); }));
+  body.appendChild(checkRow('24-hour clock', prefs.clock24, function(v){ prefs.clock24 = v ? 1 : 0; savePrefs(); tickClock(); }));
+  body.appendChild(segRow('Taskbar apps', [['left','Left'],['center','Center']], prefs.taskAlign, function(v){ prefs.taskAlign = v; savePrefs(); applyPrefs(); }));
+  h('Mobile');
+  var dl = document.createElement('div'); dl.className = 'row'; var dlab = document.createElement('label'); dlab.textContent = 'Dock apps (pick up to 4)'; dl.appendChild(dlab); body.appendChild(dl);
+  var dp = document.createElement('div'); dp.className = 'os-dockpick';
+  OS_APPS.filter(function(a){ return a.dockOk; }).forEach(function(a){
+    var l = document.createElement('label');
+    var c = document.createElement('input'); c.type = 'checkbox'; c.checked = (prefs.dock || []).indexOf(a.id) >= 0; c.setAttribute('data-dockpick', a.id);
+    c.addEventListener('change', function(){
+      var picked = []; dp.querySelectorAll('input:checked').forEach(function(x){ picked.push(x.getAttribute('data-dockpick')); });
+      if (picked.length > 4) { c.checked = false; return; }
+      prefs.dock = picked; savePrefs(); renderDock();
+    });
+    l.appendChild(c); l.appendChild(document.createTextNode(a.name)); dp.appendChild(l);
+  });
+  body.appendChild(dp);
+  var rb = document.createElement('div'); rb.className = 'row';
+  var rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'os-btn'; rbtn.textContent = 'Reset home layout';
+  rbtn.addEventListener('click', function(){ prefs.dock = DEF_PREFS.dock.slice(); recents = []; try { localStorage.removeItem('sixos_recents'); } catch(e){} savePrefs(); renderDock(); openSettings(true); });
+  rb.appendChild(rbtn); body.appendChild(rb);
+  h('Account');
+  var acc = document.createElement('div'); acc.id = 'osSetAccount'; body.appendChild(acc);
+  h('Notifications');
+  body.appendChild(checkRow('Show site announcements', prefs.notifBanner, function(v){ prefs.notifBanner = v ? 1 : 0; savePrefs(); loadNotifs(); }));
+  body.appendChild(checkRow('Show site activity', prefs.notifFeed, function(v){ prefs.notifFeed = v ? 1 : 0; savePrefs(); loadNotifs(); }));
+  h('Reset');
+  var db = document.createElement('div'); db.className = 'row';
+  var dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'os-btn danger'; dBtn.textContent = 'Reset all 6ixOS settings to defaults';
+  dBtn.addEventListener('click', function(){ prefs = Object.assign({}, DEF_PREFS); savePrefs(); applyPrefs(); renderMobile(); openSettings(true); });
+  db.appendChild(dBtn); body.appendChild(db);
+  var note = document.createElement('p'); note.className = 'muted'; note.textContent = 'Settings are stored only in this browser on this device. Site-wide profile and theme options also live on the Customize page.'; body.appendChild(note);
+  var cust = document.createElement('div'); cust.className = 'row'; var ca = document.createElement('a'); ca.className = 'os-btn'; ca.href = '/customize'; ca.textContent = 'Open site Customize page'; cust.appendChild(ca); body.appendChild(cust);
+  return body;
+}
+function settingsWinClose(){
+  var holder = $('osSetHolder');
+  var body = $('osSetBody');
+  if (body && holder) holder.appendChild(body);
+  closeWin('settings');
+}
+function openSettings(rebuild){
+  if (isMob()) {
+    var sheet = $('osSheet');
+    var body = buildSettings();
+    var sb = $('osSheetBody'); sb.innerHTML = ''; sb.appendChild(body);
+    sheet.classList.add('open');
+    paintAccount();
+    return;
+  }
+  if (wins['settings'] && !rebuild) { restoreWin('settings'); return; }
+  if (wins['settings'] && rebuild) { var wb = wins['settings'].el.querySelector('.os-win-body'); var nb = buildSettings(); wb.innerHTML = ''; wb.appendChild(nb); paintAccount(); return; }
+  var a = APP_BY_ID['settings'];
+  var dr = deskRect();
+  var el = document.createElement('div');
+  el.className = 'os-win'; el.id = 'win-settings'; el.setAttribute('data-win', 'settings');
+  el.style.left = Math.max(10, Math.floor(dr.w / 2 - 300)) + 'px'; el.style.top = '70px';
+  el.style.width = Math.min(600, dr.w - 30) + 'px'; el.style.height = Math.min(620, dr.h - 40) + 'px';
+  el.innerHTML = '<div class="os-win-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>Settings</b>'
+    + '<button class="os-wbtn" data-wact="min" type="button" aria-label="minimize">' + svgOf(P.minus, 14) + '</button>'
+    + '<button class="os-wbtn" data-wact="max" type="button" aria-label="maximize">' + svgOf(P.square, 13) + '</button>'
+    + '<button class="os-wbtn close" data-wact="close" type="button" aria-label="close">' + svgOf(P.x, 14) + '</button></div>'
+    + '<div class="os-win-body" style="overflow-y:auto"></div>'
+    + '<div class="os-rz n" data-rz="n"></div><div class="os-rz s" data-rz="s"></div><div class="os-rz e" data-rz="e"></div><div class="os-rz w" data-rz="w"></div>'
+    + '<div class="os-rz ne" data-rz="ne"></div><div class="os-rz nw" data-rz="nw"></div><div class="os-rz se" data-rz="se"></div><div class="os-rz sw" data-rz="sw"></div>';
+  el.querySelector('.os-win-body').appendChild(buildSettings());
+  $('osWins').appendChild(el);
+  wins['settings'] = { el: el, ifr: null, min: false, max: false, prev: null };
+  el.addEventListener('pointerdown', function(){ focusWin('settings'); }, true);
+  el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin('settings'); });
+  el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax('settings'); });
+  el.querySelector('[data-wact="close"]').addEventListener('click', function(e){ e.stopPropagation(); settingsWinClose(); });
+  var bar = el.querySelector('.os-win-bar');
+  bar.addEventListener('pointerdown', function(e){ if (e.target.closest && e.target.closest('.os-wbtn')) return; if (e.button !== 0) return; startDrag('settings', e); });
+  el.querySelectorAll('.os-rz').forEach(function(hd){ hd.addEventListener('pointerdown', function(e){ if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); startResize('settings', hd.getAttribute('data-rz'), e); }); });
+  focusWin('settings');
+  syncTaskOpen();
+  paintAccount();
+}
+$('osSheetX').addEventListener('click', function(){ $('osSheet').classList.remove('open'); });
+/* ================= global dismissal ================= */
+document.addEventListener('pointerdown', function(e){
+  var t = e.target;
+  if (launcherOpen && !(t.closest && (t.closest('#osLauncher') || t.closest('#osLaunchBtn')))) closeLauncher();
+  if (notifOpenState && !(t.closest && (t.closest('#osNotif') || t.closest('#osBellD') || t.closest('#osBellT') || t.closest('#osBellM')))) toggleNotif(false);
+  if (ctxOpen && !(t.closest && t.closest('#osCtx'))) closeCtx();
+}, true);
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    if (launcherOpen) closeLauncher();
+    if (ctxOpen) closeCtx();
+    if (notifOpenState) toggleNotif(false);
+    $('osMSearch').classList.remove('open');
+    $('osSheet').classList.remove('open');
+  }
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    if (isMob()) { $('osMSearch').classList.add('open'); renderMSearch(); } else { launcherOpen ? closeLauncher() : openLauncher(); }
+  }
+});
+window.addEventListener('resize', function(){
+  var dr = deskRect();
+  Object.keys(wins).forEach(function(id){
+    var el = wins[id].el;
+    if (el.offsetLeft > dr.w - 90) el.style.left = Math.max(0, dr.w - 120) + 'px';
+    if (el.offsetTop > dr.top + dr.h - 30) el.style.top = (dr.top + dr.h - 40) + 'px';
+  });
+});
+/* ================= boot ================= */
+renderDeskIcons();
+renderTaskbar();
+renderMobile();
+applyPrefs();
+tickClock();
+paintAccount();
+loadNotifs();
+})();
+</script>
+</body>
+</html>`;
 function homeServed() { const bn = bannerHtml(bannerCfg || BANNER_DEFAULT); const bb = bn ? BANNER_CSS + '\n' + bn + BANNER_JS + '\n' : ''; return HOME.replace('<section class="dash-welcome">', bb + '<section class="dash-welcome">').replace('</body>', HOME_FUN + '</body>').replace(/<p class="splash">[^<]*<\/p>/, '<p class="splash">' + splashPick() + '</p>'); }
 const HOME = `<!DOCTYPE html>
 <html lang="en">
@@ -25180,7 +26126,7 @@ const server = http.createServer(async (req, res) => {
   };
   if (u.pathname === '/' || u.pathname === '/index.html') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(homeServed());
+    return res.end(osPage());
   }
   if (u.pathname === '/study') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
