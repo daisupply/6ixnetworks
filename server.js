@@ -6881,7 +6881,7 @@ async function askImageFallback(prompt) {
 // study assistant, the tools and the focus space — the genuinely useful
 // parts of the site. robots + sitemap list those pages on whatever host is
 // asking, so the face travels with the code to any domain.
-const META_TAGS = '<meta name="description" content="6ix Study Tools — free homework help, an AI study assistant, a calculator, notepad, focus timers and a calm study space for students."><meta property="og:title" content="6ix Study Tools"><meta property="og:description" content="Free homework help, study tools and an AI study assistant for students."><meta property="og:type" content="website">';
+const META_TAGS = '<meta name="description" content="6ixNetworks — games, movies and video, music, chat and calls, study tools, an AI assistant and everyday utilities in one place."><meta property="og:title" content="6ixNetworks"><meta property="og:description" content="Games, media, chat, study tools and utilities — one platform, one account."><meta property="og:type" content="website">';
 const META_SKIP = ['/browse', '/gproxy', '/px/', '/go', '/uv', '/sj', '/api', '/auth', '/wisp', '/ai/game-'];
 const BOT_UA = /bot|crawl|spider|securly|pagescan|urlscan|headless|preview|lighthouse|curl|wget|python|scrapy|httpclient|goguardian|lightspeed|contentkeeper|iboss|linewize|hapara|mosyle|jamf|smoothwall|fortiguard|classwize|netsupport|phantomjs|puppeteer|playwright|selenium|webdriver|okhttp|axios|go-http|libwww|scanner|ahrefs|semrush|facebookexternalhit|java\//i;
 function isBotReq(req) { const ua = String((req.headers && req.headers['user-agent']) || ''); return !ua || BOT_UA.test(ua); }
@@ -6890,9 +6890,11 @@ function studyPage(gate) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6ix Study Tools — Homework Help & Study Tools for Students</title>
-<meta name="description" content="6ix Study Tools is a free set of learning tools for students: a homework helper that explains problems step by step, an AI study assistant, a calculator, notepad and focus timers, and a calm focus space for studying.">
-<meta property="og:title" content="6ix Study Tools">
+<title>Study Tools — 6ixNetworks</title>
+<link rel="icon" href="/logo-blue-192.png?v=2">
+<link rel="canonical" href="https://s.usareme.site/study">
+<meta name="description" content="The 6ixNetworks study tools are a free set of learning tools for students: a homework helper that explains problems step by step, an AI study assistant, a calculator, notepad and focus timers, and a calm focus space for studying.">
+<meta property="og:title" content="Study Tools — 6ixNetworks">
 <meta property="og:description" content="Free homework help, study tools and an AI study assistant for students.">
 <meta property="og:type" content="website">
 <style>
@@ -6909,9 +6911,9 @@ h1{font-size:32px;line-height:1.2;margin:8px 0 10px} .lede{font-size:17px;color:
 </style></head>
 <body>
 <div class="top">
-<div class="brand">6ix Study Tools</div>
+<div class="brand">6ixNetworks — Study Tools</div>
 <h1>Homework help and study tools, free for students</h1>
-<p class="lede">6ix Study Tools is a small set of learning tools built by a student, for students. Get a homework problem explained step by step, ask the AI study assistant a question, use the calculator, notepad and timers, or open the focus space and study without distractions.</p>
+<p class="lede">The 6ixNetworks study tools are a small set of learning tools built by a student, for students. Get a homework problem explained step by step, ask the AI study assistant a question, use the calculator, notepad and timers, or open the focus space and study without distractions.</p>
 <a class="cta" href="/enter">Open the study workspace</a>
 </div>
 <div class="grid">
@@ -6938,7 +6940,7 @@ h1{font-size:32px;line-height:1.2;margin:8px 0 10px} .lede{font-size:17px;color:
 </div>
 <div class="foot">
 <a href="/hw">Homework Helper</a><a href="/ai">AI Study Assistant</a><a href="/tools">Study Tools</a><a href="/space">Focus Space</a><a href="/privacy">Privacy</a>
-<div style="margin-top:8px">6ix Study Tools — free homework help and study tools for students.</div>
+<div style="margin-top:8px">6ixNetworks study tools — free homework help and study tools for students.</div>
 </div>
 ${gate ? "<script>try{var f=localStorage.getItem('six_gate');if(f){if(!sessionStorage.getItem('six_gate_tried')){sessionStorage.setItem('six_gate_tried','1');document.cookie='six_in=1; path=/; max-age=31536000; samesite=lax';location.replace('/');}else{location.replace('/home');}}}catch(e){}</script>" : ''}</body></html>`;
 }
@@ -7097,47 +7099,6 @@ $('dlBtn').addEventListener('click', function(){ if (!code) return; var blob = n
 ;
 }
 
-function privacyPage() {
-  return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy — 6ix Study Tools</title>
-<meta name="description" content="How 6ix Study Tools handles accounts, chat, AI questions and downloads — in plain language.">
-<style>
-*{box-sizing:border-box} body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f7f7f4;color:#1d2733;line-height:1.6}
-.top{max-width:880px;margin:0 auto;padding:34px 20px 6px} .brand{font-weight:800;font-size:15px;letter-spacing:.04em;color:#3d5a99;text-transform:uppercase}
-h1{font-size:32px;line-height:1.2;margin:8px 0 10px} .sec{max-width:880px;margin:8px auto;padding:6px 20px} .sec h2{font-size:20px;margin:16px 0 6px} .sec p{color:#334154;font-size:15.5px;margin:0 0 10px}
-.foot{max-width:880px;margin:26px auto 0;padding:18px 20px 34px;border-top:1px solid #e3e4dc;color:#68758a;font-size:13.5px}
-.foot a{color:#3d5a99;text-decoration:none;margin-right:14px}
-</style></head>
-<body>
-<div class="top">
-<div class="brand">6ix Study Tools</div>
-<h1>Privacy, in plain language</h1>
-</div>
-<div class="sec">
-<h2>The short version</h2>
-<p>No ads, no trackers, and nothing you do here is sold. An account is optional — the basic tools work without one.</p>
-<h2>Accounts</h2>
-<p>An account stores your username and a salted, hashed password — passwords are never stored in plain text. No email address is collected, which also means there is no password reset: if you forget your password, the account cannot be recovered. Profile details you add (display name, bio, colors, avatar, status) are public on your profile page.</p>
-<h2>AI features</h2>
-<p>When you ask Six something — in AI chat, the homework helper or the study assistant — what you type or upload (including screenshots) is sent to our AI provider (Google Gemini) to generate the answer. Do not put anything into an AI chat that you would not want an AI service to process.</p>
-<h2>Chat and calls</h2>
-<p>Public rooms are visible to everyone in them. Private rooms are never saved and delete themselves when everyone leaves. Messages in public rooms are saved in our database, so the conversation is still there when you come back. Voice and video calls are routed through a relay server, so the person you are talking to sees the relay's address instead of your device's IP address.</p>
-<h2>Games, browsing and downloads</h2>
-<p>The network fetches pages, games and files from the internet on your behalf, so those sites talk to the network's server instead of directly to your device. Downloads are fetched by the server and passed through to you.</p>
-<h2>Cookies and settings</h2>
-<p>If you log in, a session cookie keeps you signed in for 30 days. A separate one-year cookie remembers that you have opened the workspace from the homepage. Display preferences (like your sky choice) are saved on your own device only.</p>
-<h2>Who runs this</h2>
-<p>A student, as a personal project. There is no company behind it and no advertising or analytics network attached to it.</p>
-</div>
-<div class="foot">
-<a href="/study">Study Tools home</a><a href="/hw">Homework Helper</a><a href="/ai">AI Study Assistant</a>
-<div style="margin-top:8px">6ix Study Tools — free homework help and study tools for students.</div>
-</div>
-<script>${NOTIF_JS}</script>
-</body></html>`;
-}
 
 const LIB_MOVIES = [
   { t: 'Night of the Living Dead', y: 1968, run: '1h 36m', mb: 738, id: 'night-of-the-living-dead-1968', b: 'https://dn600201.us.archive.org/0/items/night-of-the-living-dead-1968', f: 'Night%20of%20the%20Living%20Dead%20%281968%29.mp4' },
@@ -11473,7 +11434,7 @@ fetch('/auth/me').then(function(r){ return r.json(); }).then(function(o){
 function toolsPage() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>Tools — 6ixNetworks</title><meta name="description" content="The 6ixNetworks tools page: a step-by-step maths solver, calculator, unit converter, text analyser, notes, focus timer and more."><link rel="canonical" href="https://s.usareme.site/tools"><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:16px}
 .panel{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:16px}
@@ -11735,7 +11696,7 @@ document.getElementById('tgo').addEventListener('click', function() { var m = pa
 swDraw();
 </script>
 <script>${NOTIF_JS}</script>
-</body></html>`;
+<section style="max-width:1120px;margin:0 auto 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px 18px"><div style="font-weight:800;letter-spacing:.06em;font-size:12px;color:#bdb4e4;margin-bottom:8px">STANDALONE TOOL PAGES</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/calculator" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Calculator</a><a href="/converter" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Unit converter</a><a href="/text-tools" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Text tools</a><a href="/notes" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Notes</a><a href="/timer" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Timer</a><a href="/focus" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Focus timer</a><a href="/productivity" style="color:#e6e1ff;text-decoration:none;border:1px solid rgba(139,124,255,.45);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13.5px">Productivity hub</a></div></section></body></html>`;
 }
 
 
@@ -11744,7 +11705,7 @@ const SEARCH = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<title>Search — 6ixNetworks</title><meta name="description" content="Search the web from 6ixNetworks."><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style>
 <style>
 /* ===== search / mini-browser — reconstruction stage 6: the five stacked
@@ -12242,7 +12203,7 @@ const HOME = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">
+<title>6ixNetworks — games, chat, media, study tools & more</title><meta name="description" content="6ixNetworks is one platform for browser games, movies and video, music, chat and calls, study tools, an AI assistant and everyday utilities."><link rel="canonical" href="https://s.usareme.site/"><link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>${ENG_CSS}</style>
 </head>
 <body>${STAR_CANVAS}
@@ -15732,7 +15693,7 @@ function shellPage(servers) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">${FONT_LINKS}
+<meta name="robots" content="noindex,nofollow"><title>Google</title><link rel="icon" href="https://www.google.com/favicon.ico">${FONT_LINKS}
 <style>html,body{margin:0;height:100%;height:100dvh;background:#070518;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}
 
 
@@ -20139,7 +20100,7 @@ function statusPage() {
     ['sessions', String(SESSIONS.size)],
     ['game requests', String(GAME_REQUESTS.size)],
     ['tunnel (cloudflared)', tun],
-    ['build', 'v460'],
+    ['build', 'v604'],
   ];
   const rowsHtml = rows.map((r) => '<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--border-subtle)"><span style="color:var(--text-secondary);font-weight:700">' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
   return `<!DOCTYPE html>
@@ -20147,7 +20108,9 @@ function statusPage() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>status — 6ix</title>
+<title>Status — 6ixNetworks</title>
+<meta name="description" content="Live status of the 6ixNetworks server — uptime, account store, sessions and tunnel state, read from the running server.">
+<link rel="canonical" href="https://s.usareme.site/status">
 ${FONT_LINKS}
 <style>${GALAXY_CSS}</style>
 </head>
@@ -24097,6 +24060,1023 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 `;
 process.on('unhandledRejection', (e) => { try { console.error('unhandledRejection:', (e && e.message) || e); } catch { } });
 process.on('uncaughtException', (e) => { try { console.error('uncaughtException:', (e && e.stack) || e); } catch { } });
+
+// ============================================================================
+// 6ixNetworks platform expansion — public pages, discovery, learning,
+// productivity, community and trust sections. Server-rendered with the
+// platform's existing conventions. Public identity is 6ixNetworks
+// everywhere; canonical URLs always use PUB_ORIGIN, never the Host header.
+// ============================================================================
+const PUB_ORIGIN = 'https://s.usareme.site';
+const PUB_ICON = '/logo-blue-192.png?v=2';
+// NOTE: the pubEsc()/pubEscA() helpers elsewhere in this file are block-scoped
+// inside other builders, NOT top-level — the expansion uses its own.
+function pubEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function pubEscA(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
+const PUB_CSS = `
+*{box-sizing:border-box}
+html{scrollbar-color:#33364a #0D0E13}
+body{margin:0;background:#0D0E13;color:#EDEDF2;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:#B7AAFF}
+a:hover{color:#D3CAFF}
+.pub-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.pub-header{position:sticky;top:0;z-index:40;background:rgba(13,14,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid #23242f}
+.pub-header-in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px;min-height:60px}
+.pub-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#EDEDF2;font-weight:800;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.pub-brand img{width:28px;height:28px;display:block}
+.pub-brand .st{color:#8B78FF}
+.pub-nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.pub-nav a{color:#C9CBD6;text-decoration:none;font-size:14px;font-weight:600;padding:8px 10px;border-radius:9px;white-space:nowrap}
+.pub-nav a:hover{background:#1A1B26;color:#fff}
+.pub-nav a[aria-current="page"]{color:#fff;background:#221E3D}
+.pub-menu-btn{display:none;margin-left:auto;background:#1A1B26;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:10px;min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer}
+@media(max-width:860px){.pub-nav{display:none;position:absolute;top:60px;left:0;right:0;background:#101118;border-bottom:1px solid #23242f;flex-direction:column;padding:10px 16px 14px;gap:2px}.pub-nav.open{display:flex}.pub-nav a{padding:12px 10px;font-size:15px}.pub-menu-btn{display:flex}}
+.pub-crumbs{font-size:13px;color:#9BA0AE;padding:18px 0 0}
+.pub-crumbs a{color:#9BA0AE;text-decoration:none}
+.pub-crumbs a:hover{color:#D3CAFF}
+.pub-crumbs .sep{margin:0 7px;color:#55586B}
+.pub-main{padding:10px 0 30px;min-height:52vh}
+.pub-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8B78FF;margin:14px 0 6px}
+h1.pub-h1{font-size:34px;line-height:1.15;margin:0 0 10px;font-weight:850;letter-spacing:-.01em}
+@media(max-width:560px){h1.pub-h1{font-size:27px}}
+.pub-lede{font-size:17px;color:#C9CBD6;max-width:700px;margin:0 0 8px}
+.pub-prose{max-width:730px}
+.pub-prose h2{font-size:22px;margin:30px 0 8px;font-weight:800}
+.pub-prose h3{font-size:17px;margin:22px 0 6px;font-weight:750}
+.pub-prose p{color:#D8D9E2;margin:0 0 12px}
+.pub-prose ul,.pub-prose ol{color:#D8D9E2;margin:0 0 14px;padding-left:22px}
+.pub-prose li{margin:5px 0}
+.pub-prose .ex{background:#12131B;border:1px solid #262833;border-left:3px solid #8B78FF;border-radius:10px;padding:13px 16px;margin:14px 0;font-size:15px}
+.pub-prose .ex b{color:#B7AAFF}
+.pub-prose code{background:#1B1C28;border:1px solid #2A2C3C;border-radius:6px;padding:1px 6px;font-size:.92em}
+.pub-note{background:#12131B;border:1px solid #262833;border-radius:12px;padding:14px 16px;color:#C9CBD6;font-size:14.5px;margin:16px 0}
+.pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0}
+.pub-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:18px 0}
+.pub-card{display:block;background:#14151E;border:1px solid #262833;border-radius:14px;padding:17px 18px;text-decoration:none;color:inherit;transition:border-color .15s}
+.pub-card:hover{border-color:#8B78FF}
+.pub-card .ic{color:#8B78FF;display:flex;margin-bottom:9px}
+.pub-card h3{margin:0 0 5px;font-size:16.5px;font-weight:750;color:#fff}
+.pub-card p{margin:0;font-size:14px;color:#A7AAB8;line-height:1.55}
+.pub-card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#B7AAFF;background:#221E3D;border-radius:99px;padding:3px 9px;margin-bottom:9px}
+.pub-list{border:1px solid #262833;border-radius:14px;overflow:hidden;margin:18px 0}
+.pub-list a{display:flex;gap:14px;align-items:baseline;padding:15px 18px;text-decoration:none;color:inherit;background:#14151E;border-bottom:1px solid #22232f}
+.pub-list a:last-child{border-bottom:0}
+.pub-list a:hover{background:#181926}
+.pub-list .lt{font-weight:700;color:#fff;white-space:nowrap}
+.pub-list .ld{color:#A7AAB8;font-size:14px}
+.pub-list .lm{margin-left:auto;color:#777B8D;font-size:13px;white-space:nowrap}
+@media(max-width:560px){.pub-list a{flex-wrap:wrap;gap:3px}.pub-list .lm{margin-left:0}}
+.pub-sec-h{font-size:21px;font-weight:800;margin:30px 0 4px}
+.pub-sec-p{color:#A7AAB8;margin:0 0 6px;max-width:700px;font-size:15px}
+.pub-btn{display:inline-flex;align-items:center;gap:8px;background:#8B78FF;color:#14101F;font-weight:750;font-size:15px;border:0;border-radius:11px;padding:12px 20px;min-height:46px;text-decoration:none;cursor:pointer}
+.pub-btn:hover{background:#A99AFF;color:#14101F}
+.pub-btn.ghost{background:#1A1B26;color:#EDEDF2;border:1px solid #2C2E3E}
+.pub-btn.ghost:hover{border-color:#8B78FF;color:#fff}
+.pub-cta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px}
+.pub-faq{border:1px solid #262833;border-radius:14px;overflow:hidden;margin:16px 0}
+.pub-faq details{background:#14151E;border-bottom:1px solid #22232f}
+.pub-faq details:last-child{border-bottom:0}
+.pub-faq summary{cursor:pointer;padding:15px 18px;font-weight:700;min-height:48px;display:flex;align-items:center}
+.pub-faq .fa{padding:0 18px 16px;color:#C9CBD6;font-size:15px}
+.pub-faq .fa p{margin:0 0 10px}
+.pub-footer{border-top:1px solid #23242f;margin-top:36px;background:#0B0C10}
+.pub-footer-in{max-width:1080px;margin:0 auto;padding:34px 20px 30px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:22px}
+@media(max-width:860px){.pub-footer-in{grid-template-columns:1fr 1fr}}
+.pub-footer h4{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#777B8D;margin:0 0 11px}
+.pub-footer a{display:block;color:#B9BBC7;text-decoration:none;font-size:14px;padding:4px 0}
+.pub-footer a:hover{color:#fff}
+.pub-footer .fb-p{color:#8A8D9C;font-size:13.5px;max-width:250px;margin:8px 0 0}
+.pub-legal{max-width:1080px;margin:0 auto;padding:0 20px 26px;color:#62667A;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+.pub-app{background:#14151E;border:1px solid #262833;border-radius:16px;padding:20px;margin:18px 0}
+.pub-field{margin:0 0 14px}
+.pub-field label{display:block;font-size:13px;font-weight:700;color:#C9CBD6;margin:0 0 6px}
+.pub-input,.pub-select,textarea.pub-input{width:100%;background:#0D0E13;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:11px;padding:12px 13px;font-size:16px;font-family:inherit;min-height:48px}
+textarea.pub-input{min-height:120px;resize:vertical}
+.pub-input:focus,.pub-select:focus{outline:2px solid #8B78FF;outline-offset:1px;border-color:#8B78FF}
+.pub-row{display:flex;gap:10px;flex-wrap:wrap}
+.pub-row>*{flex:1;min-width:130px}
+.pub-kbd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.pub-kbd-grid button{background:#1D1E2A;color:#EDEDF2;border:1px solid #2C2E3E;border-radius:12px;min-height:56px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+.pub-kbd-grid button:hover{border-color:#8B78FF}
+.pub-kbd-grid button.op{background:#262040;color:#CFC6FF}
+.pub-kbd-grid button.eq{background:#8B78FF;color:#14101F}
+.pub-disp{background:#0A0B0F;border:1px solid #262833;border-radius:12px;padding:16px;font-size:30px;font-weight:800;text-align:right;min-height:74px;word-break:break-all}
+.pub-disp .sub{display:block;font-size:14px;color:#8A8D9C;font-weight:600;min-height:20px}
+.pub-big-time{font-size:56px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:8px 0}
+@media(max-width:560px){.pub-big-time{font-size:44px}}
+.pub-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pub-chip{background:#1A1B26;color:#C9CBD6;border:1px solid #2C2E3E;border-radius:99px;padding:9px 15px;min-height:42px;font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
+.pub-chip[aria-pressed="true"]{background:#221E3D;color:#fff;border-color:#8B78FF}
+.pub-stat{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}
+.pub-stat div b{display:block;font-size:21px}
+.pub-stat div span{font-size:12.5px;color:#8A8D9C}
+.pub-searchbox{display:flex;gap:9px;margin:18px 0 6px}
+.pub-searchbox input{flex:1}
+.pub-empty{border:1px dashed #33354A;border-radius:14px;padding:26px 18px;text-align:center;color:#8A8D9C;margin:16px 0}
+.pub-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+.pub-table th,.pub-table td{border-bottom:1px solid #22232f;padding:9px 8px;text-align:left;vertical-align:top}
+.pub-table th{color:#9BA0AE;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+:focus-visible{outline:2px solid #8B78FF;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+`;
+const PUB_NAV = [['Explore', '/explore'], ['Learning', '/learn'], ['Productivity', '/productivity'], ['Games', '/gs'], ['Entertainment', '/entertainment'], ['Community', '/community'], ['Tools', '/tools'], ['Help', '/help']];
+function pubIcon(name) {
+  const P = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>',
+    swap: '<path d="M17 3l4 4-4 4"/><path d="M21 7H9"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h12"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    text: '<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+    note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    game: '<path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/><path d="M17.3 5H6.7a5 5 0 0 0-4.9 6l1.1 5A3 3 0 0 0 5.8 18.4c.8 0 1.6-.3 2.1-.9L9.4 16h5.2l1.5 1.5c.5.6 1.3.9 2.1.9a3 3 0 0 0 2.9-2.4l1.1-5A5 5 0 0 0 17.3 5z"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 7.5c1.4 0 2.5 1 2.5 2.2 0 1.7-2.4 2-2.4 3.5"/><path d="M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    wrench: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    key: '<circle cx="8" cy="15" r="4.5"/><path d="M11 12 21 2"/><path d="M16 7l3 3"/>',
+    film: '<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5M2 16h5M17 8h5M17 16h5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.1 4 4.6"/>',
+    zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'
+  };
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.grid) + '</svg>';
+}
+function pubHead(o) {
+  const url = PUB_ORIGIN + o.path;
+  let h = '<meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+    + '<title>' + pubEsc(o.title) + '</title>'
+    + '<meta name="description" content="' + pubEscA(o.desc) + '">'
+    + '<link rel="canonical" href="' + url + '">'
+    + (o.noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow">')
+    + '<meta property="og:type" content="website">'
+    + '<meta property="og:site_name" content="6ixNetworks">'
+    + '<meta property="og:title" content="' + pubEscA(o.title) + '">'
+    + '<meta property="og:description" content="' + pubEscA(o.desc) + '">'
+    + '<meta property="og:url" content="' + url + '">'
+    + '<meta property="og:image" content="' + PUB_ORIGIN + PUB_ICON + '">'
+    + '<meta name="twitter:card" content="summary">'
+    + '<meta name="theme-color" content="#0D0E13">'
+    + '<link rel="icon" href="' + PUB_ICON + '">'
+    + '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
+  if (o.crumbs && o.crumbs.length) {
+    const items = o.crumbs.map((c, i) => '{"@type":"ListItem","position":' + (i + 1) + ',"name":' + JSON.stringify(c[0]) + ',"item":' + JSON.stringify(PUB_ORIGIN + c[1]) + '}').join(',');
+    h += '<script type="application/ld+json">' + '{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[' + items + ']}' + '</' + 'script>';
+  }
+  return h + '<style>' + PUB_CSS + (o.css || '') + '</style>';
+}
+function pubHeader(cur) {
+  const links = PUB_NAV.map((n) => '<a href="' + n[1] + '"' + (n[1] === cur ? ' aria-current="page"' : '') + '>' + n[0] + '</a>').join('');
+  return '<header class="pub-header"><div class="pub-header-in">'
+    + '<a class="pub-brand" href="/"><img src="' + PUB_ICON + '" alt="">6ix<span class="st">&#10022;</span>Networks</a>'
+    + '<button class="pub-menu-btn" id="pubMenuBtn" aria-label="Open menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
+    + '<nav class="pub-nav" id="pubNav" aria-label="Main">' + links + '</nav></div></header>';
+}
+function pubCrumbs(crumbs) {
+  if (!crumbs || !crumbs.length) return '';
+  return '<nav class="pub-crumbs" aria-label="Breadcrumb">' + crumbs.map((c, i) => (i === crumbs.length - 1) ? '<span aria-current="page">' + pubEsc(c[0]) + '</span>' : '<a href="' + c[1] + '">' + pubEsc(c[0]) + '</a>').join('<span class="sep">/</span>') + '</nav>';
+}
+function pubFooter() {
+  const col = (h, links) => '<div><h4>' + h + '</h4>' + links.map((l) => '<a href="' + l[1] + '">' + l[0] + '</a>').join('') + '</div>';
+  return '<footer class="pub-footer"><div class="pub-footer-in">'
+    + '<div><a class="pub-brand" href="/"><img src="' + PUB_ICON + '" alt="">6ix<span class="st">&#10022;</span>Networks</a><p class="fb-p">Games, media, chat, study tools and utilities in one place.</p></div>'
+    + col('Platform', [['About', '/about'], ['Explore', '/explore'], ['What\'s new', '/updates'], ['Featured', '/featured'], ['Status', '/status']])
+    + col('Discover', [['Learning', '/learn'], ['Games', '/gs'], ['Entertainment', '/entertainment'], ['Community', '/community'], ['Tools', '/tools']])
+    + col('Support', [['Help center', '/help'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Accessibility', '/accessibility'], ['Safety', '/safety']])
+    + col('Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Community guidelines', '/community/guidelines']])
+    + '</div><div class="pub-legal"><span>6ixNetworks</span><span>Pages describe the features as they actually work — see the privacy page for how data is handled.</span></div></footer>'
+    + '<script>(function(){var b=document.getElementById("pubMenuBtn"),n=document.getElementById("pubNav");if(b&&n){b.addEventListener("click",function(){var open=n.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false");});}})();</' + 'script>';
+}
+function pubPage(o) {
+  return '<!DOCTYPE html>\n<html lang="en"><head>' + pubHead(o) + '</head><body>'
+    + pubHeader(o.nav || '')
+    + '<div class="pub-wrap">' + pubCrumbs(o.crumbs) + '<main class="pub-main">' + o.body + '</main></div>'
+    + pubFooter() + '</body></html>';
+}
+function pubCard(icon, tag, title, desc, href) {
+  return '<a class="pub-card" href="' + href + '"><span class="ic">' + pubIcon(icon) + '</span>' + (tag ? '<span class="tag">' + pubEsc(tag) + '</span>' : '') + '<h3>' + pubEsc(title) + '</h3><p>' + pubEsc(desc) + '</p></a>';
+}
+function pubSecHead(title, sub) {
+  return '<h2 class="pub-sec-h">' + pubEsc(title) + '</h2>' + (sub ? '<p class="pub-sec-p">' + pubEsc(sub) + '</p>' : '');
+}
+
+
+// ---- Expansion data: guides, updates, FAQ, help, search index --------------
+const PUB_GUIDES = [
+  {
+    slug: 'solving-linear-equations', subject: 'Algebra', title: 'Solving linear equations, step by step',
+    desc: 'Learn to solve one-step, two-step and multi-step linear equations with worked examples and the one rule that makes every problem easier.',
+    intro: 'A linear equation is a balance. Whatever you do to one side, you do to the other, and your only goal is to get the variable alone. Every linear equation — no matter how messy it looks — is solved with the same two moves used in the right order.',
+    sections: [
+      { h: 'The golden rule', p: ['An equation is like a scale that has to stay level. If you add, subtract, multiply or divide on one side, you must do the exact same thing on the other side. If you keep the scale balanced, the answer you end with is guaranteed to be correct.'], list: ['Work towards getting the variable (usually x) on its own.', 'Undo operations in reverse order: undo addition and subtraction before multiplication and division.', 'Check your answer by substituting it back into the original equation.'] },
+      { h: 'One-step equations', p: ['If the variable has one thing done to it, undo that one thing.'], ex: '<b>Example:</b> x + 7 = 12. Subtract 7 from both sides: x = 5. Check: 5 + 7 = 12. Correct.' },
+      { h: 'Two-step equations', p: ['Undo the addition or subtraction first, then undo the multiplication or division. Think of it as unwrapping: the variable was multiplied first and then had something added, so you unwrap in reverse.'], ex: '<b>Example:</b> 3x + 4 = 19. Subtract 4 from both sides: 3x = 15. Divide both sides by 3: x = 5. Check: 3(5) + 4 = 19. Correct.' },
+      { h: 'Variables on both sides', p: ['Collect the variable terms on one side first, then solve as a two-step equation. Pick the side that keeps the variable positive — it avoids sign mistakes.'], ex: '<b>Example:</b> 5x − 3 = 2x + 9. Subtract 2x from both sides: 3x − 3 = 9. Add 3: 3x = 12. Divide by 3: x = 4. Check: 5(4) − 3 = 17 and 2(4) + 9 = 17. Correct.' },
+      { h: 'Common mistakes', list: ['Changing a sign when moving a term across the equals sign — you are not moving it, you are doing the opposite operation to both sides.', 'Dividing only one term by the coefficient instead of the whole side.', 'Forgetting to check. A ten-second substitution catches most errors.'] }
+    ],
+    related: ['fractions-decimals-percents', 'study-skills-that-work']
+  },
+  {
+    slug: 'fractions-decimals-percents', subject: 'Math foundations', title: 'Fractions, decimals and percents — converting between them',
+    desc: 'The three ways of writing the same number, and how to convert between fractions, decimals and percents without memorising a chart.',
+    intro: 'Fractions, decimals and percents are three spellings of one idea: a part of a whole. Once you see that 1/2, 0.5 and 50% are the same number wearing different clothes, converting between them becomes a two-second job.',
+    sections: [
+      { h: 'Fraction to decimal', p: ['A fraction bar is a division sign. To turn a fraction into a decimal, divide the top number by the bottom number.'], ex: '<b>Example:</b> 3/4 = 3 ÷ 4 = 0.75. And 1/3 = 1 ÷ 3 = 0.333…, a repeating decimal.' },
+      { h: 'Decimal to percent', p: ['Percent means "out of 100". To turn a decimal into a percent, multiply by 100 and add the % sign — equivalently, move the decimal point two places to the right. To go back, divide by 100.'], ex: '<b>Example:</b> 0.75 → 75%. And 7% → 0.07 (note: not 0.7 — that is 70%).' },
+      { h: 'Fraction to percent', p: ['Convert the fraction to a decimal first, then to a percent. Or scale the fraction so its denominator is 100 when that is easy.'], ex: '<b>Example:</b> 3/5 = 0.6 = 60%. Also 3/5 = 60/100 = 60%.' },
+      { h: 'Percent of a number', p: ['"Of" means multiply. Turn the percent into a decimal, then multiply.'], ex: '<b>Example:</b> 20% of 45 = 0.20 × 45 = 9. A useful shortcut: 10% is just the number divided by 10, so 30% of 45 is 3 × 4.5 = 13.5.' },
+      { h: 'Common mistakes', list: ['Moving the decimal point the wrong way (percent to decimal moves it left).', 'Treating 0.07 and 7% as different numbers — they are equal.', 'Adding percents from different wholes, e.g. 10% of 50 plus 10% of 200 is not 20% of anything simple.'] }
+    ],
+    related: ['solving-linear-equations', 'study-skills-that-work']
+  },
+  {
+    slug: 'writing-an-essay', subject: 'Writing', title: 'Structuring an essay that actually says something',
+    desc: 'A practical essay structure — claim, evidence, explanation — with a worked paragraph you can copy the shape of for any subject.',
+    intro: 'Most essays fail for one reason: they list information instead of making a point. A strong essay argues one clear claim and spends every paragraph defending it. Structure is not decoration — it is how the reader follows your thinking.',
+    sections: [
+      { h: 'Start with a claim, not a topic', p: ['"This essay is about social media" is a topic. "Social media should be limited for under-16s because it harms sleep and attention" is a claim — someone could disagree with it, which is exactly what makes it worth writing about. Your introduction should end with that one sentence.'] },
+      { h: 'The body paragraph formula', p: ['Each body paragraph does four jobs, in order:'], list: ['Point — the paragraph\'s mini-claim, in one sentence.', 'Evidence — a fact, quote, example or data point that supports it.', 'Explanation — why that evidence proves the point. This is the step most writers skip, and it is where the marks are.', 'Link — one sentence tying back to the main claim.'] },
+      { h: 'A worked paragraph', ex: '<b>Point:</b> Limiting social media would improve teenagers\' sleep. <b>Evidence:</b> Phones emit light and notifications late into the night, and many teens report checking apps after midnight. <b>Explanation:</b> Because sleep drives memory and mood, even a small nightly loss adds up across a school week. <b>Link:</b> Better sleep alone is a strong reason to support limits.' },
+      { h: 'Conclusions that earn their place', p: ['A conclusion is not the introduction reworded. Restate your claim in light of the evidence you presented, then end on why it matters. Never introduce a brand-new argument in the final paragraph.'] },
+      { h: 'Editing pass', list: ['Read it aloud — anywhere you stumble is anywhere a reader will too.', 'Cut any sentence that repeats an earlier one in new words.', 'Check every paragraph answers: how does this support my claim?'] }
+    ],
+    related: ['evaluating-sources', 'study-skills-that-work']
+  },
+  {
+    slug: 'the-cell', subject: 'Biology', title: 'The cell: parts, jobs and how to remember them',
+    desc: 'The main parts of animal and plant cells, what each one does, and the differences that exam questions actually test.',
+    intro: 'A cell is the smallest unit of life, and everything in it has a job. The fastest way to learn cell biology is to stop memorising names in a list and instead learn each part as a role in a tiny working system.',
+    sections: [
+      { h: 'The parts every cell has', list: ['Cell membrane — the border. Controls what enters and leaves the cell.', 'Cytoplasm — the jelly-like interior where most chemical reactions happen.', 'Nucleus — the control centre. Contains DNA, the instructions for building and running the cell.', 'Mitochondria — where respiration happens, releasing energy from glucose.', 'Ribosomes — tiny structures where proteins are built.'] },
+      { h: 'Only in plant cells', list: ['Cell wall — a rigid layer outside the membrane that supports and protects the cell.', 'Chloroplasts — where photosynthesis happens; they contain chlorophyll, the green pigment.', 'Permanent vacuole — a fluid-filled space that keeps the cell firm.'] },
+      { h: 'The analogy that works', p: ['Picture the cell as a small factory. The membrane is the security gate, the nucleus is the office holding the blueprints, ribosomes are the assembly lines, mitochondria are the generators, and the cytoplasm is the factory floor everything sits on. Analogies like this are not childish — they are how memory actually sticks.'] },
+      { h: 'What gets tested', list: ['Which parts are only in plant cells (wall, chloroplasts, permanent vacuole).', 'Where respiration and photosynthesis happen — do not swap mitochondria and chloroplasts.', 'Differences between animal, plant, bacterial and specialised cells, e.g. a red blood cell has no nucleus so it can carry more haemoglobin.'] }
+    ],
+    related: ['study-skills-that-work', 'evaluating-sources']
+  },
+  {
+    slug: 'evaluating-sources', subject: 'Research skills', title: 'Evaluating sources: is this actually trustworthy?',
+    desc: 'A five-check method for judging websites, articles and posts before you cite them — or believe them.',
+    intro: 'Anyone can publish anything online in seconds. That does not make research hopeless — it makes checking a skill. These five checks take under two minutes and catch most unreliable sources.',
+    sections: [
+      { h: '1. Who wrote it?', p: ['Look for a named author and what qualifies them. An article about vaccine safety by an immunologist and one by an anonymous account are not equal evidence, even if the second one is better designed. No author at all is a red flag.'] },
+      { h: '2. When was it published?', p: ['Facts expire. Medical, technology and statistics-heavy topics change fast — a confident article from 2012 may simply be out of date. Check the date, and prefer recent sources for fast-moving topics.'] },
+      { h: '3. What is it trying to do?', p: ['Inform, persuade, sell, or entertain? A page selling a product will present evidence selectively. Persuasion is not automatically dishonest, but you should know it is happening.'] },
+      { h: '4. Can you verify the key claim elsewhere?', p: ['Take the single most important claim and search for it separately. If two or three independent, reputable sources say the same thing, confidence goes up. If the claim only exists on one site, treat it as unproven.'] },
+      { h: '5. Does it cite its own sources?', p: ['Trustworthy writing shows its work: links, references, named studies. Vague phrases like "studies show" or "experts say" with no trail to follow are a warning sign.'] },
+      { h: 'In schoolwork', p: ['Use this method in reverse when writing: name your sources, date them, and choose ones that would pass these checks. Teachers grade source quality because it is a real skill, not a formatting rule.'] }
+    ],
+    related: ['writing-an-essay', 'intro-to-programming']
+  },
+  {
+    slug: 'intro-to-programming', subject: 'Computer science', title: 'Intro to programming: the five ideas everything is built from',
+    desc: 'Variables, conditionals, loops, functions and data — the five core ideas behind every program, explained with small examples.',
+    intro: 'Every program ever written — games, apps, websites — is built from a handful of ideas combined in different ways. Learn these five properly and every language you meet afterwards is just new spelling for things you already understand.',
+    sections: [
+      { h: '1. Variables: labelled boxes', p: ['A variable stores a value under a name so the program can use and change it.'], ex: '<b>Example:</b> <code>score = 0</code> creates a box labelled score holding 0. Later, <code>score = score + 10</code> takes what is in the box, adds 10, and stores the result back.' },
+      { h: '2. Conditionals: decisions', p: ['An if statement runs code only when a condition is true. This is how programs react differently to different situations.'], ex: '<b>Example:</b> <code>if score &gt;= 100: print("You win")</code> — the message appears only when the condition holds.' },
+      { h: '3. Loops: controlled repetition', p: ['Loops repeat actions without copy-pasting code. A for loop repeats a known number of times; a while loop repeats until a condition changes.'], ex: '<b>Example:</b> <code>for i in range(5): print(i)</code> prints 0, 1, 2, 3, 4 — five lines from two lines of code.' },
+      { h: '4. Functions: reusable recipes', p: ['A function packages steps under a name so they can be run whenever needed, with different inputs.'], ex: '<b>Example:</b> <code>def greet(name): return "Hello, " + name</code> — <code>greet("Sam")</code> gives "Hello, Sam".' },
+      { h: '5. Data structures: organised collections', p: ['A list keeps an ordered collection of values: <code>["apple", "banana", "cherry"]</code>. Programs spend much of their time storing, searching and transforming collections like this.'] },
+      { h: 'How to actually learn it', list: ['Type examples in and run them — reading code is not the same as writing it.', 'Break things on purpose and read the error message; it usually tells you the line and the problem.', 'Build tiny projects: a number guessing game uses variables, conditionals and loops all at once.'] }
+    ],
+    related: ['evaluating-sources', 'study-skills-that-work']
+  },
+  {
+    slug: 'study-skills-that-work', subject: 'Study skills', title: 'Study skills that actually work (and the ones that don\'t)',
+    desc: 'What research supports — active recall, spacing, and focused sessions — and why re-reading and highlighting mostly waste your time.',
+    intro: 'Most students study by re-reading notes and highlighting. It feels productive because the material looks familiar — but familiarity is not memory. The techniques below feel harder and work dramatically better, which is exactly the point.',
+    sections: [
+      { h: 'Active recall: test yourself', p: ['Close the book and write down everything you remember, or answer practice questions from memory. Struggling to retrieve an answer is what builds the memory. Flashcards work when you genuinely try to answer before flipping — not when you flip and nod.'] },
+      { h: 'Spacing: little and often beats cramming', p: ['Reviewing material across several days — day 1, day 3, day 7 — produces far stronger long-term memory than the same total time in one night. Cramming can survive tomorrow\'s test; spacing survives the final exam.'] },
+      { h: 'Focused sessions with real breaks', p: ['Work in focused blocks of about 25 minutes with a 5-minute break, phone in another room. Multitasking is task-switching, and every switch costs attention. The focus timer on this site is built for exactly this pattern.'], ex: '<b>Try it:</b> open the <a href="/focus">focus timer</a>, pick one topic, and do four 25-minute blocks with breaks. Test yourself for two minutes at the end of each block.' },
+      { h: 'What to stop doing', list: ['Re-reading the same page five times — swap it for self-testing.', 'Highlighting everything — if everything is important, nothing is.', 'Studying with the TV or a feed running — your recall will show it.'] },
+      { h: 'Sleep is a study technique', p: ['Memory is consolidated during sleep. An all-night session trades tomorrow\'s encoding for tonight\'s pages — usually a bad deal. A normal night of sleep before an exam outperforms extra hours of tired revision.'] }
+    ],
+    related: ['solving-linear-equations', 'writing-an-essay']
+  }
+];
+function guideBySlug(slug) { return PUB_GUIDES.find((g) => g.slug === slug) || null; }
+const PUB_UPDATES = [
+  { v: 'v604', date: 'December 2026', title: 'Owner and moderator roles', items: ['Accounts now have roles: owner, moderator and user, checked on the server for every admin action.', 'New owner dashboard at /admin and a separate moderator dashboard at /mod.', 'Moderators can handle reports, delete public chat messages, mute and temporarily ban — and cannot touch accounts, roles or site settings.', 'Site-wide audit log, account suspension and a real maintenance mode.'] },
+  { v: 'v603', date: 'December 2026', title: 'World voice chat reliability overhaul', items: ['Rebuilt the proximity voice state model so the indicator only says "live" when audio is actually flowing.', 'Fixed stale peer connections replacing new ones, and classified mic errors (denied, no device, dismissed) instead of one generic failure.'] },
+  { v: 'v602 / v601', date: 'November 2026', title: '6ixChat rebuilt for mobile and desktop', items: ['Mobile: full-screen conversation view, bottom navigation, keyboard and viewport fixes, larger touch targets.', 'Desktop: server rail, wider sidebar and a Discord-style message flow with a multiline composer.'] },
+  { v: '', date: 'November 2026', title: 'Uncloaked by default, new logo', items: ['Pages now use their real titles and URLs by default; tab disguises are an opt-in picker with an off switch.', 'New flat blue star logo with a transparent background across the favicon, sidebar and top bar.'] },
+  { v: 'v485', date: 'November 2026', title: 'Bring your own domain (BYOD)', items: ['Users can point their own hostname at 6ixNetworks through Cloudflare for SaaS custom hostnames.'] },
+  { v: 'v384', date: 'November 2026', title: 'Scramjet becomes the default browsing engine', items: ['Scramjet is the default engine everywhere, including movies; other engines remain one tap away in the toggles.'] }
+];
+const PUB_FAQ = [
+  ['What is 6ixNetworks?', '<p>6ixNetworks is a web platform that puts games, media, chat and voice calls, study tools, an AI assistant and everyday utilities in one place, under one account. Everything runs from a single Node.js server.</p>'],
+  ['Is it free?', '<p>Yes. The features on the site are free to use. There are no subscriptions and no in-app purchases.</p>'],
+  ['Do I need an account?', '<p>You can read the public pages and use the standalone tools (calculator, converter, timer, text tools, notes) without one. An account is needed for chat, friends, profiles, saving things to your profile and other personal features.</p>'],
+  ['Why is the site sometimes offline?', '<p>Honestly: the site is hosted on a home computer, not a data centre. When that computer is off or asleep, the site is unreachable. It comes back when the computer is on. The <a href="/status">status page</a> shows the live state when it is up.</p>'],
+  ['Does 6ixNetworks work on iPhone and Chromebook?', '<p>Yes — it is a website, so it runs in the browser on iPhone, Android, Chromebook, Windows and Mac. Pages are built mobile-first and tested at phone sizes.</p>'],
+  ['How do I request a game?', '<p>Use the <a href="/requests">game requests page</a>. Requests are reviewed and the popular ones get added to the catalog. You can also browse what others have requested on the <a href="/games/requests">requests board</a>.</p>'],
+  ['How does chat moderation work?', '<p>Public chat can be moderated by the site owner and by moderators: messages can be deleted, and users can be muted or temporarily banned. DM and video reports are reviewed by a human. The full rules are on the <a href="/community/guidelines">community guidelines</a> page, and the <a href="/safety">safety page</a> explains how reporting works.</p>'],
+  ['What does the AI assistant do with my questions?', '<p>Questions you type into the AI tools are sent to an AI provider to generate the answer — see the <a href="/privacy">privacy page</a> for exactly which providers are involved and what is stored.</p>'],
+  ['Are my notes private?', '<p>Notes on the <a href="/notes">notes page</a> are stored only in your own browser on your own device. They are never sent to the server. Clearing your browser data deletes them, and anyone with access to your device and browser can read them.</p>'],
+  ['How do I report a problem or contact the site?', '<p>See the <a href="/contact">contact page</a> — it lists the working ways to reach the site: in-chat reporting, the suggestion system, game requests and the community Discord server.</p>']
+];
+const PUB_HELP = [
+  { cat: 'Getting started', items: [
+    ['What can I do without an account?', 'Read public pages and use the standalone tools. Chat, friends, profiles and saving need a free account — sign up from the login page.'],
+    ['Where is everything?', 'The <a href="/explore">Explore page</a> maps the whole platform. The <a href="/categories">categories page</a> groups it by kind.'],
+    ['The site will not load at all', 'The site runs on a home computer and is offline when it is off or asleep. Wait and try again later; there is nothing wrong with your device.']
+  ] },
+  { cat: 'Accounts', items: [
+    ['I forgot my password', 'If you added a recovery email when you signed up, use the password reset on the login page — a reset link is emailed to you. Without a recovery email there is no way to recover the account.'],
+    ['Can I change my username?', 'Yes, from your account page, subject to availability. Note the site owner\'s account name cannot be changed.'],
+    ['Can I delete my account?', 'There is no self-service delete button yet. The site owner can delete accounts — reach out via the <a href="/contact">contact page</a> options.']
+  ] },
+  { cat: 'Games and media', items: [
+    ['A game will not load', 'Try again — some games load through the browsing engine and take a few seconds. If it keeps failing, check the <a href="/media-help">media help page</a> for troubleshooting steps.'],
+    ['Can I suggest a game?', 'Yes — the <a href="/requests">requests page</a> takes game requests and votes.'],
+    ['Why did a video or stream fail?', 'Media comes from external sources and availability varies. The <a href="/media-help">media help page</a> explains what is supported and common fixes.']
+  ] },
+  { cat: 'Chat and calls', items: [
+    ['My microphone does not work', 'Your browser needs microphone permission for the site. See the step-by-step checks on the <a href="/help/chat">chat and calls help page</a>.'],
+    ['How do I report a message?', 'Use the report option in chat. Reports are reviewed by the owner or a moderator; see <a href="/safety">safety and reporting</a>.'],
+    ['What can moderators do?', 'Delete public messages, mute, and temporarily ban. They cannot read your private rooms, change accounts or touch site settings.']
+  ] },
+  { cat: 'Study tools', items: [
+    ['How does homework help work?', 'Type a question and the AI explains it step by step. It can be wrong — the <a href="/homework-help">homework help page</a> explains limits and responsible use.'],
+    ['Where are the study guides?', 'The <a href="/learn/guides">study guides library</a> has original guides for maths, writing, biology, research and study skills.']
+  ] }
+];
+const PUB_INDEX = [
+  ['Explore', '/explore', 'discover everything sections platform map'],
+  ['Categories', '/categories', 'directory groups kinds'],
+  ['Featured', '/featured', 'curated picks highlights'],
+  ['What\'s new', '/updates', 'changelog updates releases changes'],
+  ['Learning hub', '/learn', 'study education guides subjects'],
+  ['Study guides', '/learn/guides', 'algebra essay biology research programming study skills'],
+  ['Homework help', '/homework-help', 'ai explanations questions homework'],
+  ['Subjects', '/subjects', 'algebra geometry biology chemistry writing history programming'],
+  ['Focus timer', '/focus', 'pomodoro focus study session tasks'],
+  ['Study space', '/space', 'calm ambient focus space'],
+  ['Productivity hub', '/productivity', 'tools utilities get things done'],
+  ['Calculator', '/calculator', 'maths arithmetic calculator'],
+  ['Unit converter', '/converter', 'convert length weight temperature speed data volume time'],
+  ['Text tools', '/text-tools', 'word counter character case lines reading time'],
+  ['Notes', '/notes', 'note taking write save browser'],
+  ['Timer and stopwatch', '/timer', 'countdown stopwatch presets'],
+  ['Account tools', '/account-tools', 'account username password recovery security'],
+  ['Games', '/gs', 'play games catalog arcade'],
+  ['Game categories', '/games/categories', 'arcade puzzle racing sports strategy multiplayer'],
+  ['Game requests', '/games/requests', 'request suggest vote games'],
+  ['Entertainment hub', '/entertainment', 'movies video music media watch listen'],
+  ['Media help', '/media-help', 'playback troubleshooting video streaming'],
+  ['Video — 6ixTube', '/video', 'watch videos 6ixtube'],
+  ['Music', '/music', 'songs playlists listen'],
+  ['Community hub', '/community', 'chat friends profiles calls people'],
+  ['Community guidelines', '/community/guidelines', 'rules behaviour moderation'],
+  ['Safety and reporting', '/safety', 'report abuse safety moderation'],
+  ['Chat and calls help', '/help/chat', 'microphone camera connection troubleshooting voice'],
+  ['About', '/about', 'what is 6ixnetworks about platform'],
+  ['Contact', '/contact', 'contact reach support discord suggest'],
+  ['Help center', '/help', 'support questions answers'],
+  ['FAQ', '/faq', 'frequently asked questions'],
+  ['Privacy', '/privacy', 'privacy data cookies policy'],
+  ['Terms', '/terms', 'terms of service rules use'],
+  ['Accessibility', '/accessibility', 'accessibility keyboard screen reader contrast'],
+  ['Status', '/status', 'is the site up status uptime'],
+  ['Tools', '/tools', 'all tools solver utilities'],
+  ['AI assistant', '/ai', 'six ai assistant chat ask']
+];
+
+
+// ---- Stage 3: platform discovery -------------------------------------------
+function explorePage() {
+  const idx = JSON.stringify(PUB_INDEX.map((e) => ({ t: e[0], u: e[1], k: e[2] })));
+  const body = '<p class="pub-kicker">Explore</p>'
+    + '<h1 class="pub-h1">Everything on 6ixNetworks</h1>'
+    + '<p class="pub-lede">One map of the whole platform — games, media, chat, study tools and utilities — plus a search that covers pages, tools and help, and the live game catalog.</p>'
+    + '<div class="pub-searchbox"><input class="pub-input" id="exQ" type="search" placeholder="Search pages, tools, games, help…" aria-label="Search the platform" autocomplete="off"><button class="pub-btn" id="exGo" type="button">Search</button></div>'
+    + '<div id="exResults" aria-live="polite"></div>'
+    + pubSecHead('Start here', 'The sections most people come for.')
+    + '<div class="pub-grid">'
+    + pubCard('game', 'Play', 'Games', 'The full game catalog — arcade, puzzle, racing, sports and more, playable in the browser.', '/gs')
+    + pubCard('chat', 'Community', '6ixChat', 'Public rooms, DMs, friends and voice channels. Sign in and jump in.', '/chat')
+    + pubCard('book', 'Learn', 'Study tools', 'Homework help that explains step by step, original study guides and a focus space.', '/learn')
+    + pubCard('film', 'Watch', 'Entertainment', 'Movies, 6ixTube video and music in one hub.', '/entertainment')
+    + pubCard('zap', 'Ask Six', 'AI assistant', 'Ask questions, get explanations, summarise pages and brainstorm with Six.', '/ai')
+    + pubCard('wrench', 'Utilities', 'Tools', 'Calculator, converter, timer, text tools, notes and more small tools that just work.', '/tools')
+    + '</div>'
+    + pubSecHead('Popular games right now', 'Pulled live from the game catalog. Pick one and it opens in the player.')
+    + '<div class="pub-grid" id="exGames"><div class="pub-empty" style="grid-column:1/-1">Loading the catalog…</div></div>'
+    + '<p><a href="/games/categories">Browse games by category</a> · <a href="/games/requests">See requested games</a></p>'
+    + pubSecHead('New on the platform', 'Real changes, most recent first. Full history on the updates page.')
+    + '<div class="pub-list">' + PUB_UPDATES.slice(0, 3).map((u) => '<a href="/updates"><span class="lt">' + pubEsc(u.title) + '</span><span class="ld">' + pubEsc(u.items[0]) + '</span><span class="lm">' + pubEsc(u.date) + '</span></a>').join('') + '</div>'
+    + pubSecHead('Every section', '')
+    + '<div class="pub-grid">'
+    + pubCard('book', '', 'Learning', 'Guides, subjects, homework help and the focus timer.', '/learn')
+    + pubCard('target', '', 'Productivity', 'Notes, timer, converter and text tools for getting work done.', '/productivity')
+    + pubCard('users', '', 'Community', 'Guidelines, safety, reporting and how moderation works.', '/community')
+    + pubCard('help', '', 'Help center', 'Answers for accounts, games, media, chat and calls.', '/help')
+    + '</div>'
+    + '<script>var EXIDX=' + idx + ';'
+    + 'function exRender(q){var box=document.getElementById("exResults");q=(q||"").trim().toLowerCase();if(!q){box.innerHTML="";return;}'
+    + 'var hits=EXIDX.filter(function(e){return (e.t+" "+e.k).toLowerCase().indexOf(q)>-1;}).slice(0,10);'
+    + 'var gh=(window.__exGames||[]).filter(function(g){return g.t.toLowerCase().indexOf(q)>-1;}).slice(0,6);'
+    + 'var h="";if(hits.length){h+="<div class=\\"pub-list\\">"+hits.map(function(e){return "<a href=\\""+e.u+"\\"><span class=\\"lt\\">"+e.t+"</span><span class=\\"lm\\">page</span></a>";}).join("")+"</div>";}'
+    + 'if(gh.length){h+="<div class=\\"pub-list\\">"+gh.map(function(g){return "<a href=\\""+g.u+"\\"><span class=\\"lt\\">"+g.t+"</span><span class=\\"lm\\">game</span></a>";}).join("")+"</div>";}'
+    + 'if(!h){h="<div class=\\"pub-empty\\">Nothing matched \\""+q.replace(/</g,"")+"\\". Try the <a href=\\"/categories\\">categories page</a>.</div>";}'
+    + 'box.innerHTML=h;}'
+    + 'var exQ=document.getElementById("exQ");exQ.addEventListener("input",function(){exRender(exQ.value);});'
+    + 'document.getElementById("exGo").addEventListener("click",function(){exRender(exQ.value);exQ.focus();});'
+    + 'function exHref(u){u=String(u||"");if(!u)return "/gs";if(u.charAt(0)==="/")return u;return "/play?u="+encodeURIComponent(u);}'
+    + 'fetch("/api/games").then(function(r){return r.json();}).then(function(j){var games=Array.isArray(j)?j:((j&&j.games)||[]);window.__exGames=games.map(function(g){return{t:String(g.t||""),u:exHref(g.u)};}).filter(function(g){return g.t;});'
+    + 'var top=games.slice(0,6);var box=document.getElementById("exGames");'
+    + 'if(!top.length){box.innerHTML="<div class=\\"pub-empty\\" style=\\"grid-column:1/-1\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";return;}'
+    + 'box.innerHTML=top.map(function(g){return "<a class=\\"pub-card\\" href=\\""+exHref(g.u)+"\\"><h3>"+String(g.t||"Game").replace(/</g,"")+"</h3><p>"+String(g.c||"Arcade").replace(/</g,"")+"</p></a>";}).join("");'
+    + '}).catch(function(){document.getElementById("exGames").innerHTML="<div class=\\"pub-empty\\" style=\\"grid-column:1/-1\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";});'
+    + '</' + 'script>';
+  return pubPage({ path: '/explore', title: 'Explore — 6ixNetworks', desc: 'Explore everything on 6ixNetworks: games, media, chat, study tools, utilities and help, with a search across pages, tools and the game catalog.', nav: '/explore', crumbs: [['Home', '/'], ['Explore', '/explore']], body });
+}
+function categoriesPage() {
+  const cats = [
+    ['Learning', '/learn', 'book', 'Study guides, homework help, subjects and focus tools.'],
+    ['Productivity', '/productivity', 'target', 'Notes, timers, converters and text tools.'],
+    ['Games', '/gs', 'game', 'The full playable catalog, by category.'],
+    ['Entertainment', '/entertainment', 'film', 'Movies, 6ixTube video and music.'],
+    ['Media', '/entertainment', 'play', 'Watching and listening, plus playback help.'],
+    ['Community', '/community', 'users', 'Chat, friends, profiles and calls.'],
+    ['Communication', '/help/chat', 'chat', 'How chat and voice/video calls work, and fixing them.'],
+    ['Creative tools', '/tools', 'star', 'The site builder, the Forge game maker and the AI image tools live in the tools and AI sections.'],
+    ['Utilities', '/productivity', 'wrench', 'Calculator, unit converter, timer and text tools.'],
+    ['Platform resources', '/help', 'help', 'Help center, FAQ, status, safety and the legal pages.']
+  ];
+  const body = '<p class="pub-kicker">Directory</p><h1 class="pub-h1">Categories</h1>'
+    + '<p class="pub-lede">The platform grouped by what you are trying to do. Every category leads to a real section — nothing here is a placeholder.</p>'
+    + '<div class="pub-grid">' + cats.map((c) => pubCard(c[2], '', c[0], c[3], c[1])).join('') + '</div>';
+  return pubPage({ path: '/categories', title: 'Categories — 6ixNetworks', desc: 'Browse 6ixNetworks by category: learning, productivity, games, entertainment, community, creative tools, utilities and platform resources.', nav: '/explore', crumbs: [['Home', '/'], ['Categories', '/categories']], body });
+}
+function featuredPage() {
+  const body = '<p class="pub-kicker">Featured</p><h1 class="pub-h1">Featured on 6ixNetworks</h1>'
+    + '<p class="pub-lede">A short, hand-picked list — the parts of the platform that best show what it can do.</p>'
+    + '<div class="pub-prose"><h2>6ixChat, rebuilt</h2><p>The chat was rebuilt twice in November 2026: a Discord-style desktop layout, then a mobile-first version with full-screen conversations and proper keyboard handling. Public rooms, DMs, friends and voice channels, moderated by the owner and a moderator team.</p><p><a href="/chat">Open chat</a> · <a href="/community">How the community works</a></p>'
+    + '<h2>The World</h2><p>A 3D open-world town you can walk around in the browser, with proximity voice chat — the voice system was overhauled in v603 so its status indicator only claims "live" when audio is really flowing.</p><p><a href="/world">Enter the world</a></p>'
+    + '<h2>Study tools that explain, not just answer</h2><p>The homework helper explains problems step by step, and the study guides library covers algebra, essay writing, biology, research skills and how to study effectively — all original, all free.</p><p><a href="/learn">Visit the learning hub</a></p>'
+    + '<h2>Bring your own domain</h2><p>Since v485, users can point their own web address at 6ixNetworks and have it work as a door to the platform.</p><p><a href="/byod">How BYOD works</a></p></div>';
+  return pubPage({ path: '/featured', title: 'Featured — 6ixNetworks', desc: 'Featured parts of 6ixNetworks: the rebuilt 6ixChat, the 3D World with proximity voice, study tools that explain step by step, and bring-your-own-domain.', nav: '/explore', crumbs: [['Home', '/'], ['Featured', '/featured']], body });
+}
+function updatesPage() {
+  const body = '<p class="pub-kicker">Changelog</p><h1 class="pub-h1">What\'s new</h1>'
+    + '<p class="pub-lede">The real release history of 6ixNetworks — actual changes only, most recent first.</p>'
+    + PUB_UPDATES.map((u) => '<div class="pub-prose"><h2>' + pubEsc(u.title) + ' <span style="color:#777B8D;font-size:14px;font-weight:650">' + pubEsc((u.v ? u.v + ' · ' : '') + u.date) + '</span></h2><ul>' + u.items.map((i) => '<li>' + pubEsc(i) + '</li>').join('') + '</ul></div>').join('');
+  return pubPage({ path: '/updates', title: 'What\'s new — 6ixNetworks', desc: 'The 6ixNetworks changelog: real releases and changes, including the v604 owner and moderator roles, the v603 voice overhaul and the 6ixChat rebuilds.', nav: '/explore', crumbs: [['Home', '/'], ['What\'s new', '/updates']], body });
+}
+// ---- Stage 4: learning ------------------------------------------------------
+function learnPage() {
+  const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Learning hub</h1>'
+    + '<p class="pub-lede">Study tools and original guides. The homework helper explains problems step by step instead of just handing over answers, and the guides library teaches the topics themselves.</p>'
+    + '<div class="pub-grid">'
+    + pubCard('book', 'Library', 'Study guides', 'Original guides for algebra, writing, biology, research skills, programming and study skills.', '/learn/guides')
+    + pubCard('help', 'AI help', 'Homework help', 'Ask a question and get a step-by-step explanation. What it can and cannot do, honestly stated.', '/homework-help')
+    + pubCard('list', 'Directory', 'Subjects', 'Browse learning topics and find the guide or tool for each one.', '/subjects')
+    + pubCard('clock', 'Focus', 'Focus timer', 'Timed study sessions with breaks and a task list, built on the pattern study research supports.', '/focus')
+    + pubCard('target', 'Space', 'Study space', 'The calm in-app study space with ambient settings.', '/space')
+    + pubCard('wrench', 'Tools', 'Study tools', 'The full tools page — solver, calculator and more.', '/tools')
+    + '</div>'
+    + '<div class="pub-prose"><h2>How the AI study features work</h2><p>The homework helper and the Six assistant send your question to an AI provider and return an explanation. They are good at walking through method — showing the steps of a maths problem, outlining an essay, explaining a concept a second way. They can also be wrong, especially on multi-step problems, so treat answers as a tutor\'s draft: follow the steps, check the result, and use the guides to learn the underlying topic. The <a href="/privacy">privacy page</a> explains exactly where questions go.</p></div>';
+  return pubPage({ path: '/learn', title: 'Learning hub — 6ixNetworks', desc: 'The 6ixNetworks learning hub: original study guides, step-by-step homework help, a subject directory, a focus timer and a calm study space.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn']], body });
+}
+function guidesPage() {
+  const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Study guides</h1>'
+    + '<p class="pub-lede">A small library of complete, original guides. Each one teaches the topic with worked examples — no filler, no copied textbook text.</p>'
+    + '<div class="pub-list">' + PUB_GUIDES.map((g) => '<a href="/learn/guides/' + g.slug + '"><span class="lt">' + pubEsc(g.title) + '</span><span class="ld">' + pubEsc(g.desc) + '</span><span class="lm">' + pubEsc(g.subject) + '</span></a>').join('') + '</div>'
+    + '<div class="pub-note">Want a guide on a topic that is not here yet? Ask through the <a href="/ai">AI assistant</a> for an explanation right now, and the library grows over time based on what people actually study.</div>';
+  return pubPage({ path: '/learn/guides', title: 'Study guides — 6ixNetworks', desc: 'Original study guides from 6ixNetworks: linear equations, fractions and percents, essay structure, the cell, evaluating sources, programming basics and study skills.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides']], body });
+}
+function guidePage(g) {
+  const secs = g.sections.map((s) => '<h2>' + pubEsc(s.h) + '</h2>' + (s.p || []).map((p) => '<p>' + p + '</p>').join('') + (s.list ? '<ul>' + s.list.map((li) => '<li>' + li + '</li>').join('') + '</ul>' : '') + (s.ex ? '<div class="ex">' + s.ex + '</div>' : '')).join('');
+  const rel = (g.related || []).map((slug) => guideBySlug(slug)).filter(Boolean);
+  const body = '<p class="pub-kicker">' + pubEsc(g.subject) + '</p><h1 class="pub-h1">' + pubEsc(g.title) + '</h1>'
+    + '<p class="pub-lede">' + pubEsc(g.intro) + '</p><div class="pub-prose">' + secs + '</div>'
+    + (rel.length ? pubSecHead('Keep going', '') + '<div class="pub-grid">' + rel.map((r) => pubCard('book', r.subject, r.title, r.desc, '/learn/guides/' + r.slug)).join('') + '</div>' : '')
+    + '<div class="pub-note">Stuck on a problem from this topic? The <a href="/homework-help">homework helper</a> explains questions step by step.</div>';
+  return pubPage({ path: '/learn/guides/' + g.slug, title: g.title + ' — 6ixNetworks', desc: g.desc, nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Study guides', '/learn/guides'], [g.title, '/learn/guides/' + g.slug]], body });
+}
+function homeworkHelpPage() {
+  const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Homework help</h1>'
+    + '<p class="pub-lede">Type a question and get an explanation, step by step. The goal is understanding the method, not just collecting answers.</p>'
+    + '<div class="pub-cta"><a class="pub-btn" href="/hw">Open homework help</a><a class="pub-btn ghost" href="/ai">Ask the AI assistant</a></div>'
+    + '<div class="pub-prose"><h2>What it can help with</h2><ul><li>Maths problems — arithmetic through algebra, shown as steps.</li><li>Science concepts explained in plain language, with examples.</li><li>Essay planning: claims, structure and paragraph shapes (see the <a href="/learn/guides/writing-an-essay">essay guide</a>).</li><li>Definitions, summaries and second explanations when the textbook is not clicking.</li></ul>'
+    + '<h2>What you submit</h2><p>You type a question or paste a problem. It is sent to an AI provider to generate the explanation — the <a href="/privacy">privacy page</a> covers what is sent and stored. Do not paste personal information into questions.</p>'
+    + '<h2>Known limitations</h2><ul><li>It can be wrong. Multi-step problems and anything with a diagram are the most error-prone — check the steps, not just the final answer.</li><li>It explains; it does not sit the test. Work you submit should be your own — using explanations to learn the method is the intended use.</li><li>Very long documents or images may be summarised rather than read in full.</li></ul>'
+    + '<h2>Use it responsibly</h2><p>Ask "why" and "how", not just "what\'s the answer". Try the problem first, then compare your attempt with the explanation — that comparison is where the learning happens (the <a href="/learn/guides/study-skills-that-work">study skills guide</a> explains why).</p></div>';
+  return pubPage({ path: '/homework-help', title: 'Homework help — 6ixNetworks', desc: 'How 6ixNetworks homework help works: step-by-step AI explanations, what you can submit, known limitations and how to use it responsibly.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Homework help', '/homework-help']], body });
+}
+function subjectsPage() {
+  const rows = [
+    ['Algebra', 'solving-linear-equations', 'Guide: solving linear equations'],
+    ['Math foundations', 'fractions-decimals-percents', 'Guide: fractions, decimals and percents'],
+    ['Writing', 'writing-an-essay', 'Guide: structuring an essay'],
+    ['Biology', 'the-cell', 'Guide: the cell'],
+    ['Research skills', 'evaluating-sources', 'Guide: evaluating sources'],
+    ['Computer science', 'intro-to-programming', 'Guide: intro to programming'],
+    ['Study skills', 'study-skills-that-work', 'Guide: study skills that work'],
+    ['Geometry', null, 'No dedicated guide yet — ask the homework helper for step-by-step explanations.'],
+    ['Statistics', null, 'No dedicated guide yet — the tools page solver and homework helper cover the basics.'],
+    ['Chemistry', null, 'No dedicated guide yet — ask the AI assistant to explain concepts a second way.'],
+    ['Physics', null, 'No dedicated guide yet — the unit converter handles the unit maths.'],
+    ['History', null, 'No dedicated guide yet — the evaluating sources guide helps with source questions.'],
+    ['Literature', null, 'No dedicated guide yet — the essay structure guide applies directly.'],
+    ['Grammar', null, 'No dedicated guide yet — ask the AI assistant about a specific rule.']
+  ];
+  const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Subjects</h1>'
+    + '<p class="pub-lede">An honest directory: subjects with a full guide link straight to it; subjects without one say so and point at the tool that helps today. No empty pages.</p>'
+    + '<div class="pub-list">' + rows.map((r) => r[1] ? '<a href="/learn/guides/' + r[1] + '"><span class="lt">' + r[0] + '</span><span class="ld">' + r[2] + '</span><span class="lm">guide</span></a>' : '<a href="/homework-help"><span class="lt">' + r[0] + '</span><span class="ld">' + r[2] + '</span><span class="lm">homework help</span></a>').join('') + '</div>';
+  return pubPage({ path: '/subjects', title: 'Subjects — 6ixNetworks', desc: 'The 6ixNetworks subject directory: algebra, writing, biology, research skills, programming and study skills guides, plus honest pointers for subjects still to come.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Subjects', '/subjects']], body });
+}
+
+
+// ---- Stage 4: productivity --------------------------------------------------
+function productivityPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Productivity hub</h1>'
+    + '<p class="pub-lede">Small tools that do one job properly. They run in your browser, need no account, and keep working offline once loaded.</p>'
+    + '<div class="pub-grid">'
+    + pubCard('calc', 'Tool', 'Calculator', 'A full calculator with keyboard support, brackets and a running history.', '/calculator')
+    + pubCard('swap', 'Tool', 'Unit converter', 'Length, weight, temperature, time, speed, data and volume — with checked formulas.', '/converter')
+    + pubCard('text', 'Tool', 'Text tools', 'Word and character counts, reading time, case conversion and line cleanup.', '/text-tools')
+    + pubCard('note', 'Tool', 'Notes', 'Multiple notes, saved in your browser only. Search, edit and delete.', '/notes')
+    + pubCard('clock', 'Tool', 'Timer & stopwatch', 'Countdown with presets, plus a stopwatch with laps.', '/timer')
+    + pubCard('target', 'Focus', 'Focus timer', 'Study sessions with breaks and a task list — the pattern from the study skills guide.', '/focus')
+    + pubCard('key', 'Account', 'Account tools', 'Username, password, recovery email and session controls — what exists and where.', '/account-tools')
+    + pubCard('wrench', 'All-in-one', 'Tools page', 'The in-app tools page: solver, flashcards, grade calculator and more.', '/tools')
+    + '</div>';
+  return pubPage({ path: '/productivity', title: 'Productivity hub — 6ixNetworks', desc: 'The 6ixNetworks productivity hub: calculator, unit converter, text tools, notes, timer, focus timer and account tools — free, in your browser, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity']], body });
+}
+function calculatorPage() {
+  const btns = ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=', '⌫'];
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Calculator</h1>'
+    + '<p class="pub-lede">A proper calculator: brackets, decimals, percentages and full keyboard support. It calculates locally in your browser.</p>'
+    + '<div class="pub-app" style="max-width:430px"><div class="pub-disp"><span class="sub" id="calcHist">&nbsp;</span><span id="calcDisp">0</span></div>'
+    + '<div class="pub-kbd-grid">' + btns.map((b) => '<button type="button" data-k="' + b + '"' + (b === '=' ? ' class="eq"' : ('/*-+%()'.indexOf(b) > -1 ? ' class="op"' : '')) + '>' + b + '</button>').join('') + '</div>'
+    + '<p style="color:#8A8D9C;font-size:13px;margin:12px 0 0">Keyboard: digits, + − * / % ( ) . Enter for =, Backspace to delete, Esc to clear. % works as remainder after an operator, or as percent of the previous value in an expression like 50%.</p></div>'
+    + '<div class="pub-note" style="max-width:430px">Need worked steps instead of just an answer? The <a href="/tools">tools page solver</a> shows its working, and <a href="/homework-help">homework help</a> explains the method.</div>'
+    + '<script>'
+    + 'function calcTokenize(s){var out=[],i=0,n;while(i<s.length){var c=s.charAt(i);if(c===" "){i++;continue;}'
+    + 'if("+-*/%()".indexOf(c)>-1){out.push(c);i++;continue;}'
+    + 'if((c>="0"&&c<="9")||c==="."){n="";while(i<s.length&&((s.charAt(i)>="0"&&s.charAt(i)<="9")||s.charAt(i)===".")){n+=s.charAt(i);i++;}if((n.match(/\\./g)||[]).length>1)throw new Error("bad number");out.push(parseFloat(n));continue;}'
+    + 'throw new Error("bad char");}return out;}'
+    + 'function calcEval(s){var toks=calcTokenize(String(s));if(!toks.length)throw new Error("empty");'
+    + 'var prec={"+":1,"-":1,"*":2,"/":2,"%":2},out=[],ops=[],i,t;'
+    + 'var prev=null;'
+    + 'for(i=0;i<toks.length;i++){t=toks[i];'
+    + 'if(typeof t==="number"){out.push(t);prev=t;continue;}'
+    + 'if(t==="("){ops.push(t);prev=t;continue;}'
+    + 'if(t===")"){var found=false;while(ops.length){var o=ops.pop();if(o==="("){found=true;break;}out.push(o);}if(!found)throw new Error("brackets");prev=t;continue;}'
+    + 'if((t==="-"||t==="+")&&(prev===null||prev==="("||typeof prec[prev]!=="undefined")){if(t==="-")out.push(0),ops.push("-");prev=t;continue;}'
+    + 'while(ops.length&&ops[ops.length-1]!=="("&&prec[ops[ops.length-1]]>=prec[t])out.push(ops.pop());'
+    + 'ops.push(t);prev=t;}'
+    + 'while(ops.length){var o2=ops.pop();if(o2==="(")throw new Error("brackets");out.push(o2);}'
+    + 'var st=[];for(i=0;i<out.length;i++){t=out[i];if(typeof t==="number"){st.push(t);continue;}'
+    + 'if(st.length<2)throw new Error("syntax");var b=st.pop(),a=st.pop();'
+    + 'if(t==="+")st.push(a+b);else if(t==="-")st.push(a-b);else if(t==="*")st.push(a*b);else if(t==="/"){if(b===0)throw new Error("divide by zero");st.push(a/b);}else if(t==="%"){if(b===0)throw new Error("divide by zero");st.push(a%b);}}'
+    + 'if(st.length!==1)throw new Error("syntax");var r=st[0];if(!isFinite(r))throw new Error("overflow");return Math.round(r*1e10)/1e10;}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("calcDisp")){'
+    + 'var disp=document.getElementById("calcDisp"),hist=document.getElementById("calcHist"),expr="",fresh=false;'
+    + 'function show(){disp.textContent=expr||"0";}'
+    + 'function press(k){if(k==="C"){expr="";hist.innerHTML="&nbsp;";show();return;}'
+    + 'if(k==="⌫"){expr=expr.slice(0,-1);show();return;}'
+    + 'if(k==="="){if(!expr)return;try{var r=calcEval(expr);hist.textContent=expr+" =";expr=String(r);fresh=true;}catch(e){hist.textContent="Error: "+e.message;expr="";}show();return;}'
+    + 'if(fresh&&"0123456789.(".indexOf(k)>-1)expr="";fresh=false;expr+=k;show();}'
+    + 'var bs=document.querySelectorAll("[data-k]");for(var i=0;i<bs.length;i++){bs[i].addEventListener("click",function(){press(this.getAttribute("data-k"));});}'
+    + 'document.addEventListener("keydown",function(e){var k=e.key;if("0123456789.+-*/%()".indexOf(k)>-1){press(k);e.preventDefault();}else if(k==="Enter"||k==="="){press("=");e.preventDefault();}else if(k==="Backspace"){press("⌫");}else if(k==="Escape"){press("C");}});'
+    + '}'
+    + '</' + 'script>';
+  return pubPage({ path: '/calculator', title: 'Calculator — 6ixNetworks', desc: 'A free online calculator from 6ixNetworks with brackets, decimals, percentages, history and full keyboard support. Runs locally in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Calculator', '/calculator']], body });
+}
+function converterPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Unit converter</h1>'
+    + '<p class="pub-lede">Convert between units in seven categories. Every conversion goes through a checked base-unit formula — temperature uses its own exact formulas.</p>'
+    + '<div class="pub-app" style="max-width:560px">'
+    + '<div class="pub-chips" id="convCats" role="group" aria-label="Category"></div>'
+    + '<div class="pub-field"><label for="convVal">Value</label><input class="pub-input" id="convVal" type="number" inputmode="decimal" value="1"></div>'
+    + '<div class="pub-row"><div class="pub-field"><label for="convFrom">From</label><select class="pub-select" id="convFrom"></select></div>'
+    + '<div class="pub-field"><label for="convTo">To</label><select class="pub-select" id="convTo"></select></div></div>'
+    + '<button class="pub-btn ghost" id="convSwap" type="button">Swap units</button>'
+    + '<div class="pub-disp" style="margin-top:14px;text-align:left"><span class="sub" id="convEq">&nbsp;</span><span id="convOut">—</span></div>'
+    + '</div>'
+    + '<script>'
+    + 'var CONV={'
+    + 'length:{label:"Length",base:"metre",units:{millimetre:0.001,centimetre:0.01,metre:1,kilometre:1000,inch:0.0254,foot:0.3048,yard:0.9144,mile:1609.344}},'
+    + 'weight:{label:"Weight",base:"kilogram",units:{gram:0.001,kilogram:1,tonne:1000,ounce:0.028349523125,pound:0.45359237,stone:6.35029318}},'
+    + 'temperature:{label:"Temperature",temp:true,units:{celsius:1,fahrenheit:1,kelvin:1}},'
+    + 'time:{label:"Time",base:"second",units:{second:1,minute:60,hour:3600,day:86400,week:604800}},'
+    + 'speed:{label:"Speed",base:"m/s",units:{"m/s":1,"km/h":0.277777777777778,"mph":0.44704,knot:0.514444444444444}},'
+    + 'data:{label:"Data storage",base:"byte",units:{byte:1,kilobyte:1000,megabyte:1000000,gigabyte:1000000000,terabyte:1000000000000,kibibyte:1024,mebibyte:1048576,gibibyte:1073741824}},'
+    + 'volume:{label:"Volume",base:"litre",units:{millilitre:0.001,litre:1,"cubic metre":1000,"US gallon":3.785411784,"US cup":0.2365882365,"fluid ounce":0.0295735295625}}'
+    + '};'
+    + 'function convToC(v,u){if(u==="celsius")return v;if(u==="fahrenheit")return (v-32)*5/9;return v-273.15;}'
+    + 'function convFromC(v,u){if(u==="celsius")return v;if(u==="fahrenheit")return v*9/5+32;return v+273.15;}'
+    + 'function convCompute(cat,from,to,v){var c=CONV[cat];if(!c)throw new Error("category");if(c.temp)return convFromC(convToC(v,from),to);var f1=c.units[from],f2=c.units[to];if(!f1||!f2)throw new Error("unit");return v*f1/f2;}'
+    + 'function convFmt(n){if(!isFinite(n))return "—";var a=Math.abs(n);if(a!==0&&(a>=1e12||a<1e-6))return n.toExponential(5);return String(Math.round(n*1e8)/1e8);}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("convVal")){'
+    + 'var cat="length",catsEl=document.getElementById("convCats"),valEl=document.getElementById("convVal"),fromEl=document.getElementById("convFrom"),toEl=document.getElementById("convTo"),outEl=document.getElementById("convOut"),eqEl=document.getElementById("convEq");'
+    + 'function fillUnits(){var us=Object.keys(CONV[cat].units);fromEl.innerHTML="";toEl.innerHTML="";us.forEach(function(u,i){var o1=document.createElement("option");o1.value=u;o1.textContent=u;fromEl.appendChild(o1);var o2=document.createElement("option");o2.value=u;o2.textContent=u;toEl.appendChild(o2);});fromEl.selectedIndex=0;toEl.selectedIndex=us.length>1?1:0;}'
+    + 'function paintCats(){catsEl.innerHTML="";Object.keys(CONV).forEach(function(k){var b=document.createElement("button");b.type="button";b.className="pub-chip";b.textContent=CONV[k].label;b.setAttribute("aria-pressed",k===cat?"true":"false");b.addEventListener("click",function(){cat=k;paintCats();fillUnits();go();});catsEl.appendChild(b);});}'
+    + 'function go(){var v=parseFloat(valEl.value);if(isNaN(v)){outEl.textContent="—";eqEl.innerHTML="&nbsp;";return;}try{var r=convCompute(cat,fromEl.value,toEl.value,v);outEl.textContent=convFmt(r)+" "+toEl.value;eqEl.textContent=valEl.value+" "+fromEl.value+" =";}catch(e){outEl.textContent="—";}}'
+    + 'valEl.addEventListener("input",go);fromEl.addEventListener("change",go);toEl.addEventListener("change",go);'
+    + 'document.getElementById("convSwap").addEventListener("click",function(){var t=fromEl.value;fromEl.value=toEl.value;toEl.value=t;go();});'
+    + 'paintCats();fillUnits();go();}'
+    + '</' + 'script>';
+  return pubPage({ path: '/converter', title: 'Unit converter — 6ixNetworks', desc: 'Free unit converter from 6ixNetworks: length, weight, temperature, time, speed, data storage and volume, using checked base-unit formulas.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Unit converter', '/converter']], body });
+}
+function timerPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Timer & stopwatch</h1>'
+    + '<p class="pub-lede">A countdown timer with presets and a stopwatch with laps. Both keep running on this page — no account, no app.</p>'
+    + '<div class="pub-app" style="max-width:520px"><h2 style="margin:0 0 4px;font-size:18px">Countdown</h2>'
+    + '<div class="pub-big-time" id="tmDisp">05:00</div>'
+    + '<div class="pub-chips" id="tmPresets"></div>'
+    + '<div class="pub-row"><div class="pub-field"><label for="tmMin">Minutes</label><input class="pub-input" id="tmMin" type="number" min="0" max="999" value="5"></div><div class="pub-field"><label for="tmSec">Seconds</label><input class="pub-input" id="tmSec" type="number" min="0" max="59" value="0"></div></div>'
+    + '<div class="pub-cta"><button class="pub-btn" id="tmStart" type="button">Start</button><button class="pub-btn ghost" id="tmPause" type="button">Pause</button><button class="pub-btn ghost" id="tmReset" type="button">Reset</button></div>'
+    + '<p id="tmMsg" style="color:#B7AAFF;min-height:24px;margin:6px 0 0" aria-live="polite"></p></div>'
+    + '<div class="pub-app" style="max-width:520px"><h2 style="margin:0 0 4px;font-size:18px">Stopwatch</h2>'
+    + '<div class="pub-big-time" id="swDisp">00:00.0</div>'
+    + '<div class="pub-cta"><button class="pub-btn" id="swStart" type="button">Start</button><button class="pub-btn ghost" id="swLap" type="button">Lap</button><button class="pub-btn ghost" id="swReset" type="button">Reset</button></div>'
+    + '<div id="swLaps" style="margin-top:8px"></div></div>'
+    + '<script>'
+    + 'function fmtDur(ms){ms=Math.max(0,Math.round(ms));var s=Math.floor(ms/1000),m=Math.floor(s/60),ss=s%60;var t=(m<10?"0":"")+m+":"+(ss<10?"0":"")+ss;if(ms<3600000)t+="."+Math.floor((ms%1000)/100);return t;}'
+    + 'function fmtClock(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),s=sec%60;if(m>=60){var h=Math.floor(m/60);m=m%60;return h+":"+(m<10?"0":"")+m+":"+(s<10?"0":"")+s;}return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("tmDisp")){'
+    + 'var tmDisp=document.getElementById("tmDisp"),tmMsg=document.getElementById("tmMsg"),remain=300,endAt=0,tick=null;'
+    + 'function tmShow(){tmDisp.textContent=fmtClock(remain);}'
+    + 'function tmStop(){if(tick){clearInterval(tick);tick=null;}}'
+    + 'function tmSet(){var m=parseInt(document.getElementById("tmMin").value,10)||0,s=parseInt(document.getElementById("tmSec").value,10)||0;remain=Math.max(0,m*60+s);tmShow();}'
+    + '[1,5,10,15,25,30].forEach(function(p){var b=document.createElement("button");b.type="button";b.className="pub-chip";b.textContent=p+" min";b.addEventListener("click",function(){tmStop();document.getElementById("tmStart").textContent="Start";document.getElementById("tmMin").value=p;document.getElementById("tmSec").value=0;tmMsg.textContent="";tmSet();});document.getElementById("tmPresets").appendChild(b);});'
+    + 'document.getElementById("tmMin").addEventListener("input",function(){tmStop();tmSet();});document.getElementById("tmSec").addEventListener("input",function(){tmStop();tmSet();});'
+    + 'document.getElementById("tmStart").addEventListener("click",function(){if(tick)return;if(remain<=0)tmSet();if(remain<=0)return;endAt=Date.now()+remain*1000;tmMsg.textContent="";this.textContent="Running…";tick=setInterval(function(){remain=Math.max(0,(endAt-Date.now())/1000);tmShow();if(remain<=0){tmStop();document.getElementById("tmStart").textContent="Start";tmMsg.textContent="Time\'s up.";try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}}},200);});'
+    + 'document.getElementById("tmPause").addEventListener("click",function(){if(!tick)return;tmStop();remain=Math.max(0,(endAt-Date.now())/1000);document.getElementById("tmStart").textContent="Resume";tmShow();});'
+    + 'document.getElementById("tmReset").addEventListener("click",function(){tmStop();document.getElementById("tmStart").textContent="Start";tmMsg.textContent="";tmSet();});'
+    + 'tmSet();'
+    + 'var swDisp=document.getElementById("swDisp"),swLaps=document.getElementById("swLaps"),swStart=0,swElapsed=0,swTick=null,swN=0;'
+    + 'function swShow(){swDisp.textContent=fmtDur(swElapsed+(swTick?Date.now()-swStart:0));}'
+    + 'document.getElementById("swStart").addEventListener("click",function(){if(swTick){clearInterval(swTick);swTick=null;swElapsed+=Date.now()-swStart;this.textContent="Resume";swShow();return;}swStart=Date.now();this.textContent="Pause";var self=this;swTick=setInterval(swShow,47);});'
+    + 'document.getElementById("swLap").addEventListener("click",function(){if(!swTick&&swElapsed===0)return;swN++;var d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #22232f";d.innerHTML="<span>Lap "+swN+"</span><b>"+fmtDur(swElapsed+(swTick?Date.now()-swStart:0))+"</b>";swLaps.prepend(d);});'
+    + 'document.getElementById("swReset").addEventListener("click",function(){if(swTick){clearInterval(swTick);swTick=null;}swElapsed=0;swN=0;swLaps.innerHTML="";document.getElementById("swStart").textContent="Start";swShow();});'
+    + 'swShow();}'
+    + '</' + 'script>';
+  return pubPage({ path: '/timer', title: 'Timer & stopwatch — 6ixNetworks', desc: 'A free countdown timer with presets and a stopwatch with laps from 6ixNetworks. Works on phone and desktop, no account needed.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Timer', '/timer']], body });
+}
+function textToolsPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Text tools</h1>'
+    + '<p class="pub-lede">Count words, characters and lines, estimate reading time, convert case and clean up messy text. Everything happens in your browser — your text is never sent anywhere.</p>'
+    + '<div class="pub-app"><div class="pub-field"><label for="ttIn">Your text</label><textarea class="pub-input" id="ttIn" rows="9" placeholder="Paste or type text here…"></textarea></div>'
+    + '<div class="pub-stat" id="ttStats"></div>'
+    + '<div class="pub-chips" id="ttBtns"></div>'
+    + '<div class="pub-field"><label for="ttOut">Result</label><textarea class="pub-input" id="ttOut" rows="7" readonly placeholder="Transformed text appears here…"></textarea></div>'
+    + '<button class="pub-btn ghost" id="ttCopy" type="button">Copy result</button> <span id="ttMsg" style="color:#B7AAFF"></span></div>'
+    + '<script>'
+    + 'function textStats(t){t=String(t||"");var words=t.trim()?t.trim().split(/\\s+/).length:0;var lines=t?t.split("\\n").length:0;var sents=(t.match(/[.!?]+(\\s|$)/g)||[]).length;var longest=0;t.split(/\\s+/).forEach(function(w){if(w.length>longest)longest=w.length;});'
+    + 'return {words:words,chars:t.length,charsNoSpaces:t.replace(/\\s/g,"").length,lines:lines,sentences:sents,readingMin:words?Math.max(1,Math.round(words/200)):0,longest:longest};}'
+    + 'function dedupeLines(t){var seen={},out=[];String(t||"").split("\\n").forEach(function(l){var k=l.trim();if(!seen[k]){seen[k]=1;out.push(l);}});return out.join("\\n");}'
+    + 'function trimLines(t){return String(t||"").split("\\n").map(function(l){return l.replace(/\\s+$/,"");}).join("\\n").replace(/\\n{3,}/g,"\\n\\n");}'
+    + 'function toTitleCase(t){return String(t||"").toLowerCase().replace(/(^|\\s)([a-z])/g,function(m,sp,c){return sp+c.toUpperCase();});}'
+    + 'function toSentenceCase(t){return String(t||"").toLowerCase().replace(/(^\\s*[a-z])|([.!?]\\s*[a-z])/g,function(m){return m.toUpperCase();});}'
+    + 'function sortLines(t){return String(t||"").split("\\n").sort().join("\\n");}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("ttIn")){'
+    + 'var inp=document.getElementById("ttIn"),out=document.getElementById("ttOut"),stats=document.getElementById("ttStats");'
+    + 'function paint(){var s=textStats(inp.value);stats.innerHTML=[["Words",s.words],["Characters",s.chars],["No spaces",s.charsNoSpaces],["Lines",s.lines],["Sentences",s.sentences],["Reading time",s.readingMin+" min"]].map(function(x){return "<div><b>"+x[1]+"</b><span>"+x[0]+"</span></div>";}).join("");}'
+    + 'inp.addEventListener("input",paint);paint();'
+    + 'var acts=[["UPPERCASE",function(t){return t.toUpperCase();}],["lowercase",function(t){return t.toLowerCase();}],["Title Case",toTitleCase],["Sentence case",toSentenceCase],["Remove duplicate lines",dedupeLines],["Trim & tidy lines",trimLines],["Sort lines A–Z",sortLines]];'
+    + 'var wrap=document.getElementById("ttBtns");acts.forEach(function(a){var b=document.createElement("button");b.type="button";b.className="pub-chip";b.textContent=a[0];b.addEventListener("click",function(){out.value=a[1](inp.value);document.getElementById("ttMsg").textContent="";});wrap.appendChild(b);});'
+    + 'document.getElementById("ttCopy").addEventListener("click",function(){if(!out.value)return;out.select();try{navigator.clipboard.writeText(out.value);document.getElementById("ttMsg").textContent="Copied.";}catch(e){document.execCommand("copy");document.getElementById("ttMsg").textContent="Copied.";}});'
+    + '}'
+    + '</' + 'script>';
+  return pubPage({ path: '/text-tools', title: 'Text tools — 6ixNetworks', desc: 'Free text tools from 6ixNetworks: word counter, character counter, reading time, case conversion, duplicate line removal and line cleanup — all in your browser.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Text tools', '/text-tools']], body });
+}
+function notesPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Notes</h1>'
+    + '<p class="pub-lede">Quick notes that live in this browser, on this device. They are never sent to the 6ixNetworks server — which also means they do not sync, and clearing your browser data deletes them.</p>'
+    + '<div class="pub-searchbox"><input class="pub-input" id="ntQ" type="search" placeholder="Search your notes…" aria-label="Search notes"><button class="pub-btn" id="ntNew" type="button">New note</button></div>'
+    + '<div id="ntList"></div>'
+    + '<div class="pub-app" id="ntEditor" style="display:none"><div class="pub-field"><label for="ntTitle">Title</label><input class="pub-input" id="ntTitle" type="text" placeholder="Note title"></div>'
+    + '<div class="pub-field"><label for="ntBody">Note</label><textarea class="pub-input" id="ntBody" rows="8" placeholder="Write…"></textarea></div>'
+    + '<div class="pub-cta"><button class="pub-btn" id="ntSave" type="button">Save note</button><button class="pub-btn ghost" id="ntDelete" type="button">Delete</button><button class="pub-btn ghost" id="ntCancel" type="button">Close</button></div>'
+    + '<p id="ntMsg" style="color:#B7AAFF;min-height:22px;margin:4px 0 0" aria-live="polite"></p></div>'
+    + '<script>'
+    + 'function notesFilter(notes,q){q=String(q||"").trim().toLowerCase();if(!q)return notes;return notes.filter(function(n){return (n.title+" "+n.body).toLowerCase().indexOf(q)>-1;});}'
+    + 'function notesLoad(){try{var raw=localStorage.getItem("gx_pub_notes");var arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr:[];}catch(e){return[];}}'
+    + 'function notesSaveAll(notes){try{localStorage.setItem("gx_pub_notes",JSON.stringify(notes));return true;}catch(e){return false;}}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("ntList")){'
+    + 'var listEl=document.getElementById("ntList"),edEl=document.getElementById("ntEditor"),curId=null;'
+    + 'function escT(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
+    + 'function paint(){var notes=notesLoad();var q=document.getElementById("ntQ").value;var show=notesFilter(notes,q);'
+    + 'if(!notes.length){listEl.innerHTML="<div class=\\"pub-empty\\">No notes yet. Hit <b>New note</b> — it saves to this browser only.</div>";return;}'
+    + 'if(!show.length){listEl.innerHTML="<div class=\\"pub-empty\\">No notes match that search.</div>";return;}'
+    + 'listEl.innerHTML="<div class=\\"pub-list\\">"+show.map(function(n){return "<a href=\\"#\\" data-id=\\""+n.id+"\\"><span class=\\"lt\\">"+escT(n.title||"Untitled")+"</span><span class=\\"ld\\">"+escT(n.body.slice(0,80))+"</span><span class=\\"lm\\">"+new Date(n.ts).toLocaleDateString()+"</span></a>";}).join("")+"</div>";'
+    + 'var links=listEl.querySelectorAll("a[data-id]");for(var i=0;i<links.length;i++){links[i].addEventListener("click",function(ev){ev.preventDefault();openNote(this.getAttribute("data-id"));});}}'
+    + 'function openNote(id){var notes=notesLoad();var n=null;for(var i=0;i<notes.length;i++)if(String(notes[i].id)===String(id))n=notes[i];if(!n)return;curId=n.id;document.getElementById("ntTitle").value=n.title;document.getElementById("ntBody").value=n.body;edEl.style.display="";document.getElementById("ntMsg").textContent="";edEl.scrollIntoView({behavior:"smooth",block:"start"});}'
+    + 'document.getElementById("ntNew").addEventListener("click",function(){curId=null;document.getElementById("ntTitle").value="";document.getElementById("ntBody").value="";edEl.style.display="";document.getElementById("ntMsg").textContent="";document.getElementById("ntTitle").focus();});'
+    + 'document.getElementById("ntSave").addEventListener("click",function(){var title=document.getElementById("ntTitle").value.trim(),bodyTxt=document.getElementById("ntBody").value;if(!title&&!bodyTxt){document.getElementById("ntMsg").textContent="Write something first.";return;}var notes=notesLoad();if(curId){for(var i=0;i<notes.length;i++)if(String(notes[i].id)===String(curId)){notes[i].title=title;notes[i].body=bodyTxt;notes[i].ts=Date.now();}}else{curId=Date.now();notes.unshift({id:curId,title:title,body:bodyTxt,ts:Date.now()});}document.getElementById("ntMsg").textContent=notesSaveAll(notes)?"Saved in this browser.":"Could not save — browser storage is unavailable.";paint();});'
+    + 'document.getElementById("ntDelete").addEventListener("click",function(){if(!curId){edEl.style.display="none";return;}var notes=notesLoad().filter(function(n){return String(n.id)!==String(curId);});notesSaveAll(notes);curId=null;edEl.style.display="none";paint();});'
+    + 'document.getElementById("ntCancel").addEventListener("click",function(){edEl.style.display="none";});'
+    + 'document.getElementById("ntQ").addEventListener("input",paint);'
+    + 'paint();}'
+    + '</' + 'script>';
+  return pubPage({ path: '/notes', title: 'Notes — 6ixNetworks', desc: 'Simple notes from 6ixNetworks, stored only in your own browser on your own device — never sent to the server. Create, edit, search and delete multiple notes.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Notes', '/notes']], body });
+}
+function focusPage() {
+  const body = '<p class="pub-kicker">Learning</p><h1 class="pub-h1">Focus timer</h1>'
+    + '<p class="pub-lede">Study in focused blocks with real breaks — the pattern the <a href="/learn/guides/study-skills-that-work">study skills guide</a> recommends. Add tasks, start a session, and let the timer keep you honest.</p>'
+    + '<div class="pub-app" style="max-width:520px"><div style="text-align:center;color:#B7AAFF;font-weight:750" id="fcPhase">Ready when you are</div>'
+    + '<div class="pub-big-time" id="fcDisp">25:00</div>'
+    + '<div class="pub-chips" id="fcPresets" style="justify-content:center"></div>'
+    + '<div class="pub-cta" style="justify-content:center"><button class="pub-btn" id="fcStart" type="button">Start focus</button><button class="pub-btn ghost" id="fcPause" type="button">Pause</button><button class="pub-btn ghost" id="fcReset" type="button">Reset</button></div>'
+    + '<div class="pub-stat" style="justify-content:center"><div><b id="fcToday">0</b><span>sessions today</span></div><div><b id="fcCycles">0</b><span>completed this visit</span></div></div></div>'
+    + '<div class="pub-app" style="max-width:520px"><h2 style="margin:0 0 10px;font-size:18px">Session tasks</h2>'
+    + '<div class="pub-searchbox" style="margin:0 0 10px"><input class="pub-input" id="fcTaskIn" type="text" placeholder="Add a task for this session…" aria-label="Add a task"><button class="pub-btn" id="fcTaskAdd" type="button">Add</button></div>'
+    + '<div id="fcTasks"></div></div>'
+    + '<div class="pub-note" style="max-width:520px">Prefer ambient sound and a fuller study environment? The <a href="/space">study space</a> wraps a timer, tasks and notes in a calmer in-app page. Tasks here are saved in this browser only.</div>'
+    + '<script>'
+    + 'function focusFmt(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),s=sec%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}'
+    + 'function focusTodayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}'
+    + 'if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("fcDisp")){'
+    + 'var disp=document.getElementById("fcDisp"),phaseEl=document.getElementById("fcPhase"),workMin=25,breakMin=5,mode="work",remain=workMin*60,endAt=0,tick=null,cycles=0;'
+    + 'function todayCount(){try{var raw=localStorage.getItem("gx_pub_focus_log");var o=raw?JSON.parse(raw):null;return (o&&o.day===focusTodayKey())?o.count:0;}catch(e){return 0;}}'
+    + 'function bumpToday(){try{var c=todayCount()+1;localStorage.setItem("gx_pub_focus_log",JSON.stringify({day:focusTodayKey(),count:c}));}catch(e){}document.getElementById("fcToday").textContent=todayCount();}'
+    + 'function show(){disp.textContent=focusFmt(remain);phaseEl.textContent=mode==="work"?"Focus session":"Break — step away from the desk";document.getElementById("fcCycles").textContent=cycles;}'
+    + 'function stop(){if(tick){clearInterval(tick);tick=null;}}'
+    + 'function finishPhase(){stop();document.getElementById("fcStart").textContent="Start";try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}'
+    + 'if(mode==="work"){cycles++;bumpToday();mode="break";remain=breakMin*60;}else{mode="work";remain=workMin*60;}show();}'
+    + '[[25,5],[15,3],[50,10],[5,1]].forEach(function(p){var b=document.createElement("button");b.type="button";b.className="pub-chip";b.textContent=p[0]+" / "+p[1];b.setAttribute("aria-pressed",p[0]===workMin?"true":"false");b.addEventListener("click",function(){stop();workMin=p[0];breakMin=p[1];mode="work";remain=workMin*60;document.getElementById("fcStart").textContent="Start focus";var bs=document.querySelectorAll("#fcPresets .pub-chip");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");show();});document.getElementById("fcPresets").appendChild(b);});'
+    + 'document.getElementById("fcStart").addEventListener("click",function(){if(tick)return;endAt=Date.now()+remain*1000;this.textContent="Running…";var self=this;tick=setInterval(function(){remain=Math.max(0,(endAt-Date.now())/1000);show();if(remain<=0)finishPhase();},200);});'
+    + 'document.getElementById("fcPause").addEventListener("click",function(){if(!tick)return;stop();remain=Math.max(0,(endAt-Date.now())/1000);document.getElementById("fcStart").textContent="Resume";show();});'
+    + 'document.getElementById("fcReset").addEventListener("click",function(){stop();mode="work";remain=workMin*60;document.getElementById("fcStart").textContent="Start focus";show();});'
+    + 'document.getElementById("fcToday").textContent=todayCount();show();'
+    + 'var tasksEl=document.getElementById("fcTasks");'
+    + 'function loadTasks(){try{var raw=localStorage.getItem("gx_pub_focus_tasks");var a=raw?JSON.parse(raw):[];return Array.isArray(a)?a:[];}catch(e){return[];}}'
+    + 'function saveTasks(a){try{localStorage.setItem("gx_pub_focus_tasks",JSON.stringify(a));}catch(e){}}'
+    + 'function escT(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
+    + 'function paintTasks(){var a=loadTasks();if(!a.length){tasksEl.innerHTML="<div class=\\"pub-empty\\">No tasks yet. Add the one thing this session is for.</div>";return;}'
+    + 'tasksEl.innerHTML=a.map(function(t,i){return "<div style=\\"display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #22232f\\"><input type=\\"checkbox\\" data-i=\\""+i+"\\" "+(t.done?"checked":"")+" style=\\"width:22px;height:22px;flex:none\\"><span style=\\"flex:1;"+(t.done?"text-decoration:line-through;color:#8A8D9C":"")+"\\">"+escT(t.text)+"</span><button type=\\"button\\" class=\\"pub-chip\\" data-del=\\""+i+"\\" style=\\"min-height:36px;padding:5px 12px\\">Remove</button></div>";}).join("");'
+    + 'var cbs=tasksEl.querySelectorAll("input[type=checkbox]");for(var i=0;i<cbs.length;i++)cbs[i].addEventListener("change",function(){var a=loadTasks();a[Number(this.getAttribute("data-i"))].done=this.checked;saveTasks(a);paintTasks();});'
+    + 'var dels=tasksEl.querySelectorAll("[data-del]");for(var j=0;j<dels.length;j++)dels[j].addEventListener("click",function(){var a=loadTasks();a.splice(Number(this.getAttribute("data-del")),1);saveTasks(a);paintTasks();});}'
+    + 'function addTask(){var inp=document.getElementById("fcTaskIn");var v=inp.value.trim();if(!v)return;var a=loadTasks();a.push({text:v,done:false});saveTasks(a);inp.value="";paintTasks();}'
+    + 'document.getElementById("fcTaskAdd").addEventListener("click",addTask);'
+    + 'document.getElementById("fcTaskIn").addEventListener("keydown",function(e){if(e.key==="Enter")addTask();});'
+    + 'paintTasks();}'
+    + '</' + 'script>';
+  return pubPage({ path: '/focus', title: 'Focus timer — 6ixNetworks', desc: 'A free focus timer from 6ixNetworks: timed study sessions with breaks, preset lengths and a session task list. Built on the pattern study research supports.', nav: '/learn', crumbs: [['Home', '/'], ['Learning', '/learn'], ['Focus timer', '/focus']], body });
+}
+function accountToolsPage() {
+  const body = '<p class="pub-kicker">Productivity</p><h1 class="pub-h1">Account tools</h1>'
+    + '<p class="pub-lede">What account controls actually exist on 6ixNetworks, and where to find them. No fake security features — if something is not listed here, the site does not do it.</p>'
+    + '<div class="pub-prose"><h2>Your account page</h2><p>Your <a href="/account">account page</a> is where you change your username (subject to availability), update your profile and manage your stuff. You need to be signed in.</p>'
+    + '<h2>Password and recovery</h2><p>Passwords are stored as salted hashes — never in plain text. If you added a recovery email when you signed up, the login page can email you a password reset link. If you did not add one, a forgotten password cannot be recovered — that is stated plainly on the <a href="/privacy">privacy page</a> too.</p>'
+    + '<h2>Sessions</h2><p>Signing in creates a session that lasts up to 30 days. Signing out ends your current session. If your account is ever misused, the site owner can force-logout every session on an account — ask via the <a href="/contact">contact options</a>.</p>'
+    + '<h2>Make a strong password</h2><p>The <a href="/tools">tools page</a> includes a password generator. A long random password you do not reuse anywhere else beats a clever one you use on five sites.</p>'
+    + '<h2>Customise</h2><p>The <a href="/customize">customise page</a> controls your theme and appearance settings across the site.</p></div>';
+  return pubPage({ path: '/account-tools', title: 'Account tools — 6ixNetworks', desc: 'The account tools that actually exist on 6ixNetworks: username changes, salted-hash passwords, recovery email and reset links, sessions and customisation.', nav: '/productivity', crumbs: [['Home', '/'], ['Productivity', '/productivity'], ['Account tools', '/account-tools']], body });
+}
+
+
+// ---- Stage 5: games and entertainment ---------------------------------------
+function gamesCategoriesPage() {
+  const body = '<p class="pub-kicker">Games</p><h1 class="pub-h1">Game categories</h1>'
+    + '<p class="pub-lede">The live catalog, grouped by its own categories. If a category is not listed, there are no games in it right now — this page is generated from the catalog itself, so it cannot drift out of date.</p>'
+    + '<div id="gcRoot"><div class="pub-empty">Loading the catalog…</div></div>'
+    + '<script>'
+    + 'function gcHref(u){u=String(u||"");if(!u)return "/gs";if(u.charAt(0)==="/")return u;return "/play?u="+encodeURIComponent(u);}'
+    + 'function gcEsc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
+    + 'fetch("/api/games").then(function(r){return r.json();}).then(function(j){var games=Array.isArray(j)?j:[];var root=document.getElementById("gcRoot");'
+    + 'if(!games.length){root.innerHTML="<div class=\\"pub-empty\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";return;}'
+    + 'var byCat={};games.forEach(function(g){var c=g.c||"Arcade";(byCat[c]=byCat[c]||[]).push(g);});'
+    + 'var cats=Object.keys(byCat).sort(function(a,b){return byCat[b].length-byCat[a].length;});'
+    + 'root.innerHTML=cats.map(function(c){return "<h2 class=\\"pub-sec-h\\">"+gcEsc(c)+" <span style=\\"color:#777B8D;font-size:14px;font-weight:650\\">"+byCat[c].length+" games</span></h2><div class=\\"pub-grid\\">"+byCat[c].slice(0,12).map(function(g){return "<a class=\\"pub-card\\" href=\\""+gcHref(g.u)+"\\"><h3>"+gcEsc(g.t)+"</h3><p>"+gcEsc(c)+"</p></a>";}).join("")+"</div>"+(byCat[c].length>12?"<p><a href=\\"/gs\\">See all "+byCat[c].length+" in the games page</a></p>":"");}).join("");'
+    + '}).catch(function(){document.getElementById("gcRoot").innerHTML="<div class=\\"pub-empty\\">The catalog did not load — open the <a href=\\"/gs\\">games page</a> directly.</div>";});'
+    + '</' + 'script>';
+  return pubPage({ path: '/games/categories', title: 'Game categories — 6ixNetworks', desc: 'Browse the 6ixNetworks game catalog by category — generated live from the catalog itself, so every category shown has real games in it.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Categories', '/games/categories']], body });
+}
+function gamesRequestsPage() {
+  const body = '<p class="pub-kicker">Games</p><h1 class="pub-h1">Game requests</h1>'
+    + '<p class="pub-lede">Games people have asked for, pulled live from the request system. Want one added, or want to vote? The requests page is where requests and votes actually happen — this page is the public board.</p>'
+    + '<div class="pub-cta"><a class="pub-btn" href="/requests">Request or vote on the requests page</a></div>'
+    + '<div id="grRoot"><div class="pub-empty">Loading requests…</div></div>'
+    + '<div class="pub-prose"><h2>Submission rules</h2><ul><li>One game per request — check the board first to avoid duplicates.</li><li>Games must be playable in a browser. Full commercial games that would need to be copied or re-hosted cannot be added.</li><li>Requests with working links get reviewed fastest.</li><li>Spam requests are removed by moderators.</li></ul></div>'
+    + '<script>'
+    + 'function grEsc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
+    + 'fetch("/api/requests").then(function(r){return r.json();}).then(function(j){var list=Array.isArray(j)?j:((j&&j.requests)||[]);var root=document.getElementById("grRoot");'
+    + 'if(!list.length){root.innerHTML="<div class=\\"pub-empty\\">No open requests right now — be the first on the <a href=\\"/requests\\">requests page</a>.</div>";return;}'
+    + 'root.innerHTML="<div class=\\"pub-list\\">"+list.slice(0,40).map(function(g){var name=g.name||g.t||"Game";var votes=Array.isArray(g.voters)?g.voters.length:(g.votes||g.v||0);var by=g.by||"";return "<a href=\\"/requests\\"><span class=\\"lt\\">"+grEsc(name)+"</span><span class=\\"ld\\">"+(by?"requested by "+grEsc(by):"")+"</span><span class=\\"lm\\">"+votes+" votes</span></a>";}).join("")+"</div>";'
+    + '}).catch(function(){document.getElementById("grRoot").innerHTML="<div class=\\"pub-empty\\">Requests did not load — open the <a href=\\"/requests\\">requests page</a> directly.</div>";});'
+    + '</' + 'script>';
+  return pubPage({ path: '/games/requests', title: 'Game requests — 6ixNetworks', desc: 'The public board of games requested on 6ixNetworks, live from the request system, with submission rules and a link to request and vote.', nav: '/gs', crumbs: [['Home', '/'], ['Games', '/gs'], ['Requests', '/games/requests']], body });
+}
+function entertainmentPage() {
+  const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Entertainment hub</h1>'
+    + '<p class="pub-lede">Everything watch-and-listen on 6ixNetworks, in one place.</p>'
+    + '<div class="pub-grid">'
+    + pubCard('film', 'Watch', 'Movies — 6ixFlix', 'Browse and watch movies through the site player.', '/movies')
+    + pubCard('play', 'Watch', 'Video — 6ixTube', 'The site\'s own video platform: watch, and upload with an account.', '/video')
+    + pubCard('music', 'Listen', 'Music', 'Search and play songs, build playlists and follow your taste profile.', '/music')
+    + pubCard('zap', 'Feed', 'TikTok feed', 'A TikTok-style feed built into the site.', '/tiktok')
+    + pubCard('list', 'Read', 'News', 'Headlines and stories in the built-in news reader.', '/news')
+    + pubCard('help', 'Help', 'Media help', 'Playback problems, browser support and limitations, explained.', '/media-help')
+    + '</div>'
+    + '<div class="pub-note">Media on 6ixNetworks comes from external sources and availability varies by title and region. If something will not play, the <a href="/media-help">media help page</a> explains what to try and what the limits are.</div>';
+  return pubPage({ path: '/entertainment', title: 'Entertainment hub — 6ixNetworks', desc: 'The 6ixNetworks entertainment hub: movies on 6ixFlix, video on 6ixTube, music, the TikTok feed and news — plus honest media help.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment']], body });
+}
+function mediaHelpPage() {
+  const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Media help</h1>'
+    + '<div class="pub-prose"><p>How the media features work, what to try when playback fails, and the limits nobody can fix from this end.</p>'
+    + '<h2>How playback works</h2><p>Movies, games and web content load through the site\'s browsing engines. Scramjet is the default engine; Ultraviolet and other engines are one tap away in the player toggles. Some content is embedded directly from its source instead — for example official video embeds play from their own host.</p>'
+    + '<h2>Common problems</h2><h3>A video or game spins forever</h3><p>Wait a few seconds first — engine-backed pages can be slow on first load. Then try reloading, and if the player offers an engine toggle, switch engine. Some sources block automated or proxied traffic entirely; when that happens no engine will load them, and the honest answer is that title is unavailable here.</p>'
+    + '<h3>It works on my phone but not my computer (or the reverse)</h3><p>Engines behave slightly differently per browser. Try the other engine, and make sure your browser is up to date. Safari, Chrome and Edge are supported; very old browsers are not.</p>'
+    + '<h3>Sound but no picture, or picture but no sound</h3><p>Check the player\'s own controls first (many embeds start muted), then your device volume and browser site settings. Autoplay-with-sound is restricted by browsers, so tapping play again after the page loads often fixes sound.</p>'
+    + '<h2>Limitations</h2><ul><li>Availability of external titles varies and can change without notice — the site does not host copies of commercial movies or shows.</li><li>Some sites refuse to be framed or proxied at all and will show a block page.</li><li>Logins to external services inside the player are between you and that service.</li></ul>'
+    + '<h2>Still stuck?</h2><p>See the <a href="/contact">contact page</a> for the working ways to reach the site.</p></div>';
+  return pubPage({ path: '/media-help', title: 'Media help — 6ixNetworks', desc: 'How 6ixNetworks media playback works, fixes for common problems, browser compatibility and the real limitations of external sources.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Media help', '/media-help']], body });
+}
+function videoLandingPage() {
+  const body = '<p class="pub-kicker">Entertainment</p><h1 class="pub-h1">Video — 6ixTube</h1>'
+    + '<p class="pub-lede">6ixTube is the video platform built into 6ixNetworks: watch videos posted by the community, and with an account, upload your own, subscribe to channels and build a library.</p>'
+    + '<div class="pub-cta"><a class="pub-btn" href="/vid">Open 6ixTube</a><a class="pub-btn ghost" href="/media-help">Playback help</a></div>'
+    + '<div class="pub-prose"><h2>What you can do</h2><ul><li>Watch community uploads and shorts.</li><li>With an account: upload videos, comment, subscribe, save to your library and watch later.</li><li>Report videos that break the <a href="/community/guidelines">community guidelines</a> — reports are reviewed by the owner and moderators.</li></ul>'
+    + '<h2>Good to know</h2><p>Uploads are stored on the site\'s host computer, so very large files may be limited. Content availability and playback depend on the same engine and browser factors covered in <a href="/media-help">media help</a>.</p></div>';
+  return pubPage({ path: '/video', title: 'Video — 6ixTube on 6ixNetworks', desc: '6ixTube is the video platform built into 6ixNetworks: watch community videos and shorts, upload with an account, subscribe and build a library.', nav: '/entertainment', crumbs: [['Home', '/'], ['Entertainment', '/entertainment'], ['Video', '/video']], body });
+}
+// ---- Stage 6: community -------------------------------------------------------
+function communityPage() {
+  const body = '<p class="pub-kicker">Community</p><h1 class="pub-h1">Community hub</h1>'
+    + '<p class="pub-lede">6ixNetworks is built around its people: public chat rooms, DMs, friends, profiles and voice and video calls — all on one account.</p>'
+    + '<div class="pub-grid">'
+    + pubCard('chat', 'Chat', '6ixChat', 'Public rooms and DMs with friends, reactions and Six in the chat.', '/chat')
+    + pubCard('users', 'People', 'Friends & profiles', 'Find people, send friend requests and visit profiles.', '/people')
+    + pubCard('play', 'Calls', 'Voice & video calls', 'Call from chat — see the help page for mic and camera fixes.', '/help/chat')
+    + pubCard('list', 'Rules', 'Community guidelines', 'The rules that actually get enforced, and how enforcement works.', '/community/guidelines')
+    + pubCard('shield', 'Safety', 'Safety & reporting', 'How to report, what a report sends, and what happens next.', '/safety')
+    + pubCard('mail', 'Discord', 'Discord server', 'The community Discord — announcements and another way to reach the site.', '/contact')
+    + '</div>'
+    + '<div class="pub-prose"><h2>How moderation works here</h2><p>The site owner and a small moderator team keep public spaces in line. Moderators can delete public messages, mute people and hand out temporary chat bans. They cannot read private code rooms, change accounts or touch site settings — those powers are owner-only, and every admin and moderator action is written to an audit log the owner can review. The <a href="/community/guidelines">guidelines</a> spell out the rules; the <a href="/safety">safety page</a> explains reporting.</p></div>';
+  return pubPage({ path: '/community', title: 'Community hub — 6ixNetworks', desc: 'The 6ixNetworks community hub: 6ixChat, friends and profiles, voice and video calls, community guidelines, safety and how moderation actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community']], body });
+}
+function guidelinesPage() {
+  const body = '<p class="pub-kicker">Community</p><h1 class="pub-h1">Community guidelines</h1>'
+    + '<div class="pub-prose"><p>These rules apply everywhere on 6ixNetworks — chat, DMs, profiles, comments, uploads and the world. They are written to match what the moderation system can actually enforce.</p>'
+    + '<h2>The rules</h2><ol><li><b>Respect people.</b> No harassment, hate speech, threats or targeted abuse — in public rooms, DMs or anywhere else.</li><li><b>No spam.</b> No flooding, repeated messages, or advertising your own stuff in public rooms without permission.</li><li><b>No impersonation.</b> Do not pretend to be the owner, a moderator, or another user. The owner account is the only owner account, ever.</li><li><b>Do not abuse the platform.</b> No exploiting bugs to break features, farm coins or disrupt other people\'s sessions. Found a bug? Reporting it is appreciated; abusing it is not.</li><li><b>Keep uploads legal and appropriate.</b> Do not upload content you do not have the right to share, or anything illegal.</li><li><b>Respect reports and blocks.</b> If someone asks you to stop contacting them, stop.</li></ol>'
+    + '<h2>Enforcement</h2><p>Enforcement is done by the site owner and moderators, and matches the tools that exist: messages can be deleted, users can be muted or temporarily banned from chat, and the owner can suspend or delete accounts and ban users from video. Serious or repeat violations skip steps. Every moderator and admin action is recorded in an audit log.</p>'
+    + '<h2>Appeals</h2><p>If you think a moderation action was a mistake, reach out through the <a href="/contact">contact options</a>. There is no guaranteed response time — the site is run by one person — but mistakes do get reviewed.</p></div>';
+  return pubPage({ path: '/community/guidelines', title: 'Community guidelines — 6ixNetworks', desc: 'The 6ixNetworks community guidelines: respectful communication, spam, impersonation, platform abuse and uploads — plus how enforcement actually works.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Guidelines', '/community/guidelines']], body });
+}
+function safetyPage() {
+  const body = '<p class="pub-kicker">Community</p><h1 class="pub-h1">Safety & reporting</h1>'
+    + '<div class="pub-prose"><p>How to report problems on 6ixNetworks, what a report actually sends, and what happens after.</p>'
+    + '<h2>How to report</h2><ul><li><b>A DM conversation:</b> use the report option in the conversation. The report includes the recent messages from that conversation (up to the last 60) so a reviewer can see the context — that is the point of the report, and it is worth knowing before you send one.</li><li><b>A video on 6ixTube:</b> use the report option on the video. Reports go to the owner and moderators.</li><li><b>A public chat message:</b> moderators actively watch public rooms; you can also flag problems to any moderator in chat, or via the <a href="/contact">contact options</a>.</li></ul>'
+    + '<h2>What happens next</h2><p>Reports land in a review queue visible to the site owner and moderators. Reviewers can dismiss the report or act on it: deleting messages, muting, temporary chat bans, video bans, and — owner only — account suspension or deletion. There is no promised response time and no guaranteed outcome; every case is judged on what the report shows.</p>'
+    + '<h2>What moderators can and cannot see</h2><p>Moderators see reports and public rooms. They cannot open private code rooms, read DMs that were not reported, change accounts or see site settings. The owner can see report queues, the audit log and account information needed to run the site.</p>'
+    + '<h2>Blocking and privacy basics</h2><p>Private code rooms are never saved to the server — when everyone leaves, they are gone. DMs are saved so your conversation is still there when you come back; the <a href="/privacy">privacy page</a> explains exactly what is stored, in plain terms.</p></div>';
+  return pubPage({ path: '/safety', title: 'Safety & reporting — 6ixNetworks', desc: 'How reporting works on 6ixNetworks: what a DM or video report sends, who reviews it, what moderators can and cannot see, and what actions exist.', nav: '/community', crumbs: [['Home', '/'], ['Community', '/community'], ['Safety', '/safety']], body });
+}
+function helpChatPage() {
+  const body = '<p class="pub-kicker">Help</p><h1 class="pub-h1">Chat & calls help</h1>'
+    + '<div class="pub-prose"><p>Fixes for the common 6ixChat and call problems, in the order worth trying them.</p>'
+    + '<h2>Chat will not connect</h2><ul><li>Reload the page — the chat socket reconnects on load.</li><li>Check you are signed in; some rooms need an account.</li><li>If the whole site is slow or down, the <a href="/status">status page</a> shows whether the server is up. Remember the site runs on a home computer and is offline when it is off.</li></ul>'
+    + '<h2>Microphone not working in calls</h2><ul><li>Your browser must have microphone permission for this site. On iPhone: Settings → your browser → Microphone. On desktop Chrome: the lock/site icon in the address bar → Site settings → Microphone → Allow.</li><li>If the mic was denied, the call joins in listen-only mode. Fix the permission, leave and rejoin the call.</li><li>Check the right input device is selected in your system settings, and that no other app is holding the mic.</li></ul>'
+    + '<h2>Camera not working</h2><ul><li>Same permission story as the mic — camera access is per-site in your browser settings.</li><li>Close other apps using the camera (they can lock it).</li></ul>'
+    + '<h2>Call connects but there is no audio</h2><ul><li>Calls are peer-to-peer: your device connects to the other person\'s device, with relay servers as a fallback. Strict networks (some school and work Wi-Fi) can block peer connections — try a different network.</li><li>The voice indicator only shows "live" when audio is actually flowing, so if it says connecting or waiting, the connection genuinely has not completed yet.</li><li>Walk out of and back into voice range in the World, or leave and rejoin the call, to force a fresh connection.</li></ul>'
+    + '<h2>Mobile behaviour</h2><ul><li>Keep the tab in the foreground during calls — mobile browsers throttle background tabs, which can drop audio.</li><li>If the keyboard covers the message box, close and reopen the conversation; the mobile layout adjusts to the visible viewport.</li></ul>'
+    + '<h2>Account problems</h2><p>Muted or banned from chat? Mutes and temporary bans expire; account-level issues go through the <a href="/contact">contact options</a>. See also <a href="/safety">safety & reporting</a>.</p></div>';
+  return pubPage({ path: '/help/chat', title: 'Chat & calls help — 6ixNetworks', desc: 'Troubleshooting for 6ixChat and 6ixNetworks calls: connection problems, microphone and camera permissions, no-audio fixes and mobile behaviour.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['Chat & calls', '/help/chat']], body });
+}
+// ---- Stage 7: trust and information -------------------------------------------
+function aboutPage() {
+  const body = '<p class="pub-kicker">Platform</p><h1 class="pub-h1">About 6ixNetworks</h1>'
+    + '<div class="pub-prose"><p>6ixNetworks is a web platform that puts the things its users actually open every day in one place: a game catalog, movies and video, music, chat with voice and video calls, a 3D world, study tools, an AI assistant and a set of everyday utilities — all under one free account, all running from a single Node.js server.</p>'
+    + '<h2>What you can do here</h2><ul><li><b>Play</b> — a browser game catalog organised by category, plus the 3D World with proximity voice.</li><li><b>Watch and listen</b> — movies, 6ixTube community video, music and a TikTok-style feed.</li><li><b>Talk</b> — 6ixChat public rooms and DMs, friends, profiles, and voice/video calls.</li><li><b>Learn</b> — step-by-step homework help, original study guides and a focus timer.</li><li><b>Make</b> — an AI assistant, a game forge, a site builder, and bring-your-own-domain doors.</li><li><b>Use</b> — calculator, converter, timer, text tools and notes that run in your browser.</li></ul>'
+    + '<h2>Who runs it</h2><p>6ixNetworks is a personal project, built and run by a student. There is no company behind it and no team — which is also why the site is hosted on a home computer and can be offline when that computer is off. That trade-off is stated plainly rather than hidden, here and on the <a href="/faq">FAQ page</a>.</p>'
+    + '<h2>How it is run</h2><p>The platform has a real moderation system: an owner account with full controls, a moderator role with limited community powers, an audit log of admin actions, and published <a href="/community/guidelines">community guidelines</a>. The <a href="/privacy">privacy page</a> describes exactly what data the code stores — it was audited against the implementation, not written from a template.</p>'
+    + '<h2>Get in touch</h2><p>There is no support email and no contact form collecting personal details. The working ways to reach the site are on the <a href="/contact">contact page</a>.</p></div>';
+  return pubPage({ path: '/about', title: 'About — 6ixNetworks', desc: 'What 6ixNetworks is: games, media, chat and calls, a 3D world, study tools, an AI assistant and utilities in one platform — a personal project run by a student.', nav: '/explore', crumbs: [['Home', '/'], ['About', '/about']], body });
+}
+function contactPage() {
+  const body = '<p class="pub-kicker">Platform</p><h1 class="pub-h1">Contact</h1>'
+    + '<p class="pub-lede">There is no support email address for 6ixNetworks — rather than invent one, here are the contact methods that actually work, and what each is for.</p>'
+    + '<div class="pub-grid">'
+    + pubCard('chat', 'Fastest', 'In 6ixChat', 'The owner and moderators are in chat. For account problems, moderation questions and general help, ask there.', '/chat')
+    + pubCard('users', 'Community', 'Discord server', 'The community Discord server — announcements, discussion and another way to reach the owner.', 'https://discord.gg/bY5Dhk6dQZ')
+    + pubCard('game', 'Games', 'Game requests', 'Want a game added? The request system is the contact method for that — requests are reviewed from the queue.', '/requests')
+    + pubCard('shield', 'Safety', 'Report in-app', 'Problems with a user, a DM or a video are best reported in-app, where the report includes the context. See how reporting works.', '/safety')
+    + '</div>'
+    + '<div class="pub-note">Response times are not guaranteed — the site is run by one person. For "is it down?" questions, the <a href="/status">status page</a> answers faster than anyone can.</div>';
+  return pubPage({ path: '/contact', title: 'Contact — 6ixNetworks', desc: 'How to actually contact 6ixNetworks: in 6ixChat, the community Discord server, game requests, and in-app reporting. No fake email address — only methods that work.', nav: '/help', crumbs: [['Home', '/'], ['Contact', '/contact']], body });
+}
+function helpPage() {
+  const body = '<p class="pub-kicker">Support</p><h1 class="pub-h1">Help center</h1>'
+    + '<p class="pub-lede">Answers organised by topic. For anything chat- or call-shaped, the dedicated <a href="/help/chat">chat & calls help page</a> goes deeper.</p>'
+    + PUB_HELP.map((sec) => '<h2 class="pub-sec-h">' + pubEsc(sec.cat) + '</h2><div class="pub-faq">' + sec.items.map((it) => '<details><summary>' + pubEsc(it[0]) + '</summary><div class="fa"><p>' + it[1] + '</p></div></details>').join('') + '</div>').join('')
+    + '<div class="pub-note">Still stuck? The <a href="/contact">contact page</a> lists the working ways to reach the site.</div>';
+  return pubPage({ path: '/help', title: 'Help center — 6ixNetworks', desc: 'The 6ixNetworks help center: getting started, accounts, games and media, chat and calls, and study tools — answers based on how the site actually works.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help']], body });
+}
+function faqPage() {
+  const body = '<p class="pub-kicker">Support</p><h1 class="pub-h1">Frequently asked questions</h1>'
+    + '<div class="pub-faq">' + PUB_FAQ.map((f) => '<details><summary>' + pubEsc(f[0]) + '</summary><div class="fa">' + f[1] + '</div></details>').join('') + '</div>';
+  return pubPage({ path: '/faq', title: 'FAQ — 6ixNetworks', desc: 'Accurate answers about 6ixNetworks: what it is, accounts, why it is sometimes offline, game requests, moderation, AI questions and notes privacy.', nav: '/help', crumbs: [['Home', '/'], ['Help', '/help'], ['FAQ', '/faq']], body });
+}
+function termsPage() {
+  const body = '<p class="pub-kicker">Legal</p><h1 class="pub-h1">Terms of service</h1>'
+    + '<div class="pub-prose"><p>These terms describe the deal for using 6ixNetworks. They are written in plain language by the site\'s operator; they have not been reviewed by a lawyer.</p>'
+    + '<h2>The service</h2><p>6ixNetworks is a free web platform offering games, media, chat, study tools and utilities. It is a personal project hosted on a home computer: availability is best-effort, the site may be offline when the host computer is off, and features may change or be removed without notice.</p>'
+    + '<h2>Accounts</h2><p>You are responsible for your account and for keeping your password to yourself. One person, one account identity — impersonating another user, a moderator or the owner is prohibited. The owner account is permanent and cannot be transferred.</p>'
+    + '<h2>Acceptable use</h2><ul><li>Follow the <a href="/community/guidelines">community guidelines</a> everywhere on the platform.</li><li>Do not attempt to break, overload or gain unauthorised access to the server, other accounts or restricted areas.</li><li>Do not use the platform\'s browsing features to access anything unlawful, or to harm third-party services.</li><li>Do not upload or share content you do not have the right to distribute.</li></ul>'
+    + '<h2>Your content</h2><p>Things you post — messages, profile details, uploads, sites you build — remain yours. By posting them you allow the platform to store and display them as part of running the service. Content in reports may be shown to the owner and moderators for review, as described on the <a href="/safety">safety page</a>.</p>'
+    + '<h2>External services</h2><p>Media, search results and some features come from external services. Their availability and their own terms are outside this site\'s control, and links or embeds do not mean the site endorses or owns that content.</p>'
+    + '<h2>Moderation and suspension</h2><p>Moderators may delete public messages, mute users and apply temporary chat bans. The owner may suspend or delete accounts that break these terms or the guidelines. Moderation decisions are final at the owner\'s discretion, with appeals through the <a href="/contact">contact options</a>.</p>'
+    + '<h2>Changes</h2><p>These terms may be updated as the platform changes. The current version always lives at this page.</p>'
+    + '<h2>Contact</h2><p>Questions about these terms go through the <a href="/contact">contact page</a>.</p></div>';
+  return pubPage({ path: '/terms', title: 'Terms of service — 6ixNetworks', desc: 'The 6ixNetworks terms of service in plain language: accounts, acceptable use, your content, external services, moderation and availability limits.', nav: '/help', crumbs: [['Home', '/'], ['Terms', '/terms']], body });
+}
+function accessibilityPage() {
+  const body = '<p class="pub-kicker">Platform</p><h1 class="pub-h1">Accessibility</h1>'
+    + '<div class="pub-prose"><p>What 6ixNetworks does for accessibility today, and where it honestly falls short.</p>'
+    + '<h2>What is in place</h2><ul><li><b>Semantic structure:</b> public pages use real headings in order, labelled forms and breadcrumb navigation, so screen readers and keyboard users get a sensible document outline.</li><li><b>Keyboard:</b> interactive elements are native links and buttons with a visible focus outline; the calculator works fully from the keyboard.</li><li><b>Touch targets:</b> navigation and tool controls are sized at 40px or larger on the public pages.</li><li><b>Reduced motion:</b> the public pages honour the prefers-reduced-motion setting by disabling transitions and animations.</li><li><b>Contrast:</b> body text on the public pages uses light text on the platform\'s dark background at ratios aimed at WCAG AA for normal text.</li><li><b>Responsive layout:</b> pages are built mobile-first with no horizontal scrolling at phone widths.</li></ul>'
+    + '<h2>Known limitations</h2><ul><li>Games and media players are third-party or canvas-based and vary widely — many are not keyboard-operable and do not expose screen-reader labels. That is a property of the embedded content, and it is stated here rather than smoothed over.</li><li>Some older in-app pages predate these standards and are being brought in line over time.</li><li>Voice and video features depend on device hardware and browser permissions, which assistive setups handle differently.</li></ul>'
+    + '<h2>Feedback</h2><p>If something on the site blocks you, say so through the <a href="/contact">contact options</a> — specific reports ("this button has no label") are the most useful kind.</p></div>';
+  return pubPage({ path: '/accessibility', title: 'Accessibility — 6ixNetworks', desc: 'Accessibility on 6ixNetworks: semantic structure, keyboard support, focus visibility, touch targets, reduced motion and contrast — plus the known limitations, stated honestly.', nav: '/help', crumbs: [['Home', '/'], ['Accessibility', '/accessibility']], body });
+}
+// ---- Corrected privacy page (audited against the implementation) -------------
+function privacyPage() {
+  const body = '<p class="pub-kicker">Legal</p><h1 class="pub-h1">Privacy</h1>'
+    + '<div class="pub-prose"><p>What 6ixNetworks actually stores and sends, checked against the code that runs the site. Where something is limited or imperfect, this page says so.</p>'
+    + '<h2>The short version</h2><ul><li>No advertising and no third-party analytics or tracking networks are attached to the site.</li><li>Accounts store a username and a salted password hash — never a plain-text password.</li><li>Public chat messages and direct messages are saved on the server so conversations persist. Private code rooms are never saved.</li><li>Questions sent to the AI features go to external AI providers to be answered.</li><li>The site is a personal project run by a student. There is no company behind it.</li></ul>'
+    + '<h2>Accounts</h2><p>Signing up stores your username, a salt derived from a random salt and your password (a single SHA-256 hash round — passwords are never stored in plain text), and an optional recovery email if you choose to add one. If you add a recovery email, the login page can email you a password-reset link; reset links expire after 30 minutes. Without a recovery email, a forgotten password cannot be recovered. Profile details you add — display name, bio, colours, avatar, status — are public on your profile page, along with your friends list and join date.</p>'
+    + '<h2>Sessions and cookies</h2><ul><li><b>six_sess</b> — your sign-in session, 30 days, HttpOnly.</li><li><b>six_in</b> — remembers you have entered the site, 1 year.</li><li><b>six_voter</b> — a visitor ID used for polls and votes, 1 year.</li><li><b>gx_eng</b> — your browsing-engine choice, 1 year.</li><li><b>gx_vdk</b> — a signed, rotating tunnel cookie, 24 hours.</li></ul><p>Your last used IP address is recorded on your account while you use the site; it is used for security and IP bans and is visible to the site owner. Display and content preferences (theme, sky, favourites, the tools notepad and similar) are stored in your own browser\'s local storage — there are several dozen such keys, and they stay on your device.</p>'
+    + '<h2>Chat</h2><p>Messages in public rooms are saved in the site\'s chat database (the most recent 60 per room) so the conversation is there when you come back. <b>Direct messages are saved the same way</b>, for the same reason. Private code rooms are the exception: they are never written to the database and are deleted shortly after everyone leaves. Chat images you send are stored with the message. If you report a DM conversation, the report includes up to the last 60 messages from it and is shown to the site owner and moderators; a report alert is emailed to the owner.</p>'
+    + '<h2>Calls</h2><p>Voice and video calls use WebRTC and connect <b>peer-to-peer</b> where possible: your device connects to the other person\'s device using public STUN servers (Google and Cloudflare) and free third-party TURN relay servers as a fallback. Calls are <b>not</b> routed through a 6ixNetworks relay, so on a direct connection the other party\'s device can see your IP address, as with any peer-to-peer call. Call signalling passes through the site server; call audio and video do not.</p>'
+    + '<h2>AI features</h2><p>What you type or upload into the AI tools (including screenshots for homework help) is sent to an AI provider to generate the response. The main provider is Google Gemini. For the site\'s two personal accounts, a fallback may send the same content to Groq, then OpenRouter. Image generation may also use Pollinations or other image models. Do not put personal information into AI questions.</p>'
+    + '<h2>Browsing, downloads and media</h2><p>When you open pages, games and files through the site\'s browsing features, the server fetches them for you, so those sites talk to the server rather than directly to your device — except content that is deliberately embedded from its own host (for example official video embeds) or loaded directly, which talks to that host. Downloads are fetched by the server and passed through to you. Search and media features send your query to the relevant external service (for example DuckDuckGo or Bing for suggestions and results, YouTube/Piped/Invidious for video, and similar services for music and TikTok feeds).</p>'
+    + '<h2>Uploads and creations</h2><p>Videos you upload to 6ixTube and files for sites you build are stored on the host computer\'s disk. Push notification subscriptions (endpoint and keys) are stored per account if you enable notifications.</p>'
+    + '<h2>Moderation records</h2><p>Admin and moderator actions are written to an audit log (who did what, to whom, when). Signups and reports trigger email alerts to the owner. Moderators can read public rooms and the reports queue; they cannot read your DMs unless a conversation is reported.</p>'
+    + '<h2>Retention and deletion</h2><p>Sessions expire after 30 days and reset links after 30 minutes. Other records are kept until they are removed — there is no automatic deletion schedule, and no self-service account deletion yet. The site owner can delete accounts; ask through the <a href="/contact">contact options</a>.</p>'
+    + '<h2>Changes</h2><p>If the code starts doing something this page does not describe, the page is wrong and will be corrected. The current version always lives here.</p></div>';
+  return pubPage({ path: '/privacy', title: 'Privacy — 6ixNetworks', desc: 'How 6ixNetworks actually handles data, audited against the code: accounts and salted password hashes, saved chat and DMs, peer-to-peer calls, AI providers, cookies and retention.', nav: '/help', crumbs: [['Home', '/'], ['Privacy', '/privacy']], body });
+}
+// ---- Routing ------------------------------------------------------------------
+const PUB_SITEMAP_PATHS = ['/', '/explore', '/categories', '/featured', '/updates', '/learn', '/learn/guides',
+  '/homework-help', '/subjects', '/focus', '/productivity', '/calculator', '/converter', '/text-tools', '/notes', '/timer', '/account-tools',
+  '/games/categories', '/games/requests', '/entertainment', '/media-help', '/video',
+  '/community', '/community/guidelines', '/safety', '/help', '/help/chat', '/faq',
+  '/about', '/contact', '/terms', '/accessibility', '/privacy', '/status', '/study', '/hw', '/tools', '/space'];
+function pubSitemapXml() {
+  const urls = PUB_SITEMAP_PATHS.concat(PUB_GUIDES.map((g) => '/learn/guides/' + g.slug));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((p) => '<url><loc>' + PUB_ORIGIN + p + '</loc></url>').join('') + '</urlset>';
+}
+function pubRobotsTxt() {
+  return 'User-agent: *\n'
+    + 'Allow: /\nAllow: /explore\nAllow: /categories\nAllow: /featured\nAllow: /updates\nAllow: /learn\nAllow: /learn/guides\nAllow: /homework-help\nAllow: /subjects\nAllow: /focus\nAllow: /productivity\nAllow: /calculator\nAllow: /converter\nAllow: /text-tools\nAllow: /notes\nAllow: /timer\nAllow: /account-tools\nAllow: /games/categories\nAllow: /games/requests\nAllow: /entertainment\nAllow: /media-help\nAllow: /video\nAllow: /community\nAllow: /community/guidelines\nAllow: /safety\nAllow: /help\nAllow: /help/chat\nAllow: /faq\nAllow: /about\nAllow: /contact\nAllow: /terms\nAllow: /accessibility\nAllow: /privacy\nAllow: /status\nAllow: /study\nAllow: /hw\nAllow: /tools\nAllow: /space\nAllow: /ai\n'
+    + 'Disallow: /api/\nDisallow: /auth/\nDisallow: /admin\nDisallow: /mod\nDisallow: /account\nDisallow: /login\nDisallow: /signup\nDisallow: /u/\nDisallow: /go\nDisallow: /px/\nDisallow: /gproxy\nDisallow: /uv\nDisallow: /sj\nDisallow: /wisp\nDisallow: /play\nDisallow: /appplay\nDisallow: /watch\nDisallow: /yt/\nDisallow: /shell\nDisallow: /home\nDisallow: /gs\nDisallow: /chat\nDisallow: /call\nDisallow: /movies\nDisallow: /emu\nDisallow: /apps\nDisallow: /download\nDisallow: /dl\nDisallow: /search\nDisallow: /requests\nDisallow: /vid\nDisallow: /byod\nDisallow: /linkgen\n'
+    + 'Sitemap: ' + PUB_ORIGIN + '/sitemap.xml\n';
+}
+function pubRoute(pathname) {
+  switch (pathname) {
+    case '/explore': return explorePage();
+    case '/categories': return categoriesPage();
+    case '/featured': return featuredPage();
+    case '/updates': return updatesPage();
+    case '/learn': return learnPage();
+    case '/learn/guides': return guidesPage();
+    case '/homework-help': return homeworkHelpPage();
+    case '/subjects': return subjectsPage();
+    case '/focus': return focusPage();
+    case '/productivity': return productivityPage();
+    case '/calculator': return calculatorPage();
+    case '/converter': return converterPage();
+    case '/text-tools': return textToolsPage();
+    case '/notes': return notesPage();
+    case '/timer': return timerPage();
+    case '/account-tools': return accountToolsPage();
+    case '/games/categories': return gamesCategoriesPage();
+    case '/games/requests': return gamesRequestsPage();
+    case '/entertainment': return entertainmentPage();
+    case '/media-help': return mediaHelpPage();
+    case '/video': return videoLandingPage();
+    case '/community': return communityPage();
+    case '/community/guidelines': return guidelinesPage();
+    case '/safety': return safetyPage();
+    case '/help': return helpPage();
+    case '/help/chat': return helpChatPage();
+    case '/faq': return faqPage();
+    case '/about': return aboutPage();
+    case '/contact': return contactPage();
+    case '/terms': return termsPage();
+    case '/accessibility': return accessibilityPage();
+    default:
+      if (pathname.indexOf('/learn/guides/') === 0) { const g = guideBySlug(pathname.slice('/learn/guides/'.length)); if (g) return guidePage(g); }
+      return null;
+  }
+}
+
+
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
   if (u.pathname.length > 1 && u.pathname.endsWith('/') && !/^\/(uv|sj|px|browse|gproxy|wisp)/.test(u.pathname)) u.pathname = u.pathname.slice(0, -1);
@@ -24200,7 +25180,6 @@ const server = http.createServer(async (req, res) => {
   };
   if (u.pathname === '/' || u.pathname === '/index.html') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    if (isBotReq(req)) return res.end(studyPage());
     return res.end(homeServed());
   }
   if (u.pathname === '/study') {
@@ -24209,37 +25188,27 @@ const server = http.createServer(async (req, res) => {
   }
   if (u.pathname === '/enter') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'set-cookie': 'six_in=1; Path=/' + cookieDomain(req) + '; Max-Age=31536000; SameSite=Lax' });
-    return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><title>6ix Study Tools</title></head><body><script>try{localStorage.setItem("six_gate","1")}catch(e){} location.replace("/");</script></body></html>');
+    return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><title>6ixNetworks</title></head><body><script>try{localStorage.setItem("six_gate","1")}catch(e){} location.replace("/");</script></body></html>');
   }
   if (u.pathname === '/privacy') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(privacyPage());
   }
-  // scanner fork: automated visitors (filter scanners, crawlers, preview bots)
-  // get the public study face on EVERY page route, not just the front door.
-  // the app's machinery — apis, auth, proxy pipes, downloads, assets — is
-  // exempt and answers normally; real browsers never match the bot filter.
-  if (req.method === 'GET' && u.pathname !== '/' && isBotReq(req)) {
-    const p = u.pathname;
-    const skip = p === '/study' || p === '/privacy' || p === '/robots.txt' || p === '/sitemap.xml' || p === '/enter' || p === '/healthz' || p === '/ui.js' || p === '/cloak.js' || p === '/sw.js' || p === '/favicon.ico' || p.startsWith('/api') || p.startsWith('/auth') || p.startsWith('/go') || p.startsWith('/gproxy') || p.startsWith('/px/') || p.startsWith('/uv') || p.startsWith('/sj') || p.startsWith('/wisp') || p.startsWith('/baremux') || p.startsWith('/epoxy') || p.startsWith('/libcurl') || p.startsWith('/dl') || p.startsWith('/yt/stream') || p.startsWith('/s/') || p.startsWith('/yt/warm') || p.startsWith('/icons/') || p === '/fonts.css' || p.startsWith('/font/');
-    if (!skip) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(studyPage());
-    }
-  }
+  // platform expansion: public informational pages. the same substantive
+  // content is served to every visitor — there is no user-agent content fork.
+  if (req.method === 'GET' && u.pathname === '/changelog') { res.writeHead(301, { location: '/updates', 'cache-control': 'no-cache' }); return res.end(); }
+  if (req.method === 'GET') { const _pubHtml = pubRoute(u.pathname); if (_pubHtml) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(_pubHtml); } }
   if (u.pathname === '/robots.txt') {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end('User-agent: *\nAllow: /\nAllow: /study\nAllow: /hw\nAllow: /tools\nAllow: /ai\nAllow: /space\nAllow: /privacy\nDisallow: /gs\nDisallow: /chat\nDisallow: /movies\nDisallow: /watch\nDisallow: /emu\nDisallow: /search\nDisallow: /apps\nDisallow: /requests\nDisallow: /download\nDisallow: /account\nDisallow: /u/\nDisallow: /home\nDisallow: /shell\nDisallow: /yt\nSitemap: https://' + (req.headers.host || 'localhost') + '/sitemap.xml\n');
+    return res.end(pubRobotsTxt());
   }
   if (u.pathname === '/sitemap.xml') {
-    const host = 'https://' + (req.headers.host || 'localhost');
-    const paths = ['/', '/study', '/hw', '/tools', '/ai', '/space', '/privacy'];
     res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + paths.map((p) => '<url><loc>' + host + p + '</loc></url>').join('') + '</urlset>');
+    return res.end(pubSitemapXml());
   }
   if (u.pathname === '/home') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(isBotReq(req) ? studyPage() : homeServed());
+    return res.end(homeServed());
   }
   if (u.pathname === '/linkgen' || u.pathname === '/linkgen.html') {
     try { const lgData = SITES_FS.readFileSync(SITES_PATH.join(__dirname, 'linkgen.html')); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(lgData); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
@@ -24253,20 +25222,19 @@ const server = http.createServer(async (req, res) => {
   }
   if (u.pathname === '/shell') {
     const servers = u.searchParams.has('ext') ? ['https://s.usareme.site/', 'https://sixsearch.deionmont1.workers.dev/'] : null;
-    if (isBotReq(req)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(studyPage()); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     if (isPhoneUa(req)) return res.end(homeServed());
     return res.end(shellPage(servers));
   }
     if (u.pathname === '/admin') {
     if (!voterUser(req)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(needAccountPage('admin')); }
-    if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — admins only</body></html>'); }
+    if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>6ixNetworks</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — admins only</body></html>'); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(adminPage());
   }
   if (u.pathname === '/mod') {
     if (!voterUser(req)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(needAccountPage('mod')); }
-    if (!reqPerm(req, 'reports.view')) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Google</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — moderators only</body></html>'); }
+    if (!reqPerm(req, 'reports.view')) { res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>6ixNetworks</title></head><body style="background:#0a0a0b;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">nope — moderators only</body></html>'); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(modPage());
   }
