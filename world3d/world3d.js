@@ -498,22 +498,22 @@ function createWorld3D(ctx) {
       'html,body{height:100%}body{margin:0;overflow:hidden;background:#120b18}' +
       '#w3wrap{position:fixed;inset:0;visibility:hidden}#w3wrap.ready{visibility:visible}' +
       '#w3cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}' +
-      '#w3load{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 36%,rgba(122,74,32,.34),rgba(13,7,20,.98) 78%);transition:opacity .5s ease;font-family:Inter,system-ui,sans-serif}' +
+      '#w3load{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 36%,rgba(139,120,255,.20),rgba(13,14,19,.98) 78%);transition:opacity .5s ease;font-family:Inter,system-ui,sans-serif}' +
       '#w3load.hide{opacity:0;pointer-events:none}#w3load.show{opacity:1;pointer-events:auto}' +
-      '.w3load-card{width:min(88vw,400px);text-align:center;padding:32px 26px;border-radius:22px;background:rgba(30,20,40,.88);border:1px solid rgba(255,201,94,.3);box-shadow:0 0 80px rgba(255,170,60,.16)}' +
+      '.w3load-card{width:min(88vw,400px);text-align:center;padding:32px 26px;border-radius:22px;background:rgba(24,25,35,.92);border:1px solid rgba(139,120,255,.38);box-shadow:0 0 80px rgba(139,120,255,.18)}' +
       '.w3ring{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 36%,#ffc95e 56%,#f2a7c3 74%,transparent 90%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));animation:w3spin 1.5s linear infinite;position:relative}' +
       '.w3ring i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:#ffc95e;font-size:29px;animation:w3pulse2 1.8s ease-in-out infinite;text-shadow:0 0 18px rgba(255,201,94,.8)}' +
       '@keyframes w3spin{to{transform:rotate(360deg)}}@keyframes w3pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}' +
       '.w3load-t{font-weight:800;font-size:19px;color:#f7ecd9;margin-bottom:4px;letter-spacing:.01em}' +
-      '.w3load-sub{font-weight:600;font-size:10.5px;color:#f2a7c3;letter-spacing:.3em;text-transform:uppercase;margin-bottom:19px}' +
+      '.w3load-sub{font-weight:600;font-size:10.5px;color:#A99AFF;letter-spacing:.3em;text-transform:uppercase;margin-bottom:19px}' +
       '.w3bar{height:8px;border-radius:99px;background:rgba(247,236,217,.12);overflow:hidden;margin-bottom:11px}' +
       '.w3bar i{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#ffc95e,#f2a7c3);transition:width .35s ease}' +
       '#w3loadmsg{font-weight:600;font-size:12.5px;color:rgba(247,236,217,.75);min-height:16px}' +
-      '#w3loadpct{font-weight:700;font-size:11px;color:rgba(255,201,94,.9);margin-top:5px}' +
+      '#w3loadpct{font-weight:700;font-size:11px;color:rgba(169,154,255,.95);margin-top:5px}' +
       '#w3loaderr{margin-top:14px;font-weight:600;font-size:13px;color:#f29a9a;line-height:1.5}' +
       '.w3load-btns{margin-top:17px;display:flex;gap:10px;justify-content:center}' +
       '#w3retry{font-weight:800;font-size:13px;color:#2a1a08;background:linear-gradient(135deg,#ffd98a,#ffc95e);border:0;border-radius:999px;padding:11px 19px;cursor:pointer}' +
-      '.w3back{font-weight:700;font-size:13px;color:#f7ecd9;text-decoration:none;border:1px solid rgba(255,201,94,.4);border-radius:999px;padding:11px 17px}' +
+      '.w3back{font-weight:700;font-size:13px;color:#f7ecd9;text-decoration:none;border:1px solid rgba(139,120,255,.45);border-radius:999px;padding:11px 17px}' +
       '</style>';
     const X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +

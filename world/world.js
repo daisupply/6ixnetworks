@@ -3450,8 +3450,9 @@ function createWorld(ctx) {
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
       '<title>six\'s network — 6ixnetworks</title>\n' + ctx.FONT_LINKS +
-      '\n<style>' + ctx.GALAXY_CSS + '</style>\n<style>' + CSS + '</style>\n</head>\n<body>\n' +
+      '\n<style>' + ctx.GALAXY_CSS + '</style>\n<style>' + CSS + '</style>\n<style>#wentry{position:fixed;inset:0;z-index:300;background:radial-gradient(900px 600px at 50% 30%,rgba(139,120,255,.22),rgba(13,14,19,.97) 70%);background-color:#0A0916;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}#wentry .we-card{text-align:center;max-width:440px}#wentry .we-star{color:#8B78FF;font-size:44px;line-height:1}#wentry h1{color:#F5F4FA;font-size:32px;margin:10px 0 6px;letter-spacing:-.02em}#wentry p{color:#9695A5;font-size:14.5px;line-height:1.6;margin:0 0 20px}#wentry button{font-size:16px;font-weight:800;padding:13px 30px;border:0;border-radius:999px;background:#8B78FF;color:#fff;cursor:pointer}#wentry .we-sub{font-size:12px;margin-top:14px;color:#868793}</style>\n</head>\n<body>\n' +
       ctx.STAR_CANVAS + '\n' + ctx.SIDEBAR_HTML + '\n' +
+      '<div id="wentry" onclick="this.style.display=\'none\'"><div class="we-card"><div class="we-star">✦</div><h1>six\'s network</h1><p>a cozy little world that lives in your browser — wander, chat, play minigames and hang out with whoever else is here.</p><button type="button">enter the world</button><div class="we-sub">click anywhere to enter · the world loads behind this card</div></div></div>\n' +
       '<canvas id="wcv"></canvas>\n' +
       '<div id="whud">\n' +
       '  <div class="wleft">\n' +

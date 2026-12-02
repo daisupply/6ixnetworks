@@ -35,6 +35,10 @@
        text #F5F4FA / secondary #9695A5 / muted #868793,
        borders rgba(255,255,255,.07/.11), success #45C98A, danger #E66F78. */
     body { background-color: #0D0E13; }
+    /* Icon sizes must not depend on the Tailwind CDN: an svg with only a
+       viewBox balloons to container width when the CDN is unreachable. */
+    svg.w-4 { width: 16px !important; height: 16px !important; flex: none; }
+    svg.w-3\.5 { width: 14px !important; height: 14px !important; flex: none; }
     *::selection { background: rgba(139, 120, 255, .32) !important; }
     .bg-slate-950.bg-slate-950 { background-color: #0D0E13; }
     .text-slate-100.text-slate-100 { color: #F5F4FA; }
@@ -90,6 +94,16 @@
     /* Stage 10: reduced-motion guard — this standalone file has no
        GALAXY_CSS, so it carries its own copy of the platform blanket
        pattern (cf. the GALAXY_CSS guard in server.js). */
+    /* R2E overflow fix (390px): offenders are (1) the custom-domain flex row — the text input's automatic min-width plus the nowrap "+ Add" button exceed the controls card; (2) generated card headers/link rows whose flex children lacked min-width:0 down the chain; (3) the fixed toast hugging the right edge. CSS only — no JS change. */
+    html, body { overflow-x: clip; }
+    *, *::before, *::after { box-sizing: border-box; }
+    #domains-grid > *, #domains-grid li, #domains-grid li > *, header, section { min-width: 0; }
+    input, select, textarea { min-width: 0; max-width: 100%; }
+    #toast-container { left: 12px; right: 12px; align-items: flex-end; }
+    @media (max-width: 520px) {
+      #custom-domain-input { flex: 1 1 auto; width: auto; }
+      .font-mono { overflow-wrap: anywhere; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
@@ -104,7 +118,7 @@
           <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
           15-Character Random Subdomain Generator
         </div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Wildcard Site Links</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white"><img src="/logo-blue-192.png?v=2" alt="" width="30" height="30" style="display:inline-block;vertical-align:-6px;margin-right:9px" />Wildcard Site Links</h1>
         <p class="text-sm text-slate-400 mt-1">
           Instant random 15-character wildcard URLs for <span class="font-mono text-slate-300">*.usareme.site</span>, <span class="font-mono text-slate-300">*.classlink.site</span>, <span class="font-mono text-slate-300">*.sixnet.site</span>, and <span class="font-mono text-slate-300">*.creamyfrostbite.rest</span>.
         </p>
