@@ -1127,12 +1127,10 @@ const CLOAK_BAR = `<div style="margin-top:26px;display:flex;gap:8px;flex-wrap:wr
 <button onclick="cloakTab('classroom')" style="background:rgba(255,255,255,.07);color:#f4f4f5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;cursor:pointer">classroom</button>
 <button onclick="cloakTab('docs')" style="background:rgba(255,255,255,.07);color:#f4f4f5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;cursor:pointer">docs</button>
 <button onclick="cloakTab('drive')" style="background:rgba(255,255,255,.07);color:#f4f4f5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;cursor:pointer">drive</button><button onclick="cloakOpen()" style="background:rgba(255,255,255,.07);color:#f4f4f5;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;cursor:pointer">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div>`;
-const TABBAR_HTML = `<nav id="tabbar"><a href="/home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>home</span></a><a href="/yt"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a href="/tiktok"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a href="/movies"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></svg><span>6ixflix</span></a><a href="/chat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><button id="tabMore" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>menu</span></button></nav>
-<div id="tabSheet"><div class="tsh-brand">6ix<span>networks</span></div><div class="gx2-nv-group"><div class="gx2-nv-label">main</div><a class="gx2-nv-item" href="/home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>home</span></a><a class="gx2-nv-item" href="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>search</span></a><a class="gx2-nv-item" href="/gs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>games</span></a><a class="gx2-nv-item" href="/apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg><span>apps</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">watch</div><a class="gx2-nv-item" href="/movies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg><span>6ixflix</span></a><a class="gx2-nv-item" href="/yt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a class="gx2-nv-item" href="/tiktok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a class="gx2-nv-item" href="/music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>6ixmusic</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">social</div><a class="gx2-nv-item" href="/chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><a class="gx2-nv-item" href="/confess"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>confess</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">play</div><a class="gx2-nv-item" href="/world"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><span>six's network</span></a><a class="gx2-nv-item" href="/emu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16.5" cy="11" r=".4" fill="currentColor"/><circle cx="18.5" cy="14" r=".4" fill="currentColor"/></svg><span>emulator</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">create</div><a class="gx2-nv-item" href="/ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>six ai</span></a><a class="gx2-nv-item" href="/hw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>hw helper</span></a><a class="gx2-nv-item" href="/forge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>forge</span></a><a class="gx2-nv-item" href="/sites"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>sites</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">library</div><a class="gx2-nv-item" href="/news"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>news</span></a><a class="gx2-nv-item" href="/tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>tools</span></a><a class="gx2-nv-item" href="/download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>download</span></a><a class="gx2-nv-item" href="/vault"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>the vault</span></a><a class="gx2-nv-item" href="/apks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4L7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>apks</span></a><a class="gx2-nv-item" href="/requests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>requests</span></a><a class="gx2-nv-item" href="/space"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>space</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">account</div><a class="gx2-nv-item" href="/account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>account</span></a><a class="gx2-nv-item" href="/customize"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>customize</span></a></div><div class="tsh-sec">tab style</div><div class="tsh-cloak"><button onclick="cloakTab('none')">off</button><button onclick="cloakTab('google')">google</button><button onclick="cloakTab('classroom')">classroom</button><button onclick="cloakTab('docs')">docs</button><button onclick="cloakTab('drive')">drive</button><button onclick="cloakOpen()">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div></div>
+const TABBAR_HTML = `<nav id="tabbar"><a href="/"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>home</span></a><a href="/yt"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a href="/tiktok"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a href="/movies"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></svg><span>6ixflix</span></a><a href="/chat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><button id="tabMore" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>menu</span></button></nav>
+<div id="tabSheet"><div class="tsh-brand">6ix<span>networks</span></div><div class="gx2-nv-group"><div class="gx2-nv-label">main</div><a class="gx2-nv-item" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>home</span></a><a class="gx2-nv-item" href="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>search</span></a><a class="gx2-nv-item" href="/gs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>games</span></a><a class="gx2-nv-item" href="/apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg><span>apps</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">watch</div><a class="gx2-nv-item" href="/movies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg><span>6ixflix</span></a><a class="gx2-nv-item" href="/yt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>6ixtube</span></a><a class="gx2-nv-item" href="/tiktok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="currentColor" stroke="none"/></svg><span>tiktok</span></a><a class="gx2-nv-item" href="/music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>6ixmusic</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">social</div><a class="gx2-nv-item" href="/chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>6ixchat</span></a><a class="gx2-nv-item" href="/confess"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>confess</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">play</div><a class="gx2-nv-item" href="/world"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><span>six's network</span></a><a class="gx2-nv-item" href="/emu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16.5" cy="11" r=".4" fill="currentColor"/><circle cx="18.5" cy="14" r=".4" fill="currentColor"/></svg><span>emulator</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">create</div><a class="gx2-nv-item" href="/ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>six ai</span></a><a class="gx2-nv-item" href="/hw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>hw helper</span></a><a class="gx2-nv-item" href="/forge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>forge</span></a><a class="gx2-nv-item" href="/sites"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>sites</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">library</div><a class="gx2-nv-item" href="/news"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>news</span></a><a class="gx2-nv-item" href="/tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>tools</span></a><a class="gx2-nv-item" href="/download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>download</span></a><a class="gx2-nv-item" href="/vault"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>the vault</span></a><a class="gx2-nv-item" href="/apks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4L7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>apks</span></a><a class="gx2-nv-item" href="/requests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>requests</span></a><a class="gx2-nv-item" href="/space"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>space</span></a></div><div class="gx2-nv-group"><div class="gx2-nv-label">account</div><a class="gx2-nv-item" href="/account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>account</span></a><a class="gx2-nv-item" href="/customize"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>customize</span></a></div><div class="tsh-sec">tab style</div><div class="tsh-cloak"><button onclick="cloakTab('none')">off</button><button onclick="cloakTab('google')">google</button><button onclick="cloakTab('classroom')">classroom</button><button onclick="cloakTab('docs')">docs</button><button onclick="cloakTab('drive')">drive</button><button onclick="cloakOpen()">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div></div>
 <script>
-(function(){ if (window.parent !== window) { document.documentElement.classList.add('gx-framed'); var bar0 = document.getElementById('tabbar'); if (bar0) bar0.style.bottom = '6px'; var sh0 = document.getElementById('tabSheet'); if (sh0) sh0.style.bottom = '80px'; } var p = location.pathname; var osHomePaths = {'/home':1,'/gs':1,'/apps':1,'/news':1,'/requests':1,'/people':1,'/account':1,'/customize':1,'/tools':1,'/hw':1,'/doc':1,'/confess':1,'/vault':1,'/download':1,'/status':1,'/byod':1};
-    if (osHomePaths[p] || p.indexOf('/u/') === 0) { var osHomeLink = document.querySelector('#tabbar a'); if (osHomeLink) { osHomeLink.href = '/'; osHomeLink.setAttribute('aria-label', '6ixOS home'); var osHomeTx = osHomeLink.querySelector('span'); if (osHomeTx) osHomeTx.textContent = '6ixOS'; } }
-    document.querySelectorAll('#tabbar a, #tabSheet a').forEach(function(a){ if (a.getAttribute('href') === p) a.classList.add('on'); }); document.querySelectorAll('#tabbar a').forEach(function(a){ a.addEventListener('click', function(e){ if (a.getAttribute('href') === p) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }); });
+(function(){ if (window.parent !== window) { document.documentElement.classList.add('gx-framed'); var bar0 = document.getElementById('tabbar'); if (bar0) bar0.style.bottom = '6px'; var sh0 = document.getElementById('tabSheet'); if (sh0) sh0.style.bottom = '80px'; } var p = location.pathname;     document.querySelectorAll('#tabbar a, #tabSheet a').forEach(function(a){ if (a.getAttribute('href') === p) a.classList.add('on'); }); document.querySelectorAll('#tabbar a').forEach(function(a){ a.addEventListener('click', function(e){ if (a.getAttribute('href') === p) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }); });
   try {
     var tb8 = document.getElementById('tabbar');
     if (tb8) {
@@ -1303,7 +1301,7 @@ body.menu-open #dropmenu{display:block}
 #tabSheet .tsh-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary,#9695A5);padding:14px 10px 5px}
 #tabSheet .tsh-cloak{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px}
 #tabSheet .tsh-cloak button{background:var(--bg-surface,#181923);border:1px solid var(--border-subtle,rgba(255,255,255,.07));color:var(--text-secondary,#9695A5);font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px!important;cursor:pointer}
-</style><header id=\"topbar\"><a class=\"tb-logo\" href=\"/home\"><img src=\"/logo-blue-192.png?v=2\" alt=\"\">6ix<span>networks</span></a><span class=\"tb-ctx\" id=\"tbCtx\"></span><nav class=\"tb-links\"><a href=\"/home\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg>home</a><a href=\"/gs\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>games</a><a href=\"/chat\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>6ixchat</a><a href=\"/ai\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>six ai</a><a href=\"/movies\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>6ixflix</a><a href=\"/news\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg>news</a><a href=\"/people\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>people</a><a href=\"/confess\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg>confessions</a></nav><a class=\"tb-search\" href=\"/search\" aria-label=\"search\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>search</span></a><a id=\"tbMe\" href=\"/account\" hidden></a><div class=\"tb-menuwrap\"><button id=\"menuBtn\" type=\"button\" aria-label=\"menu\">menu<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></button><div id=\"dropmenu\"><div class=\"dm-sec\" style=\"margin-top:0\">ask six</div><form id=\"dmAsk\"><input id=\"dmQ\" type=\"text\" placeholder=\"ask six anything...\" autocomplete=\"off\"><button type=\"submit\">ask</button></form><div id=\"dmAns\" hidden></div><div class=\"dm-grid\"><a href=\"/home\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg>home</a><a href=\"/gs\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>games</a><a href=\"/world\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\"><path d=\"M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z\"/></svg>six's network</a><a href=\"/blox\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg>6ixblox</a><a href=\"/chat\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>6ixchat</a><a href=\"/ai\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>six ai</a><a href=\"/yt\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg>6ixtube</a><a href=\"/tiktok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg>tiktok</a><a href=\"/music\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>6ixmusic</a><a href=\"/movies\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>6ixflix</a><a href=\"/search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg>search</a><a href=\"/apps\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/></svg>apps</a><a href=\"/hw\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>hw helper</a><a href=\"/emu\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"5\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><circle cx=\"16.5\" cy=\"11\" r=\".4\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"14\" r=\".4\" fill=\"currentColor\"/></svg>emulator</a><a href=\"/news\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg>news</a><a href=\"/requests\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg>requests</a><a href=\"/people\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>people</a><a href=\"/confess\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg>confessions</a><a href=\"/forge\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"6\" y1=\"12\" x2=\"10\" y2=\"12\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/><line x1=\"15\" y1=\"13\" x2=\"15.01\" y2=\"13\"/><line x1=\"18\" y1=\"11\" x2=\"18.01\" y2=\"11\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.62 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.62-6.584-.685-7.258A4 4 0 0 0 17.32 5z\"/></svg>forge</a><a href=\"/tools\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg>tools</a><a href=\"/space\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.2\" transform=\"rotate(-18 12 12)\"/></svg>space</a><a href=\"/download\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>download</a><a href=\"/account\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>account</a></div><div class=\"dm-sec\">tab style</div><div class=\"sb-cloak\"><button onclick=\"cloakTab('none')\">off</button><button onclick=\"cloakTab('google')\">google</button><button onclick=\"cloakTab('classroom')\">classroom</button><button onclick=\"cloakTab('docs')\">docs</button><button onclick=\"cloakTab('drive')\">drive</button><button onclick=\"cloakOpen()\">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div><div class=\"dm-sec\">sky</div><div class=\"sb-cloak dm-sky\"><button type=\"button\" data-sky=\"nebula\" onclick=\"gxSetSky('nebula')\">nebula</button><button type=\"button\" data-sky=\"amber\" onclick=\"gxSetSky('amber')\">amber</button><button type=\"button\" data-sky=\"violet\" onclick=\"gxSetSky('violet')\">violet</button><button type=\"button\" data-sky=\"ice\" onclick=\"gxSetSky('ice')\">ice</button><button type=\"button\" data-sky=\"blood\" onclick=\"gxSetSky('blood')\">blood moon</button></div><div class=\"dm-sec\">personalize</div><div class=\"sb-cloak dm-pers\"><button type=\"button\" data-navm=\"bar\" onclick=\"gxSetNav('bar')\">top bar</button><button type=\"button\" data-navm=\"side\" onclick=\"gxSetNav('side')\">sidebar</button><button type=\"button\" data-accm=\"\" onclick=\"gxSetAcc('')\">accent: sky</button><button type=\"button\" data-accm=\"crimson\" onclick=\"gxSetAcc('crimson')\">crimson</button><button type=\"button\" data-accm=\"azure\" onclick=\"gxSetAcc('azure')\">azure</button><button type=\"button\" data-accm=\"toxic\" onclick=\"gxSetAcc('toxic')\">toxic</button><button type=\"button\" data-accm=\"gold\" onclick=\"gxSetAcc('gold')\">gold</button><button type=\"button\" data-accm=\"rose\" onclick=\"gxSetAcc('rose')\">rose</button><button type=\"button\" data-motion onclick=\"gxToggleMotion()\">animations: on</button><a href=\"/customize\" style=\"flex:1 1 100%;text-align:center;background:rgba(var(--acc),.18);border:1px solid rgba(var(--star),.4);color:#fff;border-radius:999px;padding:8px 11px;font-size:12.5px;font-weight:700;text-decoration:none\">make it urs \u2014 full builder</a></div></div></div></header><aside id=\"siderail\"><a class=\"rl-logo\" href=\"/home\"><img class=\"rl-star\" src=\"/logo-blue-192.png?v=2\" alt=\"\"><span class=\"rl-wm\">6ix<span>networks</span></span></a><nav class=\"rl\"><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">main</div><a class=\"gx2-nv-item\" href=\"/home\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg><span>home</span></a><a class=\"gx2-nv-item\" href=\"/search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>search</span></a><a class=\"gx2-nv-item\" href=\"/gs\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg><span>games</span></a><a class=\"gx2-nv-item\" href=\"/apps\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/></svg><span>apps</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">watch</div><a class=\"gx2-nv-item\" href=\"/movies\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg><span>6ixflix</span></a><a class=\"gx2-nv-item\" href=\"/yt\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg><span>6ixtube</span></a><a class=\"gx2-nv-item\" href=\"/tiktok\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg><span>tiktok</span></a><a class=\"gx2-nv-item\" href=\"/music\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg><span>6ixmusic</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">social</div><a class=\"gx2-nv-item\" href=\"/chat\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg><span>6ixchat</span></a><a class=\"gx2-nv-item\" href=\"/people\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg><span>people</span></a><a class=\"gx2-nv-item\" href=\"/party\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/></svg><span>party</span></a><a class=\"gx2-nv-item\" href=\"/confess\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg><span>confessions</span></a><a class=\"gx2-nv-item\" href=\"/vid\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"23 7 16 12 23 17 23 7\"/><rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\"/></svg><span>6ixvid</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">play</div><a class=\"gx2-nv-item\" href=\"/world\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\"><path d=\"M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z\"/></svg><span>six's network</span></a><a class=\"gx2-nv-item\" href=\"/world3d\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/></svg><span>world 3d</span></a><a class=\"gx2-nv-item\" href=\"/blox\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg><span>6ixblox</span></a><a class=\"gx2-nv-item\" href=\"/emu\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"5\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><circle cx=\"16.5\" cy=\"11\" r=\".4\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"14\" r=\".4\" fill=\"currentColor\"/></svg><span>emulator</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">create</div><a class=\"gx2-nv-item\" href=\"/forge\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"6\" y1=\"12\" x2=\"10\" y2=\"12\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/><line x1=\"15\" y1=\"13\" x2=\"15.01\" y2=\"13\"/><line x1=\"18\" y1=\"11\" x2=\"18.01\" y2=\"11\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.62 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.62-6.584-.685-7.258A4 4 0 0 0 17.32 5z\"/></svg><span>forge</span></a><a class=\"gx2-nv-item\" href=\"/sites\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"9\" y1=\"21\" x2=\"9\" y2=\"9\"/></svg><span>sites</span></a><a class=\"gx2-nv-item\" href=\"/ai\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg><span>six ai</span></a><a class=\"gx2-nv-item\" href=\"/hw\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg><span>hw helper</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">library</div><a class=\"gx2-nv-item\" href=\"/vault\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg><span>the vault</span></a><a class=\"gx2-nv-item\" href=\"/apks\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.5 9.4 7.55 4.24\"/><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"12\"/></svg><span>apks</span></a><a class=\"gx2-nv-item\" href=\"/requests\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg><span>requests</span></a><a class=\"gx2-nv-item\" href=\"/news\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg><span>news</span></a><a class=\"gx2-nv-item\" href=\"/tools\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg><span>tools</span></a><a class=\"gx2-nv-item\" href=\"/space\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.2\" transform=\"rotate(-18 12 12)\"/></svg><span>space</span></a><a class=\"gx2-nv-item\" href=\"/download\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>download</span></a><a class=\"gx2-nv-item\" href=\"/linkgen\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></svg><span>link gen</span></a></div></nav><div class=\"rl-foot\"><a href=\"/account\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg><span>account</span></a><a href=\"/customize\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg><span>customize</span></a><button id=\"railMenu\" type=\"button\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg><span>more</span></button></div></aside>${TABBAR_HTML}<div id="gxBar" hidden><img id="gxArt" alt=""><div class="gxb-meta"><b id="gxT"></b><span id="gxA"></span></div><div class="gxb-mid"><div class="gxb-btns"><button type="button" class="gxb-btn" id="gxShuf" aria-label="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button><button type="button" class="gxb-btn" id="gxPrev" aria-label="previous"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2.4v12H7zM19 6v12L9.8 12z"/></svg></button><button type="button" class="gxb-btn gxb-main" id="gxPlay" aria-label="play or pause"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><button type="button" class="gxb-btn" id="gxNext" aria-label="next"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 6H17v12h-2.4zM5 6v12l9.2-6z"/></svg></button><button type="button" class="gxb-btn" id="gxRep" aria-label="repeat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="gxRepN"></span></button></div><div class="gxb-prog" id="gxProg"><span id="gxCur">0:00</span><div class="gxb-tr"><div id="gxFill"></div></div><span id="gxDur">0:00</span></div></div><div class="gxb-end"><button type="button" class="gxb-btn" id="gxLike" aria-label="like"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button><button type="button" class="gxb-btn" id="gxDl" aria-label="download mp3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button><button type="button" class="gxb-btn" id="gxQB" aria-label="queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h13"/><path d="M4 12h13"/><path d="M4 18h9"/><path d="M18 15l5 3-5 3z" fill="currentColor" stroke="none"/></svg></button><span class="gxb-volwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="gxVolR" min="0" max="100" value="85"></span><button type="button" class="gxb-btn" id="gxClose" aria-label="close player"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><audio id="gxAu" preload="auto"></audio></div><script>(function(){
+</style><header id=\"topbar\"><a class=\"tb-logo\" href=\"/\"><img src=\"/logo-blue-192.png?v=2\" alt=\"\">6ix<span>networks</span></a><span class=\"tb-ctx\" id=\"tbCtx\"></span><nav class=\"tb-links\"><a href=\"/\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg>home</a><a href=\"/gs\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>games</a><a href=\"/chat\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>6ixchat</a><a href=\"/ai\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>six ai</a><a href=\"/movies\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>6ixflix</a><a href=\"/news\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg>news</a><a href=\"/people\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>people</a><a href=\"/confess\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg>confessions</a></nav><a class=\"tb-search\" href=\"/search\" aria-label=\"search\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>search</span></a><a id=\"tbMe\" href=\"/account\" hidden></a><div class=\"tb-menuwrap\"><button id=\"menuBtn\" type=\"button\" aria-label=\"menu\">menu<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></button><div id=\"dropmenu\"><div class=\"dm-sec\" style=\"margin-top:0\">ask six</div><form id=\"dmAsk\"><input id=\"dmQ\" type=\"text\" placeholder=\"ask six anything...\" autocomplete=\"off\"><button type=\"submit\">ask</button></form><div id=\"dmAns\" hidden></div><div class=\"dm-grid\"><a href=\"/\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg>home</a><a href=\"/gs\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>games</a><a href=\"/world\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\"><path d=\"M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z\"/></svg>six's network</a><a href=\"/blox\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg>6ixblox</a><a href=\"/chat\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>6ixchat</a><a href=\"/ai\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>six ai</a><a href=\"/yt\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg>6ixtube</a><a href=\"/tiktok\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg>tiktok</a><a href=\"/music\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>6ixmusic</a><a href=\"/movies\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>6ixflix</a><a href=\"/search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg>search</a><a href=\"/apps\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/></svg>apps</a><a href=\"/hw\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>hw helper</a><a href=\"/emu\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"5\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><circle cx=\"16.5\" cy=\"11\" r=\".4\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"14\" r=\".4\" fill=\"currentColor\"/></svg>emulator</a><a href=\"/news\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg>news</a><a href=\"/requests\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg>requests</a><a href=\"/people\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>people</a><a href=\"/confess\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg>confessions</a><a href=\"/forge\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"6\" y1=\"12\" x2=\"10\" y2=\"12\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/><line x1=\"15\" y1=\"13\" x2=\"15.01\" y2=\"13\"/><line x1=\"18\" y1=\"11\" x2=\"18.01\" y2=\"11\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.62 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.62-6.584-.685-7.258A4 4 0 0 0 17.32 5z\"/></svg>forge</a><a href=\"/tools\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg>tools</a><a href=\"/space\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.2\" transform=\"rotate(-18 12 12)\"/></svg>space</a><a href=\"/download\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>download</a><a href=\"/account\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>account</a></div><div class=\"dm-sec\">tab style</div><div class=\"sb-cloak\"><button onclick=\"cloakTab('none')\">off</button><button onclick=\"cloakTab('google')\">google</button><button onclick=\"cloakTab('classroom')\">classroom</button><button onclick=\"cloakTab('docs')\">docs</button><button onclick=\"cloakTab('drive')\">drive</button><button onclick=\"cloakOpen()\">open in a tab</button><button type="button" data-clickoff onclick="gxClickoff()">clickoff: off</button></div><div class=\"dm-sec\">sky</div><div class=\"sb-cloak dm-sky\"><button type=\"button\" data-sky=\"nebula\" onclick=\"gxSetSky('nebula')\">nebula</button><button type=\"button\" data-sky=\"amber\" onclick=\"gxSetSky('amber')\">amber</button><button type=\"button\" data-sky=\"violet\" onclick=\"gxSetSky('violet')\">violet</button><button type=\"button\" data-sky=\"ice\" onclick=\"gxSetSky('ice')\">ice</button><button type=\"button\" data-sky=\"blood\" onclick=\"gxSetSky('blood')\">blood moon</button></div><div class=\"dm-sec\">personalize</div><div class=\"sb-cloak dm-pers\"><button type=\"button\" data-navm=\"bar\" onclick=\"gxSetNav('bar')\">top bar</button><button type=\"button\" data-navm=\"side\" onclick=\"gxSetNav('side')\">sidebar</button><button type=\"button\" data-accm=\"\" onclick=\"gxSetAcc('')\">accent: sky</button><button type=\"button\" data-accm=\"crimson\" onclick=\"gxSetAcc('crimson')\">crimson</button><button type=\"button\" data-accm=\"azure\" onclick=\"gxSetAcc('azure')\">azure</button><button type=\"button\" data-accm=\"toxic\" onclick=\"gxSetAcc('toxic')\">toxic</button><button type=\"button\" data-accm=\"gold\" onclick=\"gxSetAcc('gold')\">gold</button><button type=\"button\" data-accm=\"rose\" onclick=\"gxSetAcc('rose')\">rose</button><button type=\"button\" data-motion onclick=\"gxToggleMotion()\">animations: on</button><a href=\"/customize\" style=\"flex:1 1 100%;text-align:center;background:rgba(var(--acc),.18);border:1px solid rgba(var(--star),.4);color:#fff;border-radius:999px;padding:8px 11px;font-size:12.5px;font-weight:700;text-decoration:none\">make it urs \u2014 full builder</a></div></div></div></header><aside id=\"siderail\"><a class=\"rl-logo\" href=\"/\"><img class=\"rl-star\" src=\"/logo-blue-192.png?v=2\" alt=\"\"><span class=\"rl-wm\">6ix<span>networks</span></span></a><nav class=\"rl\"><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">main</div><a class=\"gx2-nv-item\" href=\"/\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg><span>home</span></a><a class=\"gx2-nv-item\" href=\"/search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>search</span></a><a class=\"gx2-nv-item\" href=\"/gs\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg><span>games</span></a><a class=\"gx2-nv-item\" href=\"/apps\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/></svg><span>apps</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">watch</div><a class=\"gx2-nv-item\" href=\"/movies\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg><span>6ixflix</span></a><a class=\"gx2-nv-item\" href=\"/yt\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg><span>6ixtube</span></a><a class=\"gx2-nv-item\" href=\"/tiktok\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\" fill=\"currentColor\" stroke=\"none\"/></svg><span>tiktok</span></a><a class=\"gx2-nv-item\" href=\"/music\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg><span>6ixmusic</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">social</div><a class=\"gx2-nv-item\" href=\"/chat\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg><span>6ixchat</span></a><a class=\"gx2-nv-item\" href=\"/people\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg><span>people</span></a><a class=\"gx2-nv-item\" href=\"/party\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/></svg><span>party</span></a><a class=\"gx2-nv-item\" href=\"/confess\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 10h.01\"/><path d=\"M15 10h.01\"/><path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\"/></svg><span>confessions</span></a><a class=\"gx2-nv-item\" href=\"/vid\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"23 7 16 12 23 17 23 7\"/><rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\"/></svg><span>6ixvid</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">play</div><a class=\"gx2-nv-item\" href=\"/world\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\"><path d=\"M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z\"/></svg><span>six's network</span></a><a class=\"gx2-nv-item\" href=\"/world3d\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/></svg><span>world 3d</span></a><a class=\"gx2-nv-item\" href=\"/blox\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg><span>6ixblox</span></a><a class=\"gx2-nv-item\" href=\"/emu\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"5\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><circle cx=\"16.5\" cy=\"11\" r=\".4\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"14\" r=\".4\" fill=\"currentColor\"/></svg><span>emulator</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">create</div><a class=\"gx2-nv-item\" href=\"/forge\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"6\" y1=\"12\" x2=\"10\" y2=\"12\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/><line x1=\"15\" y1=\"13\" x2=\"15.01\" y2=\"13\"/><line x1=\"18\" y1=\"11\" x2=\"18.01\" y2=\"11\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.62 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.62-6.584-.685-7.258A4 4 0 0 0 17.32 5z\"/></svg><span>forge</span></a><a class=\"gx2-nv-item\" href=\"/sites\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"9\" y1=\"21\" x2=\"9\" y2=\"9\"/></svg><span>sites</span></a><a class=\"gx2-nv-item\" href=\"/ai\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg><span>six ai</span></a><a class=\"gx2-nv-item\" href=\"/hw\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg><span>hw helper</span></a></div><div class=\"gx2-nv-group\"><div class=\"gx2-nv-label\">library</div><a class=\"gx2-nv-item\" href=\"/vault\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg><span>the vault</span></a><a class=\"gx2-nv-item\" href=\"/apks\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.5 9.4 7.55 4.24\"/><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"12\"/></svg><span>apks</span></a><a class=\"gx2-nv-item\" href=\"/requests\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg><span>requests</span></a><a class=\"gx2-nv-item\" href=\"/news\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/><path d=\"M18 14h-8\"/><path d=\"M15 18h-5\"/><path d=\"M10 6h8v4h-8V6Z\"/></svg><span>news</span></a><a class=\"gx2-nv-item\" href=\"/tools\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg><span>tools</span></a><a class=\"gx2-nv-item\" href=\"/space\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\" stroke=\"none\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.2\" transform=\"rotate(-18 12 12)\"/></svg><span>space</span></a><a class=\"gx2-nv-item\" href=\"/download\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>download</span></a><a class=\"gx2-nv-item\" href=\"/linkgen\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></svg><span>link gen</span></a></div></nav><div class=\"rl-foot\"><a href=\"/account\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg><span>account</span></a><a href=\"/customize\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg><span>customize</span></a><button id=\"railMenu\" type=\"button\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg><span>more</span></button></div></aside>${TABBAR_HTML}<div id="gxBar" hidden><img id="gxArt" alt=""><div class="gxb-meta"><b id="gxT"></b><span id="gxA"></span></div><div class="gxb-mid"><div class="gxb-btns"><button type="button" class="gxb-btn" id="gxShuf" aria-label="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button><button type="button" class="gxb-btn" id="gxPrev" aria-label="previous"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2.4v12H7zM19 6v12L9.8 12z"/></svg></button><button type="button" class="gxb-btn gxb-main" id="gxPlay" aria-label="play or pause"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><button type="button" class="gxb-btn" id="gxNext" aria-label="next"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 6H17v12h-2.4zM5 6v12l9.2-6z"/></svg></button><button type="button" class="gxb-btn" id="gxRep" aria-label="repeat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="gxRepN"></span></button></div><div class="gxb-prog" id="gxProg"><span id="gxCur">0:00</span><div class="gxb-tr"><div id="gxFill"></div></div><span id="gxDur">0:00</span></div></div><div class="gxb-end"><button type="button" class="gxb-btn" id="gxLike" aria-label="like"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button><button type="button" class="gxb-btn" id="gxDl" aria-label="download mp3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button><button type="button" class="gxb-btn" id="gxQB" aria-label="queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h13"/><path d="M4 12h13"/><path d="M4 18h9"/><path d="M18 15l5 3-5 3z" fill="currentColor" stroke="none"/></svg></button><span class="gxb-volwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="gxVolR" min="0" max="100" value="85"></span><button type="button" class="gxb-btn" id="gxClose" aria-label="close player"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><audio id="gxAu" preload="auto"></audio></div><script>(function(){
   if (window.gxMusic) return;
   if (window.top !== window) { try { if (window.top.gxMusic) return; } catch (e) {} }
   var bar = document.getElementById('gxBar'); if (!bar) return;
@@ -2382,6 +2380,8 @@ a{transition:color .15s ease}
 body.has-sb{padding-bottom:118px}
 .app6{padding-bottom:104px}
 html.gx-framed body.has-sb{padding-bottom:86px}
+html.gx-framed #topbar,html.gx-framed #siderail,html.gx-framed #tabbar,html.gx-framed #tabSheet{display:none!important}
+@media(min-width:1100px){html.gx-framed body[data-nav="side"]{padding-left:20px}}
 html.gx-framed .app6{padding-bottom:78px}
 }
 
@@ -3832,7 +3832,7 @@ function gxSjInit(){
 function sjEncodeUrl(str) { return encodeURIComponent(str); }
 function sjDecodeUrl(str) { try { return decodeURIComponent(str); } catch (e) { return str; } }
 function uvWarmPage(target) {
-  let classic = '/home';
+  let classic = '/';
   try { if (/^https:\/\//i.test(target || '')) classic = proxied(target); } catch (e) {}
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -4134,7 +4134,7 @@ setInterval(hook, 900);
 </html>`;
 }
 function sjWarmPage(target) {
-  let classic = '/home';
+  let classic = '/';
   try { if (/^https:\/\//i.test(target || '')) classic = proxied(target); } catch (e) {}
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -7701,7 +7701,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <div class="nwrap">
-<a class="back" href="/home">← 6ixNetworks</a>
+<a class="back" href="/">← 6ixNetworks</a>
 <div class="nmast"><div class="nmk">6ix wire</div><h1>news</h1><p class="nmsub">the day's stories, one clean feed.</p></div>
 <div class="nbrief" id="nBrief" hidden><div class="nb-h">✦ six daily brief</div><div id="nbBody"></div></div>
 <div class="nchips" id="nChips">
@@ -7860,7 +7860,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 <body>${STAR_CANVAS}
 <div class="wrap">
 <div class="nwrap">
-<a class="back" href="/home">← 6ixNetworks</a>
+<a class="back" href="/">← 6ixNetworks</a>
 <h1>confessions</h1>
 <form class="cfform" id="cfForm">
 <textarea id="cfText" maxlength="300" placeholder="drop ur confession…"></textarea>
@@ -8182,7 +8182,7 @@ document.addEventListener('click', function (e) {
     b.addEventListener('click', function () { cur = s[0]; render(); });
     nav.appendChild(b);
   });
-  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/home'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
+  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
 })();
 load();
 </script>
@@ -8319,7 +8319,7 @@ document.addEventListener('click', function (e) {
     b.addEventListener('click', function () { cur = s[0]; render(); });
     nav.appendChild(b);
   });
-  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/home'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
+  var home = document.createElement('a'); home.className = 'nbtn'; home.href = '/'; home.textContent = 'back to site'; home.style.textDecoration = 'none'; nav.appendChild(home);
 })();
 load();
 </script>
@@ -10097,7 +10097,7 @@ body[data-nav="side"] .clockbox{left:262px}
 </style><style>/* REDESIGN V2 stage5 space */.clockbox{backdrop-filter:blur(14px);background:rgba(10,10,18,.42);border:1px solid rgba(255,255,255,.14);border-radius:22px!important;padding:22px 26px}.controls{backdrop-filter:blur(14px);background:rgba(10,10,18,.45);border:1px solid rgba(255,255,255,.12);border-radius:18px!important}.mainbtn{border-radius:999px!important}</style></head><body>
 <canvas id="void"></canvas><div class="halo"></div>
 <div class="brand chrome">six <span>✦</span> space</div>
-<a class="mainbtn chrome" href="/home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>main page</a>
+<a class="mainbtn chrome" href="/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>main page</a>
 <div class="clockbox chrome"><div id="clock">--:--</div><div id="dateline"></div><div id="breath"></div></div>
 <div class="hint chrome">tap the view to bring the buttons back</div>
 <div class="controls chrome">
@@ -10287,7 +10287,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 #doc,#editq{background:var(--bg-primary)}
 
 </style><style>/* REDESIGN V2 stage5 hw */.hwwrap{max-width:920px}.hwcard{border-radius:18px!important;box-shadow:0 14px 36px rgba(0,0,0,.30)}input,textarea,select{font-size:16px}.mode{border-radius:999px!important}</style></head><body>${STAR_CANVAS}<div class="wrap hwwrap">
-<a class="back" href="/home">← home</a> · <a class="back" href="/ai">ask six ✦</a>
+<a class="back" href="/">← home</a> · <a class="back" href="/ai">ask six ✦</a>
 <h1>hw <span>helper</span></h1>
 
 <div class="hwgrid">
@@ -10585,7 +10585,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 </style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): people discovery cards ===== */.pp-wrap{max-width:1120px}.pp-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.ppcard{transition:transform .18s ease,border-color .18s ease}.ppcard:hover{transform:translateY(-2px)}.ppcard .av{box-shadow:0 0 0 2px rgba(139,120,255,.45)}.log-h{margin-top:28px}</style></head>
 <body>${STAR_CANVAS}
 <div class="wrap">
-<a class="back" href="/home">&larr; home</a>
+<a class="back" href="/">&larr; home</a>
 <h1>people on 6ix</h1>
 <p class="sub" id="ppMeta">everyone here</p>
 <div class="pp-wrap"><div class="pp-grid" id="ppGrid"></div>
@@ -10686,7 +10686,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .fxglow{text-shadow:0 0 8px rgba(139,124,255,.95),0 0 2px rgba(255,255,255,.6)}.fxgrad{background:linear-gradient(90deg,#8b7cff,#ff5ea8,#ffd257);-webkit-background-clip:text;background-clip:text;color:transparent}.fxrain{background:linear-gradient(90deg,#ff5a5a,#ffb52e,#3ddc84,#38b6ff,#c86bff,#ff5a5a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxslide 3.2s linear infinite}.fxghost{color:#e6e9f7;text-shadow:0 0 12px rgba(255,255,255,.9),0 0 30px rgba(190,200,255,.45)}.fxfrost{color:#bfe9ff;text-shadow:0 0 8px rgba(80,200,255,.95),0 0 22px rgba(80,200,255,.45)}.fxtoxic{color:#b6ff5e;text-shadow:0 0 8px rgba(120,255,60,.9),0 0 20px rgba(120,255,60,.4)}.fxsunset{background:linear-gradient(90deg,#ff9a3d,#ff5e7a,#c86bff);-webkit-background-clip:text;background-clip:text;color:transparent}.fxfire{color:#ffb03a;text-shadow:0 0 6px rgba(255,90,0,.95),0 0 18px rgba(255,60,0,.55);animation:fxflick 1.1s ease-in-out infinite alternate}.fxgold{background:linear-gradient(90deg,#8a641c,#ffd257,#fff3b0,#ffd257,#8a641c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxshine 2.8s linear infinite}.fxglitch{color:#fff;text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85);animation:fxgl 1.7s steps(2) infinite}.fxgalaxy{background:linear-gradient(90deg,#7b5cff,#ff5ea8,#38b6ff,#7b5cff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxslide 4s linear infinite}@keyframes fxslide{to{background-position:300% 0}}@keyframes fxshine{to{background-position:200% 0}}@keyframes fxflick{from{text-shadow:0 0 5px rgba(255,90,0,.8),0 0 14px rgba(255,60,0,.45)}to{text-shadow:0 0 9px rgba(255,120,0,1),0 0 24px rgba(255,60,0,.65)}}@keyframes fxgl{0%{text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85)}50%{text-shadow:-2px 0 rgba(255,45,85,.85),2px 0 rgba(45,226,255,.85)}100%{text-shadow:2px 0 rgba(255,45,85,.85),-2px 0 rgba(45,226,255,.85)}}
 </style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): profile identity layout ===== */.up{max-width:640px}.upcard{border-radius:24px}.psec{margin-top:20px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1 1 100px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 8px}.pav{box-shadow:0 0 0 3px rgba(139,120,255,.5)}</style></head>
 <body>${STAR_CANVAS}<div class="wrap">
-<a class="back" href="/home">← home</a>
+<a class="back" href="/">← home</a>
 <div class="up"><div id="uMsg">loading profile...</div>
 <div class="upcard" id="uCard" hidden><div class="pbanner" id="uBanner"></div><div class="pbody">
 <div style="position:relative;width:88px"><div class="pav" id="uAv"></div><span id="uAvDot" style="position:absolute;right:2px;bottom:2px;width:19px;height:19px;border-radius:50%;background:#52525b;border:3px solid var(--surface);z-index:2"></span></div>
@@ -10854,7 +10854,7 @@ body{display:block;padding:0;min-height:100dvh}
 </style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): auth polish ===== */.authcard{border-radius:24px;padding:34px 30px 26px}.authwrap{padding:32px 16px 56px}.authcard input{font-size:16px}</style></head>
 <body><canvas id="stars"></canvas><script src="/stars.js"></script>
 <div class="authwrap"><div class="authcard">
-<a class="authlogo" href="/home">6ix<span>networks</span></a>
+<a class="authlogo" href="/">6ix<span>networks</span></a>
 <h1>${login ? 'welcome back' : 'join 6ixnetworks'}</h1>
 <p class="authsub">${login ? 'ur friends, dms n calls are waitin' : 'one account for the whole site'}</p>
 <div class="aerr" id="aErr"></div>
@@ -10872,10 +10872,10 @@ ${login ? '<div class="aforgot"><button type="button" id="aForgotBtn">forgot pas
 <script src="/ui.js"></script>
 <script>
 var MODE = '${login ? 'login' : 'signup'}';
-var next = '/home';
+var next = '/';
 try { var nx = new URLSearchParams(location.search).get('next') || ''; if (nx && nx.charAt(0) === '/' && nx.charAt(1) !== '/') next = nx; } catch(e){}
 var sw = document.getElementById('aSwitch'); if (sw) sw.href = sw.getAttribute('href') + '?next=' + encodeURIComponent(next);
-fetch('/auth/me').then(function(r){ return r.json(); }).then(function(o){ if (o && o.user) location.replace(next === '/home' ? '/account' : next); }).catch(function(){});
+fetch('/auth/me').then(function(r){ return r.json(); }).then(function(o){ if (o && o.user) location.replace(next === '/' ? '/account' : next); }).catch(function(){});
 var passEl = document.getElementById('aPass');
 document.getElementById('aEye').addEventListener('click', function(){ passEl.type = passEl.type === 'password' ? 'text' : 'password'; passEl.focus(); });
 var form = document.getElementById('aForm'), err = document.getElementById('aErr'), btn = document.getElementById('aSubmit');
@@ -10994,7 +10994,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .bpk.on{background:var(--accent-muted);border-color:var(--accent-border);color:var(--accent-bright)}
 </style><style>/* ===== REDESIGN V2 STAGE 6 (work-B): sectioned account home ===== */.acc{max-width:620px}.acc .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 14px}.acc .sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary,#9a9aad);margin:24px 0 8px}</style></head>
 <body>${STAR_CANVAS}<div class="wrap">
-<a class="back" href="/home">← home</a>
+<a class="back" href="/">← home</a>
 <h1>ur <span>account</span></h1>
 <p style="opacity:.8;max-width:560px">one name, one password. no email, no codes. there is NO password reset — forget it n the name is gone.</p>
 <div class="acc">
@@ -11278,7 +11278,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .savedrow .dots{display:flex;gap:4px}
 .savedrow .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
 </style><style>/* REDESIGN V2 stage5 customize */.czgrid{max-width:1120px}.panel{border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)}.czpre{border:2px solid rgba(139,120,255,.35);border-radius:18px!important;box-shadow:0 16px 40px rgba(0,0,0,.35)}input,textarea,select{font-size:16px}</style></head><body>${STAR_CANVAS}<div class="wrap">
-<a class="back" href="/home">\u2190 6ixNetworks</a>
+<a class="back" href="/">\u2190 6ixNetworks</a>
 <h1>make it urs</h1>
 <p class="sub">the whole site \u2014 ur colors, ur font, ur corners. make a code n share it when its perfect.</p>
 <div class="czgrid">
@@ -11515,7 +11515,7 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .trow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
 #tmin{width:70px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:9px;text-align:center;font-family:inherit}
 </style><style>/* REDESIGN V2 stage5 tools */.wrap{max-width:1120px}.panel{border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)}.kgrid button{border-radius:12px!important}input,textarea,select{font-size:16px}</style></head><body>${STAR_CANVAS}<div class="wrap">
-<a class="back" href="/home">← 6ixNetworks</a>
+<a class="back" href="/">← 6ixNetworks</a>
 <h1>6ix<span>Networks</span> tools</h1>
 <div class="tools">
 <div class="panel"><h2>file download</h2><a class="chip" href="/download" style="text-decoration:none">open the downloader</a></div>
@@ -11840,7 +11840,7 @@ body.has-tb{padding-top:0}
 <body>${STAR_CANVAS}<canvas id="stars"></canvas><script src="/stars.js?e=96"></script>
 <div id="tabstrip"></div>
   
-  <div id="toolbar"><div class="navbtns"><button type="button" id="nback" aria-label="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="nfwd" aria-label="forward"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" id="nreload" aria-label="reload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg></button><a id="nhome" href="/home" aria-label="home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></a></div>
+  <div id="toolbar"><div class="navbtns"><button type="button" id="nback" aria-label="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="nfwd" aria-label="forward"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" id="nreload" aria-label="reload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg></button><a id="nhome" href="/" aria-label="home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></a></div>
   <form id="omni" action="/go" method="get">
     
     <input name="q" type="text" placeholder="search or type a site \u2726" autocomplete="off" autofocus list="sg">
@@ -12268,6 +12268,107 @@ const HOME_FUN = `<style>
    on open and removed on close; heavy/proxied/call apps navigate
    full-page (see windowMode in the registry). No COOP/COEP anywhere. */
 function osPage() { return OS_HTML; }
+/* ===== 6ixOS conversion: document-route classification =====
+   The OS shell is the only top-level document surface. Every user-facing
+   document route in OS_DOC_EXACT / OS_DOC_PREFIX resolves through the OS:
+   a top-level browser navigation receives the shell with boot state for
+   that exact route (path + query preserved in the address bar), while an
+   internal application-content request (iframe load, fetch, subresource)
+   falls through to the existing dispatch and receives the real page from
+   the existing builders, behind the exact same server-side auth checks.
+   Deliberately NOT document routes (never intercepted): APIs, /auth/*,
+   websockets and polling endpoints, the proxy machinery (/go, /px/,
+   /gproxy/, /browse/, /uv, /sj and their service prefixes), streaming
+   (/yt/stream, /yt/warm, /tk/*), downloads (/dl), user-published sites
+   (/s/ and subdomains), static game files (/games/<file>), assets,
+   manifests, service workers, /robots.txt, /sitemap.xml, /healthz, the
+   /enter gate flow, the /shell cloak surface, and pure redirect routes
+   (/fyp, /rh, /changelog), whose redirects land on document routes. */
+const OS_DOC_EXACT = new Set([
+  '/study', '/privacy', '/search', '/linkgen', '/linkgen.html', '/admin', '/mod', '/customize', '/tools',
+  '/chat', '/chat/call', '/ai', '/ai/game', '/hw', '/doc', '/sites', '/emu', '/download',
+  '/gs', '/apps', '/space', '/news', '/people', '/confess', '/movies', '/stream', '/vault', '/apks', '/watch', '/forge', '/requests',
+  '/blox', '/g/2048', '/g/cookie', '/play', '/newsplay', '/appplay', '/party', '/world', '/world3d', '/vid',
+  '/tiktok', '/tiktok/watch', '/music', '/status', '/byod', '/login', '/signup', '/reset', '/account',
+  '/yt', '/yt/web', '/yt/shorts', '/yt/studio', '/yt/upload', '/yt/library', '/yt/find', '/yt/home', '/yt/watch', '/yt/search',
+  '/explore', '/categories', '/featured', '/updates', '/learn', '/learn/guides', '/homework-help', '/subjects', '/focus', '/productivity',
+  '/calculator', '/converter', '/text-tools', '/notes', '/timer', '/account-tools', '/entertainment', '/media-help', '/video',
+  '/community', '/community/guidelines', '/safety', '/help', '/help/chat', '/faq', '/about', '/contact', '/terms', '/accessibility',
+  '/games/categories', '/games/requests'
+]);
+const OS_DOC_PREFIX = ['/u/', '/party/', '/learn/guides/', '/yt/channel/', '/yt/pl/'];
+function osIsDocRoute(p) {
+  if (OS_DOC_EXACT.has(p)) return true;
+  for (const pre of OS_DOC_PREFIX) if (p.startsWith(pre)) return true;
+  return false;
+}
+/* A request is a top-level browser navigation when the browser says so
+   (Sec-Fetch-Dest: document). If-ramed content loads say "iframe",
+   fetches say "empty", subresources name their kind — all of those are
+   application-content requests. Header-less clients fall back to the
+   Accept signal so plain tools keep receiving content, never the shell. */
+function osShellWanted(req) {
+  const d = req.headers['sec-fetch-dest'];
+  if (d) return d === 'document';
+  const m = req.headers['sec-fetch-mode'];
+  if (m) return m === 'navigate';
+  const a = String(req.headers.accept || '');
+  return a.indexOf('text/html') >= 0;
+}
+function osPageBoot(bootPath) {
+  const boot = '<script>window.__OS_BOOT=' + JSON.stringify(String(bootPath || '/')).replace(/</g, '\\u003c') + ';</' + 'script>';
+  // the boot state must exist BEFORE the OS script runs: inject it
+  // immediately ahead of the shell's main script tag.
+  let ix = OS_HTML.lastIndexOf('<script>');
+  if (ix < 0) ix = OS_HTML.lastIndexOf('</body>');
+  return ix < 0 ? OS_HTML + boot : OS_HTML.slice(0, ix) + boot + OS_HTML.slice(ix);
+}
+/* The in-application navigation bridge, appended to the shared chrome
+   script (/ui.js). It activates ONLY inside a frame hosted by the OS
+   shell (probed via the shell's own host elements, same-origin), so
+   top-level loads and other framers (the /shell cloak, cloak tabs) keep
+   exactly their previous behavior. While active it reports platform
+   navigation to the parent with {type:'os-nav', action, route} and
+   suppresses the legacy website chrome presentation via gx-framed.
+   Downloads, proxy destinations, auth posts, external links, media and
+   non-document routes are never intercepted. */
+function osBridgeJs() {
+  const exact = JSON.stringify([...OS_DOC_EXACT]);
+  const prefix = JSON.stringify(OS_DOC_PREFIX);
+  return '\n;(function(){'
+    + 'if (window.parent === window) return;'
+    + 'var isOs = false;'
+    + 'try { isOs = !!(window.parent.document && (window.parent.document.getElementById("osFsHost") || window.parent.document.getElementById("osMHost"))); } catch (e) { isOs = false; }'
+    + 'if (!isOs) return;'
+    + 'try { document.documentElement.classList.add("gx-framed"); } catch (e) {}'
+    + 'var EXACT = ' + exact + ', PREFIX = ' + prefix + ';'
+    + 'function isDoc(p){ if (EXACT.indexOf(p) >= 0) return true; for (var i = 0; i < PREFIX.length; i++) if (p.indexOf(PREFIX[i]) === 0) return true; return false; }'
+    + 'function post(action, route){ try { window.parent.postMessage({ type: "os-nav", action: action, route: route }, location.origin); } catch (e) {} }'
+    + 'function routeOf(href){ try { var u = new URL(href, location.href); if (u.origin !== location.origin) return null; return u.pathname + u.search + u.hash; } catch (e) { return null; } }'
+    + 'window.addEventListener("click", function(e){'
+    + 'var t = e.target; var a = (t && t.closest) ? t.closest("a[href]") : null; if (!a) return;'
+    + 'if (a.target && a.target !== "_self") return;'
+    + 'var href = a.getAttribute("href"); if (!href || href.charAt(0) === "#") return;'
+    + 'var r = routeOf(href); if (!r) return;'
+    + 'var p = r.split("?")[0].split("#")[0];'
+    + 'if (p === "/" || p === "/home") { e.preventDefault(); e.stopPropagation(); post("home", "/"); return; }'
+    + 'if (!isDoc(p)) return;'
+    + 'e.preventDefault(); e.stopPropagation(); post("open", r);'
+    + '}, true);'
+    + 'window.addEventListener("submit", function(e){'
+    + 'var f = e.target; if (!f || !f.getAttribute) return;'
+    + 'var method = (f.getAttribute("method") || "get").toLowerCase(); if (method !== "get") return;'
+    + 'var r = routeOf(f.getAttribute("action") || location.pathname); if (!r) return;'
+    + 'var p = r.split("?")[0].split("#")[0];'
+    + 'if (p !== "/" && p !== "/home" && !isDoc(p)) return;'
+    + 'var qs = []; try { new FormData(f).forEach(function(v, k){ if (typeof v === "string") qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); }); } catch (err) {}'
+    + 'e.preventDefault(); e.stopPropagation();'
+    + 'if (p === "/" || p === "/home") { post("home", "/"); return; }'
+    + 'post("open", p + (qs.length ? "?" + qs.join("&") : ""));'
+    + '}, true);'
+    + '})();';
+}
+
 const OS_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12695,7 +12796,7 @@ var P = {
   bookm:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   hist:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>'
 };
-function svgOf(inner, size){ return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
+function svgOf(inner, size){ if (typeof inner === 'string' && Object.prototype.hasOwnProperty.call(P, inner)) inner = P[inner]; return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
 /* fields: id, name, icon, route (null = OS panel), cat, win: 'win'|'full', desk, mob, dock (default-dock), dockOk (dock-eligible), pin (taskbar/launcher pinned), auth */
 var OS_APPS = [
   { id:'explore', name:'Explore', icon:'grid', route:'/explore', cat:'Discover', win:'win', desk:1, mob:1, pin:1, desc:'See everything on 6ixNetworks in one place.' },
@@ -12751,6 +12852,21 @@ var OS_APPS = [
   { id:'about', name:'About', icon:'info', route:'/about', cat:'System', win:'win', mob:0, desc:'What 6ixNetworks is.' },
   { id:'admin', name:'Owner Dashboard', icon:'shield', route:'/admin', cat:'System', win:'full', mob:1, perm:'owner', desc:'Owner dashboard. Users, roles and site controls.' },
   { id:'mod', name:'Mod Dashboard', icon:'eye', route:'/mod', cat:'System', win:'full', mob:1, perm:'mod', desc:'Moderator dashboard. Reports and actions.' },
+  { id:'guides', name:'Guides', icon:'book', route:'/learn/guides', cat:'Learn', win:'win', mob:1, desc:'Step-by-step learning guides.' },
+  { id:'subjects', name:'Subjects', icon:'book', route:'/subjects', cat:'Learn', win:'win', mob:1, desc:'Browse study help by subject.' },
+  { id:'hwhelp', name:'Homework Help', icon:'pen', route:'/homework-help', cat:'Learn', win:'win', mob:1, desc:'Homework help overview and tools.' },
+  { id:'community', name:'Community', icon:'users', route:'/community', cat:'Social', win:'win', mob:1, desc:'Community pages and guidelines.' },
+  { id:'guidelines', name:'Guidelines', icon:'book', route:'/community/guidelines', cat:'Social', win:'win', mob:1, desc:'Community guidelines.' },
+  { id:'safety', name:'Safety', icon:'shield', route:'/safety', cat:'System', win:'win', mob:1, desc:'How safety and reporting work on 6ix.' },
+  { id:'faq', name:'FAQ', icon:'help', route:'/faq', cat:'System', win:'win', mob:1, desc:'Frequently asked questions.' },
+  { id:'contact', name:'Contact', icon:'send', route:'/contact', cat:'System', win:'win', mob:1, desc:'How to reach the 6ix team.' },
+  { id:'privacy', name:'Privacy', icon:'lock', route:'/privacy', cat:'System', win:'win', mob:1, desc:'How 6ixNetworks handles data.' },
+  { id:'terms', name:'Terms', icon:'file', route:'/terms', cat:'System', win:'win', mob:1, desc:'Terms of use.' },
+  { id:'accessibility', name:'Accessibility', icon:'eye', route:'/accessibility', cat:'System', win:'win', mob:1, desc:'Accessibility statement and options.' },
+  { id:'mediahelp', name:'Media Help', icon:'film', route:'/media-help', cat:'System', win:'win', mob:1, desc:'Help with movies, video and music.' },
+  { id:'helpchat', name:'Chat Help', icon:'chat', route:'/help/chat', cat:'System', win:'win', mob:1, desc:'Help with 6ixChat.' },
+  { id:'accounttools', name:'Account Tools', icon:'user', route:'/account-tools', cat:'Tools', win:'win', mob:1, desc:'Account-related tools and info.' },
+  { id:'video', name:'Video', icon:'tube', route:'/video', cat:'Media', win:'win', mob:1, desc:'Video on 6ixNetworks.' },
   { id:'settings', name:'Settings', icon:'gear', route:null, cat:'System', win:'panel', desk:1, mob:1, pin:1, desc:'6ixOS preferences.' }
 ];
 var APP_BY_ID = {};
@@ -12950,14 +13066,14 @@ $('osMSearchIc').innerHTML = svgOf(P.search, 17);
 $('osMSSearchIc').innerHTML = svgOf(P.search, 18);
 $('osLSearchIc').innerHTML = svgOf(P.search, 17);
 /* ================= open apps ================= */
-function openApp(id){
+function openApp(id, url){
   var a = APP_BY_ID[id]; if (!a) return;
   if (!appVisible(a)) return;
   pushRecent(id);
   if (a.win === 'panel') { openPanel(id); return; }
-  if (isMob()) { openMobileApp(id); return; }
-  if (a.win === 'win') { openWin(a); return; }
-  openFs(a);
+  if (isMob()) { openMobileApp(id, false, url); return; }
+  if (a.win === 'win') { openWin(a, url); return; }
+  openFs(a, false, url);
 }
 /* ================= window manager ================= */
 var wins = {}, zTop = 100, activeId = null, winSeq = 0;
@@ -13021,9 +13137,14 @@ function focusWin(id){
   var w = wins[id]; if (w) { w.el.style.zIndex = ++zTop; }
   syncTaskOpen();
 }
-function openWin(a){
+function openWin(a, url){
   fsHide();
-  if (wins[a.id]) { restoreWin(a.id); return; }
+  if (wins[a.id]) {
+    var w0 = wins[a.id];
+    if (w0.stale) { w0.stale = false; w0.url = a.route; try { w0.ifr.src = a.route; } catch(e){} }
+    else if (url && w0.url !== url) { w0.url = url; try { w0.ifr.src = url; } catch(e){} }
+    restoreWin(a.id); return;
+  }
   var dr = deskRect();
   var el = document.createElement('div');
   el.className = 'os-win'; el.id = 'win-' + a.id; el.setAttribute('data-win', a.id);
@@ -13039,10 +13160,11 @@ function openWin(a){
     + '<div class="os-rz ne" data-rz="ne"></div><div class="os-rz nw" data-rz="nw"></div><div class="os-rz se" data-rz="se"></div><div class="os-rz sw" data-rz="sw"></div>';
   var body = el.querySelector('.os-win-body');
   var ifr = document.createElement('iframe');
-  ifr.setAttribute('title', a.name); ifr.setAttribute('src', a.route);
+  ifr.setAttribute('title', a.name); ifr.setAttribute('src', url || a.route);
   body.appendChild(ifr);
   $('osWins').appendChild(el);
-  wins[a.id] = { el: el, ifr: ifr, min: false, max: false, state: 'normal', snap: null, prev: null };
+  wins[a.id] = { el: el, ifr: ifr, min: false, max: false, state: 'normal', snap: null, prev: null, url: url || a.route };
+  ifr.addEventListener('load', function(){ osFrameSync('win', a.id, ifr); });
   el.addEventListener('pointerdown', function(){ focusWin(a.id); }, true);
   el.querySelector('[data-wact="min"]').addEventListener('click', function(e){ e.stopPropagation(); minWin(a.id); });
   el.querySelector('[data-wact="max"]').addEventListener('click', function(e){ e.stopPropagation(); toggleMax(a.id); });
@@ -13453,7 +13575,7 @@ function togglePin(id){
   if (ix >= 0) p.splice(ix, 1); else p.push(id);
   prefs.pins = p; savePrefs(); renderTaskbar();
 }
-function persistOpen(id){ try { localStorage.setItem('sixos_open', JSON.stringify({ app: id })); } catch(e){} }
+function persistOpen(id, url){ try { localStorage.setItem('sixos_open', JSON.stringify({ app: id, url: url || null })); } catch(e){} }
 function clearPersistIf(id){
   try { var r = JSON.parse(localStorage.getItem('sixos_open') || 'null'); if (r && r.app === id) localStorage.removeItem('sixos_open'); } catch(e){}
 }
@@ -13465,19 +13587,19 @@ function restoreOpenApp(){
   if (!a || a.win !== 'full') return;
   if (a.perm && meRole === 'anon') { restorePending = true; return; }
   if (!appVisible(a)) return;
-  if (isMob()) openMobileApp(a.id, true); else openFs(a, true);
-  navState = { os:1, view:'app', app:a.id };
+  if (isMob()) openMobileApp(a.id, true, rec.url || undefined); else openFs(a, true, rec.url || undefined);
+  navState = { os:1, view:'app', app:a.id, url: rec.url || null };
   try { history.replaceState(navState, ''); } catch(e){}
 }
 /* ---- history model: one entry per view transition; Back unwinds one level ---- */
 var navState = { os:1, view:'home', app:null };
 var navDepth = 0;
-function navPush(view, app){
-  var s = { os:1, view:view, app:app || null };
-  if (navState.view === s.view && navState.app === s.app) { navState = s; return; }
+function navPush(view, app, url){
+  var s = { os:1, view:view, app:app || null, url:url || null };
+  if (navState.view === s.view && navState.app === s.app && navState.url === s.url) { navState = s; return; }
   navState = s;
   navDepth++;
-  try { history.pushState(s, ''); } catch(e){}
+  try { history.pushState(s, '', url || undefined); } catch(e){}
 }
 function closeViewUI(v){
   if (v === 'launcher') closeLauncher();
@@ -13491,7 +13613,7 @@ function navBack(){
   if (v === 'home') return;
   closeViewUI(v);
   if (navDepth > 0) { try { history.back(); } catch(e){} }
-  else { navState = { os:1, view:'home', app:null }; try { history.replaceState(navState, ''); } catch(e){} }
+  else { navState = { os:1, view:'home', app:null, url:null }; try { history.replaceState(navState, '', '/'); } catch(e){} }
 }
 function closeAllViews(){
   closeSwitcher();
@@ -13503,17 +13625,17 @@ function closeAllViews(){
   fsHide();
   mHideOnly();
 }
-function showAppView(id){
+function showAppView(id, url){
   var a = APP_BY_ID[id];
   if (!a) { closeAllViews(); return; }
   if (a.win === 'panel') { openPanel(id, true); return; }
-  if (isMob()) { openMobileApp(id, true); return; }
-  if (a.win === 'win') { fsHide(); openWin(a); return; }
-  openFs(a, true);
+  if (isMob()) { openMobileApp(id, true, url); return; }
+  if (a.win === 'win') { fsHide(); openWin(a, url); return; }
+  openFs(a, true, url);
 }
 function applyNav(s){
   navState = s;
-  if (s.view === 'app' && s.app && APP_BY_ID[s.app]) { showAppView(s.app); return; }
+  if (s.view === 'app' && s.app && APP_BY_ID[s.app]) { showAppView(s.app, s.url || undefined); return; }
   if (s.view === 'switcher') { mHideOnly(); renderSwitcher(); $('osMSwitch').classList.add('open'); return; }
   if (s.view === 'search') { mHideOnly(); $('osMSearch').classList.add('open'); renderMSearch(); return; }
   if (s.view === 'sheet' && s.app) { fsHide(); mHideOnly(); closeSwitcher(); closeMSearch(); if (launcherOpen) closeLauncher(); openPanel(s.app, true); return; }
@@ -13525,6 +13647,156 @@ window.addEventListener('popstate', function(e){
   var s = (e.state && e.state.os) ? e.state : { os:1, view:'home', app:null };
   applyNav(s);
 });
+/* ================= 6ixOS conversion: resolution, boot, bridge =================
+   The registry above stays the single source of truth for every surface.
+   OS_VIEWS maps subroutes and utility routes onto the app that owns them;
+   the hosted frame always loads the FULL requested URL, so query strings
+   and hashes survive untouched. The server injects window.__OS_BOOT with
+   the exact route this shell was served for; the URL — not localStorage —
+   decides what reopens on refresh. */
+var OS_VIEWS = [
+  { p:'/u/', app:'people' },
+  { p:'/party/', app:'party' },
+  { p:'/learn/guides/', app:'guides' },
+  { p:'/yt/channel/', app:'vid' },
+  { p:'/yt/pl/', app:'vid' },
+  { x:'/yt/watch', app:'vid' }, { x:'/yt/search', app:'vid' }, { x:'/yt/home', app:'vid' }, { x:'/yt/web', app:'vid' },
+  { x:'/games/categories', app:'games' },
+  { x:'/games/requests', app:'requests' },
+  { x:'/play', app:'games' },
+  { x:'/appplay', app:'apps' },
+  { x:'/newsplay', app:'news' },
+  { x:'/watch', app:'movies' },
+  { x:'/stream', app:'movies' },
+  { x:'/doc', app:'hw' },
+  { x:'/tiktok/watch', app:'tiktok' },
+  { x:'/login', app:'account' }, { x:'/signup', app:'account' }, { x:'/reset', app:'account' },
+  { x:'/ai/game', app:'forge' },
+  { x:'/g/2048', app:'games' }, { x:'/g/cookie', app:'games' },
+  { x:'/yt/shorts', app:'vid' }, { x:'/yt/studio', app:'vid' }, { x:'/yt/upload', app:'vid' }, { x:'/yt/library', app:'vid' }, { x:'/yt/find', app:'vid' }
+];
+function osPathOf(full){ return String(full || '').split('?')[0].split('#')[0]; }
+function osResolveApp(full){
+  var path = osPathOf(full);
+  for (var i = 0; i < OS_APPS.length; i++) { if (OS_APPS[i].route === path) return OS_APPS[i]; }
+  for (var j = 0; j < OS_VIEWS.length; j++) {
+    var v = OS_VIEWS[j];
+    if ((v.x && v.x === path) || (v.p && path.indexOf(v.p) === 0)) { var a = APP_BY_ID[v.app]; if (a) return a; }
+  }
+  return null;
+}
+function openAppAt(a, url){
+  pushRecent(a.id);
+  if (a.win === 'panel') { openPanel(a.id); return; }
+  if (isMob()) { openMobileApp(a.id, false, url); return; }
+  if (a.win === 'win') { openWin(a, url); return; }
+  openFs(a, false, url);
+}
+function osGoHome(){
+  closeAllViews();
+  try { localStorage.removeItem('sixos_open'); } catch(e){}
+  navState = { os:1, view:'home', app:null, url:null };
+  navDepth++;
+  try { history.pushState(navState, '', '/'); } catch(e){}
+}
+function osNotFound(full){
+  var old = document.getElementById('osNotFound');
+  if (old) old.remove();
+  var wrap = document.createElement('div');
+  wrap.id = 'osNotFound';
+  wrap.setAttribute('style', 'position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(6,6,10,.72);padding:20px');
+  var card = document.createElement('div');
+  card.setAttribute('style', 'max-width:420px;width:100%;background:var(--panel,#14141c);border:1px solid var(--border,rgba(255,255,255,.14));border-radius:18px;padding:24px;color:var(--text,#f4f4f5);font:15px/1.55 system-ui,sans-serif');
+  var h = document.createElement('p'); h.innerHTML = '<b>That page is not on 6ix.</b>';
+  var p = document.createElement('p'); p.textContent = String(full || '') + ' does not match any app or page here.';
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Back to 6ixOS home';
+  b.setAttribute('style', 'margin-top:10px;background:var(--accent,#8B78FF);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui,sans-serif;cursor:pointer');
+  b.addEventListener('click', function(){ wrap.remove(); osGoHome(); });
+  card.appendChild(h); card.appendChild(p); card.appendChild(b);
+  wrap.appendChild(card);
+  document.body.appendChild(wrap);
+}
+function osBootOpen(){
+  var full = (typeof window.__OS_BOOT === 'string' && window.__OS_BOOT) ? window.__OS_BOOT : null;
+  if (!full) return false;
+  var path = osPathOf(full);
+  if (path === '/' || path === '/home' || path === '/index.html') return true;
+  var a = osResolveApp(full);
+  if (!a) { osNotFound(full); return true; }
+  pushRecent(a.id);
+  if (a.win === 'panel') { openPanel(a.id, true); return true; }
+  if (isMob()) openMobileApp(a.id, true, full);
+  else if (a.win === 'win') openWin(a, full);
+  else openFs(a, true, full);
+  navState = { os:1, view:'app', app:a.id, url:full };
+  try { history.replaceState(navState, ''); } catch(e){}
+  persistOpen(a.id, full);
+  return true;
+}
+/* Frame URL sync: when a hosted frame navigates itself somewhere the
+   bridge could not intercept (inline handlers, app redirects), the shell
+   adopts the result — same app: the address bar and the restore record
+   follow the view (no new history entry); another app: the navigation is
+   adopted at OS level and the stale frame reloads its own app on return. */
+function osFrameUrl(ifr){
+  try { var l = ifr.contentWindow.location; return l.pathname + l.search + l.hash; } catch(e){ return null; }
+}
+function osFrameSync(kind, id, ifr){
+  var url = osFrameUrl(ifr); if (!url) return;
+  var host = kind === 'fs' ? fsApps[id] : (kind === 'm' ? mViews[id] : wins[id]);
+  if (!host || host.url === url) return;
+  // auth-flow surfaces are transient inside an app (an account wall
+  // redirecting its frame to the login view): they never own the OS
+  // URL, the restore record, or the app's current view.
+  var pth = osPathOf(url);
+  if (pth === '/login' || pth === '/signup' || pth === '/reset') return;
+  host.url = url;
+  var a = osResolveApp(url);
+  if (a && a.id !== id) { host.stale = true; openAppAt(a, url); return; }
+  var active = (kind === 'fs' && fsActiveId === id) || (kind === 'm' && mActiveId === id) || (kind === 'win' && activeId === id);
+  if (active && a) {
+    navState = { os:1, view:'app', app:id, url:url };
+    try { history.replaceState(navState, '', url); } catch(e){}
+    persistOpen(id, url);
+  }
+}
+/* Navigation bridge receiver. A message is honored only when it comes
+   from this origin, from a frame this shell actually hosts, and matches
+   the exact {type:'os-nav', action, route} shape. The bridge can never
+   open privileged content by itself: it only asks the shell to open an
+   app, and the server decides what content that app receives. */
+function osHostedFrame(win){
+  var pools = [fsApps, mViews, wins];
+  for (var i = 0; i < pools.length; i++) {
+    var keys = Object.keys(pools[i]);
+    for (var j = 0; j < keys.length; j++) {
+      var h = pools[i][keys[j]];
+      if (h && h.ifr && h.ifr.contentWindow === win) return { id: keys[j], host: h };
+    }
+  }
+  return null;
+}
+window.addEventListener('message', function(e){
+  if (e.origin !== location.origin) return;
+  var d = e.data;
+  if (!d || d.type !== 'os-nav' || typeof d.route !== 'string' || d.route.charAt(0) !== '/') return;
+  var src = osHostedFrame(e.source); if (!src) return;
+  if (d.action === 'home') { osGoHome(); return; }
+  if (d.action === 'back') { navBack(); return; }
+  if (d.action !== 'open') return;
+  var full = d.route;
+  var path = osPathOf(full);
+  if (path === '/' || path === '/home') { osGoHome(); return; }
+  var a = osResolveApp(full);
+  if (!a) { osNotFound(full); return; }
+  if (a.id === src.id) {
+    try { src.host.ifr.contentWindow.location.href = full; } catch(err){ src.host.ifr.src = full; }
+    return;
+  }
+  openAppAt(a, full);
+});
+
 /* ---- shared frame policy ---- */
 function frameAllow(a){
   var base = 'autoplay; fullscreen; clipboard-write; downloads';
@@ -13532,35 +13804,36 @@ function frameAllow(a){
 }
 /* ---- desktop full-screen app host ---- */
 var fsApps = {}, fsActiveId = null;
-function openFs(a, fromNav){
+function openFs(a, fromNav, url){
   if (!fsApps[a.id]) {
     var el = document.createElement('div');
     el.className = 'os-fs'; el.setAttribute('data-fs', a.id);
     el.innerHTML = '<div class="os-fs-bar"><span class="os-wic">' + svgOf(a.icon, 17) + '</span><b>' + a.name + '</b>'
       + '<button class="os-wbtn" data-fact="switch" type="button" aria-label="all apps" title="All apps">' + svgOf(P.grid, 15) + '</button>'
       + '<button class="os-wbtn" data-fact="reload" type="button" aria-label="reload app" title="Reload">' + svgOf(P.refresh, 14) + '</button>'
-      + '<button class="os-wbtn" data-fact="stand" type="button" aria-label="open standalone page" title="Open standalone">' + svgOf(P.ext, 14) + '</button>'
       + '<button class="os-wbtn" data-fact="desk" type="button" aria-label="return to desktop" title="Desktop">' + svgOf(P.home, 15) + '</button>'
       + '<button class="os-wbtn close" data-fact="close" type="button" aria-label="close app" title="Close">' + svgOf(P.x, 14) + '</button></div>'
       + '<div class="os-fs-body"></div>';
     var ifr = document.createElement('iframe');
     ifr.setAttribute('title', a.name);
     ifr.setAttribute('allow', frameAllow(a));
-    ifr.setAttribute('src', a.route);
+    ifr.setAttribute('src', url || a.route);
     el.querySelector('.os-fs-body').appendChild(ifr);
     $('osFsHost').appendChild(el);
-    fsApps[a.id] = { el: el, ifr: ifr };
+    fsApps[a.id] = { el: el, ifr: ifr, url: url || a.route };
+    ifr.addEventListener('load', function(){ osFrameSync('fs', a.id, ifr); });
     el.querySelector('[data-fact="switch"]').addEventListener('click', function(){ openLauncher(); });
-    el.querySelector('[data-fact="reload"]').addEventListener('click', function(){ var f = fsApps[a.id]; if (!f) return; try { f.ifr.contentWindow.location.reload(); } catch(e){ f.ifr.src = a.route; } });
-    el.querySelector('[data-fact="stand"]').addEventListener('click', function(){ window.open(a.route, '_blank'); });
+    el.querySelector('[data-fact="reload"]').addEventListener('click', function(){ var f = fsApps[a.id]; if (!f) return; try { f.ifr.contentWindow.location.reload(); } catch(e){ f.ifr.src = f.url || a.route; } });
     el.querySelector('[data-fact="desk"]').addEventListener('click', function(){ navBack(); });
     el.querySelector('[data-fact="close"]').addEventListener('click', function(){ var wasNav = navState.view === 'app' && navState.app === a.id; closeFs(a.id); if (wasNav) navBack(); });
   }
   fsShow(a.id);
-  persistOpen(a.id);
-  if (!fromNav) navPush('app', a.id);
+  persistOpen(a.id, fsApps[a.id].url);
+  if (!fromNav) navPush('app', a.id, fsApps[a.id].url);
 }
 function fsShow(id){
+  var f0 = fsApps[id];
+  if (f0 && f0.stale) { f0.stale = false; var a0 = APP_BY_ID[id]; f0.url = a0.route; try { f0.ifr.src = a0.route; } catch(e){} }
   fsActiveId = id;
   Object.keys(fsApps).forEach(function(k){ fsApps[k].el.classList.toggle('open', k === id); });
   syncTaskOpen();
@@ -13581,8 +13854,12 @@ function closeFs(id){
 }
 /* ---- mobile hosted views + switcher ---- */
 var mViews = {}, mOrder = [], mActiveId = null;
-var MAX_MVIEWS = 4;
-function openMobileApp(id, fromNav){
+/* Mobile view retention: at most 6 hosted views stay alive. Eviction
+   is least-recently-used first and only ever removes a NON-active view;
+   the app on screen is never destroyed to satisfy the cap, and evicted
+   apps reopen from Recents with their route restored. */
+var MAX_MVIEWS = 6;
+function openMobileApp(id, fromNav, url){
   var a = APP_BY_ID[id]; if (!a || !a.route) return;
   closeMSearch();
   closeSwitcher();
@@ -13598,17 +13875,20 @@ function openMobileApp(id, fromNav){
     var ifr = document.createElement('iframe');
     ifr.setAttribute('title', a.name);
     ifr.setAttribute('allow', frameAllow(a));
-    ifr.setAttribute('src', a.route);
+    ifr.setAttribute('src', url || a.route);
     v.appendChild(ifr);
     $('osMViews').appendChild(v);
-    mViews[id] = { el: v, ifr: ifr };
+    mViews[id] = { el: v, ifr: ifr, url: url || a.route };
+    ifr.addEventListener('load', function(){ osFrameSync('m', id, ifr); });
   }
   mOrder = [id].concat(mOrder.filter(function(x){ return x !== id; }));
   mShowView(id);
-  persistOpen(id);
-  if (!fromNav) navPush('app', id);
+  persistOpen(id, mViews[id].url);
+  if (!fromNav) navPush('app', id, mViews[id].url);
 }
 function mShowView(id){
+  var v0 = mViews[id];
+  if (v0 && v0.stale) { v0.stale = false; var a1 = APP_BY_ID[id]; v0.url = a1.route; try { v0.ifr.src = a1.route; } catch(e){} }
   mActiveId = id;
   Object.keys(mViews).forEach(function(k){ mViews[k].el.classList.toggle('on', k === id); });
   var a = APP_BY_ID[id];
@@ -13895,7 +14175,7 @@ renderDeskIcons();
 renderTaskbar();
 renderMobile();
 applyPrefs();
-restoreOpenApp();
+if (!osBootOpen()) restoreOpenApp();
 tickClock();
 paintAccount();
 loadNotifs();
@@ -14533,11 +14813,11 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .links a:hover{border-color:var(--violet)}
 .links a:first-child:hover{background:var(--violet-hover)}
 </style></head><body>${STAR_CANVAS}<div class="wrap">
-<a class="back" href="/home">← 6ixNetworks</a>
+<a class="back" href="/">← 6ixNetworks</a>
 <h1>6ix<span>Networks</span></h1>
 <p style="font-weight:700;font-size:19px">that site blocked the network ✦</p>
 <p style="opacity:.8;max-width:52ch">its firewall refused the connection — happens with datacenter traffic. the archive copy usually still loads:</p>
-<div class="links"><a href="${arch}">archive.org copy</a><a href="${again}">retry</a><a href="/home">home</a></div>
+<div class="links"><a href="${arch}">archive.org copy</a><a href="${again}">retry</a><a href="/">home</a></div>
 ${CLOAK_BAR}
 </div>
 <script src="/ui.js"></script>
@@ -26160,6 +26440,7 @@ body{margin:0;background:var(--background);color:var(--text);font-family:Inter,s
 a{color:var(--violet-300)}
 a:hover{color:var(--violet-200)}
 .pub-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+html.gx-framed .pub-header,html.gx-framed .pub-footer{display:none}html.gx-framed .pub-wrap{padding-top:22px}
 .pub-header{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .pub-header-in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px;min-height:60px}
 .pub-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);font-weight:800;font-size:17px;letter-spacing:.01em;white-space:nowrap}
@@ -26339,7 +26620,7 @@ function pubPage(o) {
   return '<!DOCTYPE html>\n<html lang="en"><head>' + pubHead(o) + '</head><body>'
     + pubHeader(o.nav || '')
     + '<div class="pub-wrap">' + pubCrumbs(o.crumbs) + '<main class="pub-main">' + o.body + '</main></div>'
-    + pubFooter() + '</body></html>';
+    + pubFooter() + '<script src="/ui.js"></' + 'script></body></html>';
 }
 function pubCard(icon, tag, title, desc, href) {
   return '<a class="pub-card" href="' + href + '"><span class="ic">' + pubIcon(icon) + '</span>' + (tag ? '<span class="tag">' + pubEsc(tag) + '</span>' : '') + '<h3>' + pubEsc(title) + '</h3><p>' + pubEsc(desc) + '</p></a>';
@@ -27257,6 +27538,15 @@ const server = http.createServer(async (req, res) => {
     flushHead();
     return _end0(body, ...rest);
   };
+  // 6ixOS conversion: a top-level navigation to any user-facing document
+  // route receives the OS shell booted at that exact route. The address
+  // bar keeps the real URL (path + query; the hash never leaves the
+  // browser). Application-content requests fall through to the existing
+  // dispatch below, byte-for-byte unchanged.
+  if (req.method === 'GET' && u.pathname !== '/' && u.pathname !== '/index.html' && osIsDocRoute(u.pathname) && osShellWanted(req)) {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(osPageBoot(u.pathname + u.search));
+  }
   if (u.pathname === '/' || u.pathname === '/index.html') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end(osPage());
@@ -27286,8 +27576,11 @@ const server = http.createServer(async (req, res) => {
     return res.end(pubSitemapXml());
   }
   if (u.pathname === '/home') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    return res.end(homeServed());
+    // RETIRED: the old homepage no longer exists as a destination.
+    // /home resolves to the OS home environment; homeServed() is kept
+    // in the file only as dead code and is reachable from no route.
+    res.writeHead(302, { location: '/', 'cache-control': 'no-cache' });
+    return res.end();
   }
   if (u.pathname === '/linkgen' || u.pathname === '/linkgen.html') {
     try { const lgData = SITES_FS.readFileSync(SITES_PATH.join(__dirname, 'linkgen.html')); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(lgData); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
@@ -27302,7 +27595,6 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/shell') {
     const servers = u.searchParams.has('ext') ? ['https://s.usareme.site/', 'https://sixsearch.deionmont1.workers.dev/'] : null;
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-    if (isPhoneUa(req)) return res.end(homeServed());
     return res.end(shellPage(servers));
   }
     if (u.pathname === '/admin') {
@@ -27363,7 +27655,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (u.pathname === '/ui.js' || u.pathname === '/cloak.js') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-    return res.end(CLOAK_JS);
+    return res.end(CLOAK_JS + osBridgeJs());
   }
   const ACCT_PAGES = { '/ai': 'six ai', '/chat': '6ixchat', '/chat/call': '6ixchat calls', '/forge': 'the game forge', '/hw': 'hw helper' };
   if ((ACCT_PAGES[u.pathname] || u.pathname.startsWith('/ai/') || u.pathname.startsWith('/chat/')) && u.pathname !== '/ai/health' && !voterUser(req)) {
@@ -29293,7 +29585,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/rh') { res.writeHead(302, { location: '/movies' }); return res.end(); }
   if (u.pathname === '/go') {
     const dest = normalizeInput(u.searchParams.get('q') || '');
-    if (!dest) { res.writeHead(302, { location: '/home' }); return res.end(); }
+    if (!dest) { res.writeHead(302, { location: '/' }); return res.end(); }
     const ytM = ytMirror(dest); if (ytM) { res.writeHead(302, { location: ytM }); return res.end(); }
     if (u.searchParams.get('classic') === '1') { res.writeHead(302, { location: proxied(dest) }); return res.end(); }
     if (staleVdGate(req, res, u)) return;
@@ -29402,14 +29694,14 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/uv') {
     const dest = normalizeInput(u.searchParams.get('url') || '');
     if (UV_OK() && dest) { res.writeHead(302, { location: '/uv/service/' + uvEncodeUrl(dest) }); return res.end(); }
-    res.writeHead(302, { location: '/home' });
+    res.writeHead(302, { location: '/' });
     return res.end();
   }
   if (u.pathname === '/sj') {
     const dest = normalizeInput(u.searchParams.get('url') || '');
     if (SJ_OK() && dest) { res.writeHead(302, { location: '/sj/service/' + sjEncodeUrl(dest) }); return res.end(); }
     if (UV_OK() && dest) { res.writeHead(302, { location: '/uv/service/' + uvEncodeUrl(dest) }); return res.end(); }
-    res.writeHead(302, { location: '/home' });
+    res.writeHead(302, { location: '/' });
     return res.end();
   }
   if (u.pathname.startsWith('/libcurl/')) {
@@ -29517,7 +29809,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
-  res.end('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — 6ixNetworks</title><style>' + GALAXY_CSS + '</style></head><body><div style="text-align:center;max-width:440px;margin:auto;padding:32px 20px"><svg width="46" height="46" viewBox="0 0 24 24" fill="rgb(var(--star))" aria-hidden="true"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><h1 style="font-size:68px;margin:10px 0 2px">404</h1><p class="sub" style="margin-bottom:26px">this page is not on the network.<br>six checked everywhere. everywhere.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="/home" style="background:#fafafa;color:#0a0a0b;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">go home</a><a href="/gs" style="background:#17171a;color:#f4f4f5;border:1px solid rgba(255,255,255,.16);padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">play games</a></div></div></body></html>');
+  res.end('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — 6ixNetworks</title><style>' + GALAXY_CSS + '</style></head><body><div style="text-align:center;max-width:440px;margin:auto;padding:32px 20px"><svg width="46" height="46" viewBox="0 0 24 24" fill="rgb(var(--star))" aria-hidden="true"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><h1 style="font-size:68px;margin:10px 0 2px">404</h1><p class="sub" style="margin-bottom:26px">this page is not on the network.<br>six checked everywhere. everywhere.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="/" style="background:#fafafa;color:#0a0a0b;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">go home</a><a href="/gs" style="background:#17171a;color:#f4f4f5;border:1px solid rgba(255,255,255,.16);padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">play games</a></div></div></body></html>');
 });
 
 // v208: generic websocket proxy for proxied pages — the shim rewrites

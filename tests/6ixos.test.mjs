@@ -109,11 +109,14 @@ try {
 
   /* ================= routes spot regression ================= */
   area('routes');
-  for (const route of ['/', '/home', '/gs', '/chat', '/login', '/explore', '/privacy', '/api/games']) {
+  for (const route of ['/', '/gs', '/chat', '/login', '/explore', '/privacy', '/api/games']) {
     const r = await fetch(BASE + route, { redirect: 'manual' });
     ok(r.status === 200, route + ' -> 200 (got ' + r.status + ')');
     await r.arrayBuffer();
   }
+  const homeR = await fetch(BASE + '/home', { redirect: 'manual' });
+  ok(homeR.status === 302 && homeR.headers.get('location') === '/', '/home resolves to the OS home (302 -> /), got ' + homeR.status);
+  await homeR.arrayBuffer();
 
   /* ================= /auth/me verification ================= */
   area('auth-me');
@@ -136,7 +139,7 @@ try {
   ok(!!regMatch, 'OS_APPS registry present in served /');
   const PStub = new Proxy({}, { get: (t, k) => String(k) });
   const OS_APPS = regMatch ? Function('P', 'return (' + regMatch[1] + ')')(PStub) : [];
-  ok(OS_APPS.length === 54, 'registry has 54 apps (got ' + OS_APPS.length + ')');
+  ok(OS_APPS.length === 69, 'registry has 69 apps (got ' + OS_APPS.length + ')');
   const ids = new Set();
   let dup = false, badFlags = [];
   for (const a of OS_APPS) {
@@ -170,7 +173,7 @@ try {
   await page.click('#osLaunchBtn');
   await sleep(500);
   const launcherCount = await page.evaluate(() => new Set(Array.from(document.querySelectorAll('#osLBody .os-lapp')).map((b) => b.getAttribute('data-app'))).size);
-  ok(launcherCount === 52, 'launcher renders all 52 apps visible to a signed-out visitor (owner/mod dashboards are role-gated; got ' + launcherCount + ' unique)');
+  ok(launcherCount === 67, 'launcher renders all 67 apps visible to a signed-out visitor (owner/mod dashboards are role-gated; got ' + launcherCount + ' unique)');
   const noSvg = await page.evaluate(() => {
     let bad = 0;
     document.querySelectorAll('#osLBody .os-lapp').forEach((b) => { if (!b.querySelector('svg')) bad++; });
@@ -489,7 +492,7 @@ try {
   await sleep(400);
   await page.evaluate(() => { const b = document.querySelector('#osMDock [data-dock="chat"]'); if (b) b.click(); });
   await sleep(1200);
-  ok(page.url() === BASE + '/', 'full-mode app opens inside the OS shell (no navigation away)');
+  ok(page.url() === BASE + '/chat', 'full-mode app opens inside the OS shell and the URL reflects the app route (got ' + page.url() + ')');
   const fsHosted = await page.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="chat"]'); return !!f && f.classList.contains('open') && !!f.querySelector('iframe'); });
   ok(fsHosted, 'chat is hosted in the full-screen OS frame');
   await page.goBack();
@@ -497,18 +500,31 @@ try {
   const fsExited = await page.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="chat"]'); return !f || !f.classList.contains('open'); });
   ok(fsExited && page.url() === BASE + '/' && (await page.$('#osIcons')) !== null, 'browser back exits the hosted app to the desktop');
   const direct = await page.goto(BASE + '/explore', { waitUntil: 'domcontentloaded' });
-  ok(direct.status() === 200, 'direct /explore loads standalone (200)');
+  ok(direct.status() === 200, 'direct /explore loads (200)');
+  await sleep(900);
+  const directOs = await page.evaluate(() => ({
+    shell: !!document.getElementById('osFsHost') || !!document.getElementById('osMHost'),
+    boot: String(window.__OS_BOOT || ''),
+    homeMarkup: !!document.querySelector('.dash-welcome'),
+  }));
+  ok(directOs.shell && directOs.boot === '/explore' && !directOs.homeMarkup, 'direct /explore serves the OS shell booted at Explore (no standalone page, no old homepage)');
 
-  /* ================= mobile return-home (shared tabbar) ================= */
+  /* ============ mobile direct routes resolve through the OS (conversion) ============ */
   area('mobile-home');
   const mob = await browser.newPage();
   await mob.emulate({ viewport: { width: 390, height: 844, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
-  await mob.goto(BASE + '/gs', { waitUntil: 'networkidle2', timeout: 45000 });
-  const gsHome = await mob.evaluate(() => { const a = document.querySelector('#tabbar a'); return a ? { href: a.getAttribute('href'), label: (a.querySelector('span') || {}).textContent } : null; });
-  ok(gsHome && gsHome.href === '/', 'shared mobile tabbar on /gs points its first tab to / (6ixOS), got ' + JSON.stringify(gsHome));
-  await mob.goto(BASE + '/chat', { waitUntil: 'networkidle2', timeout: 45000 });
-  const chatHome = await mob.evaluate(() => { const a = document.querySelector('#tabbar a'); return a ? a.getAttribute('href') : 'no-tabbar'; });
-  ok(chatHome !== '/', 'excluded page /chat keeps its existing nav (first tab href: ' + chatHome + ')');
+  await mob.goto(BASE + '/gs', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(1200);
+  const gsOs = await mob.evaluate(() => {
+    const v = document.querySelector('.os-mview[data-mview="games"]');
+    return { shell: !!document.getElementById('osMHost'), hostOpen: !!document.querySelector('#osMHost.open'), view: !!v, homeMounted: !!document.getElementById('osMHome'), tabbar: !!document.getElementById('tabbar') };
+  });
+  ok(gsOs.shell && gsOs.hostOpen && gsOs.view && !gsOs.tabbar, 'mobile /gs boots the OS with Games hosted (no standalone page, no legacy tabbar on the shell)');
+  ok(mob.url() === BASE + '/gs', 'mobile /gs keeps the real URL');
+  await mob.goto(BASE + '/chat', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(1200);
+  const chatOs = await mob.evaluate(() => { const v = document.querySelector('.os-mview[data-mview="chat"]'); return { view: !!v, hostOpen: !!document.querySelector('#osMHost.open') }; });
+  ok(chatOs.view && chatOs.hostOpen, 'mobile /chat boots the OS with Chat hosted');
   await mob.close();
 
   /* ================= mobile search ================= */
@@ -517,6 +533,10 @@ try {
   await mp.emulate({ viewport: { width: 390, height: 844, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
   await mp.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 45000 });
   await mp.waitForSelector('#osMGrid .os-mapp', { timeout: 40000 });
+  // a previously used OS may restore the last open app over the home
+  // screen; the user path to search starts from Home.
+  await mp.evaluate(() => { if (document.getElementById('osMHost').classList.contains('open')) document.getElementById('osMHomeBtn').click(); });
+  await sleep(400);
   await mp.tap('#osMSearchBtn');
   await sleep(400);
   await mp.type('#osMSInput', 'news');

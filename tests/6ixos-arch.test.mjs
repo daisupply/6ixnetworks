@@ -127,7 +127,7 @@ async function mobilePage() {
 }
 async function frameByUrl(page, frag, tries = 40) {
   for (let i = 0; i < tries; i++) {
-    const f = page.frames().find((fr) => fr.url().includes(frag));
+    const f = page.frames().find((fr) => fr !== page.mainFrame() && fr.url().includes(frag));
     if (f) {
       try { const t = await f.evaluate(() => document.title); if (t) return f; } catch (e) {}
     }
@@ -190,7 +190,7 @@ try {
   const regMatch = /var OS_APPS = (\[[\s\S]*?\]);/.exec(osHtml);
   const PStub = new Proxy({}, { get: (t, k) => String(k) });
   const OS_APPS = regMatch ? Function('P', 'return (' + regMatch[1] + ')')(PStub) : [];
-  ok(OS_APPS.length === 54, 'registry has 54 apps (got ' + OS_APPS.length + ')');
+  ok(OS_APPS.length === 69, 'registry has 69 apps (got ' + OS_APPS.length + ')');
 
   /* ================= desktop: open EVERY registered app ================= */
   area('desk-open-all');
@@ -218,7 +218,7 @@ try {
     const wantKind = a.win === 'full' ? 'fs' : 'win';
     ok(probe.kind === wantKind && probe.open, a.id + ' opens as ' + wantKind + ' inside the OS (got ' + probe.kind + ')');
     if (a.route) ok(probe.src.includes(a.route), a.id + ' frame loads its real route ' + a.route);
-    ok(page.url() === BASE + '/', a.id + ' did not navigate away from the OS');
+    ok(page.url() === (a.win === 'full' && a.route ? BASE + a.route : BASE + '/'), a.id + ' stays inside the OS (URL reflects the open app: ' + page.url() + ')');
     await uiCloseDesk(page, a.id);
   }
 
@@ -279,7 +279,7 @@ try {
   await sleep(250);
   const histAfter = await pageNav.evaluate(() => history.length);
   ok(histAfter - histBefore === 1, 'opening a hosted app adds exactly one history entry (+' + (histAfter - histBefore) + ')');
-  ok(pageNav.url() === BASE + '/', 'URL stays on the OS shell while the app is open');
+  ok(pageNav.url() === BASE + '/chat', 'URL reflects the open app while it is hosted in the shell');
   await pageNav.goBack();
   await sleep(450);
   st = await pageNav.evaluate(() => ({ launcherOpen: !document.getElementById('osLauncher').hidden }));
@@ -290,16 +290,41 @@ try {
   ok(!st.fsOpen && !st.launcherOpen, 'second Back exits the hosted app to the desktop');
   await uiOpenDesk(pageNav, 'movies');
   await sleep(250);
-  await pageNav.reload({ waitUntil: 'domcontentloaded' });
+  // the URL now carries the app, so the reload re-serves the shell booted
+  // at /movies with the app frame loading alongside; slow app subresources
+  // can hold the lifecycle wait in this sandbox, so poll for the restored
+  // state (the thing actually being asserted) instead of the load event.
+  await pageNav.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
   await pageNav.waitForSelector('#osIcons .os-icon', { timeout: 40000 });
-  await sleep(800);
+  for (let ri = 0; ri < 24; ri++) {
+    const rr = await pageNav.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="movies"]'); return !!f && f.classList.contains('open'); }).catch(() => false);
+    if (rr) break;
+    await sleep(500);
+  }
+  await sleep(300);
   st = await pageNav.evaluate(() => { const f = document.querySelector('.os-fs[data-fs="movies"]'); return { restored: !!f && f.classList.contains('open') }; });
   ok(st.restored, 'refresh inside an app restores the shell with that app reopened');
   await uiCloseDesk(pageNav, 'movies');
   st = await pageNav.evaluate(() => localStorage.getItem('sixos_open'));
   ok(st === null, 'closing the app clears the persisted open-app record');
   const direct = await pageNav.goto(BASE + '/gs', { waitUntil: 'domcontentloaded' });
-  ok(direct.status() === 200, 'direct app route still serves its standalone page');
+  ok(direct.status() === 200, 'direct app route loads (200)');
+  await sleep(900);
+  const directOs = await pageNav.evaluate(() => {
+    const f = document.querySelector('.os-fs[data-fs="games"]');
+    const ifr = f ? f.querySelector('iframe') : null;
+    return {
+      shell: !!document.getElementById('osFsHost'),
+      boot: String(window.__OS_BOOT || ''),
+      fsOpen: !!f && f.classList.contains('open'),
+      frameSrc: ifr ? ifr.getAttribute('src') : '',
+      homeMarkup: !!document.querySelector('.dash-welcome'),
+    };
+  });
+  ok(directOs.shell && directOs.boot === '/gs', 'direct /gs serves the OS shell with boot state for /gs');
+  ok(directOs.fsOpen && directOs.frameSrc === '/gs', 'direct /gs opens the Games app full-screen with the real route in its frame');
+  ok(pageNav.url() === BASE + '/gs', 'direct /gs keeps the real URL in the address bar');
+  ok(!directOs.homeMarkup, 'direct /gs renders no old-homepage markup');
   await pageNav.close();
   await page.close();
 
@@ -354,11 +379,17 @@ try {
   /* ================= desktop: Files ================= */
   area('desk-files');
   await uiOpenDesk(page2, 'files');
-  await sleep(1300);
-  const fx = await page2.evaluate(() => {
-    const w = document.querySelector('.os-win[data-win="files"]');
-    return w ? { text: w.textContent } : null;
-  });
+  // the Files panel paints its account state after its fetch resolves;
+  // poll for the painted window instead of racing a fixed wait.
+  let fx = null;
+  for (let fi = 0; fi < 20; fi++) {
+    fx = await page2.evaluate(() => {
+      const w = document.querySelector('.os-win[data-win="files"]');
+      return w ? { text: w.textContent } : null;
+    });
+    if (fx && fx.text.includes('Sign in')) break;
+    await sleep(500);
+  }
   ok(!!fx, 'Files opens as a native OS window');
   ok(!!fx && fx.text.includes('Sign in to see the sites'), 'signed-out Files shows the honest sign-in state (no fake files)');
   ok(!!fx && fx.text.includes('Browser storage') && fx.text.includes('NOT files on the server'), 'browser storage is shown separately and labeled as device-local');
@@ -471,7 +502,7 @@ try {
     if (a.win === 'panel') ok(probe.sheetOpen, a.id + ' opens as a native sheet on mobile');
     else {
       ok(probe.hostOpen && probe.viewOn, a.id + ' opens inside the mobile shell');
-      ok(probe.url === '/', a.id + ' keeps the shell URL (no navigation away)');
+      ok(probe.url === a.route, a.id + ' keeps the OS in control (URL reflects the open app: ' + probe.url + ')');
     }
     await uiHomeMob(mp);
     const closed = await mp.evaluate(() => !document.getElementById('osMHost').classList.contains('open') && !document.getElementById('osSheet').classList.contains('open'));
@@ -552,7 +583,7 @@ try {
     url: location.pathname,
     barName: document.getElementById('osMBarName').textContent,
   }));
-  ok(lay.hostOpen && lay.url === '/', 'dock tap opens the app inside the shell');
+  ok(lay.hostOpen && lay.url === '/chat', 'dock tap opens the app inside the shell (URL reflects it)');
   ok(lay.barName === 'Chat', 'host bar names the running app');
   await mp3.goBack();
   await sleep(450);
