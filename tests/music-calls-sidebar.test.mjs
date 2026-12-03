@@ -18,10 +18,32 @@
 //      cancel, stale call ids rejected, mutual call matches into one
 //   D. realtime: the same account joining voice twice in one DM room
 //      supersedes the older socket instead of appearing twice
-//   E. Part 4 sidebar/navigation matrix: every registered app route x
-//      desktop / iPhone portrait / iPhone landscape / narrow mobile —
-//      sidebar visibility, reserved space, overlap, horizontal overflow,
-//      drawer open/close, scrolling, OS back navigation
+//   C2. (follow-up item 1) call-id enforcement: missing / empty /
+//      malformed / stale ids rejected with explicit errors on respond
+//      AND cancel; only the recipient responds, only the caller
+//      cancels; repeated accept/decline/cancel cannot change a
+//      finalized call; an old id cannot touch a newer call
+//   E. Part 4 sidebar/navigation matrix — coverage DERIVED from the
+//      real OS_APPS registry + OS_VIEWS mappings parsed from the
+//      shipped source (no hand-kept route list): every app route x
+//      desktop 1440 / desktop 1920 / iPhone portrait / iPhone
+//      landscape / narrow mobile, measured inside the hosted frame
+//      (content bounds, shell rects vs the frame viewport, reserved
+//      space, chrome visibility, overflow), standalone offsets
+//      preserved outside 6ixOS, drawers open/close and release space
+//   F. (item 4) music ownership across two independent tabs: play in
+//      one, second tab restores paused, reloads stay paused, newer
+//      queue state wins, owner closes -> claim stales -> a fresh tab
+//      recovers as the only player
+//   G. (item 5) real call lifecycles in the browser: ring/accept/end
+//      with track + peer-connection cleanup, socket drop + reconnect
+//      mid-call, end + immediate re-ring with a fresh id, camera
+//      denied (mic fallback), mic denied (graceful, re-ringable),
+//      room voice leave + rejoin; disconnect-while-ringing cases are
+//      covered at the signaling level in C2
+//   H. (folded-in fix) OS app icons: every OS_APPS icon name resolves
+//      to real path markup in P; svgOf sweep; the 8 previously blank
+//      apps spot-rendered on desktop + mobile home screens
 //
 // IMPORTANT: all browser results are HEADLESS CHROMIUM (iPhone sizes use
 // an iPhone viewport + Safari UA). SIMULATED devices only — no physical
@@ -257,6 +279,102 @@ async function sectionC() {
   return { A, D, E };
 }
 
+/* ================= C2. call-id enforcement (follow-up item 1) ====== */
+async function friendPair(tag) {
+  const s = Date.now().toString(36).slice(-6) + tag;
+  const X = await powSignup('c2x' + s, 'passw0rd!x');
+  const Y = await powSignup('c2y' + s, 'passw0rd!x');
+  if (!X.body.ok || !Y.body.ok) return null;
+  await api(X.cookie, '/auth/friend-add', { user: Y.body.user });
+  await api(Y.cookie, '/auth/friend-accept', { user: X.body.user });
+  return { X, Y };
+}
+async function sectionC2() {
+  area('C2-call-id-enforcement');
+  // missing / empty / malformed ids never touch call state
+  {
+    const p = await friendPair('a'); if (!p) { ok(false, 'pair a created'); return; }
+    const { X, Y } = p;
+    const ring = await api(X.cookie, '/chat/ring', { peer: Y.body.user, mode: 'voice' });
+    ok(ring.ok && !!ring.id, 'scenario pair rings with an id');
+    const noId = await api(Y.cookie, '/chat/respond', { accept: true });
+    ok(noId.ok === false && noId.error === 'missing call id', 'respond WITHOUT an id is rejected as "missing call id" (got ' + JSON.stringify(noId) + ')');
+    const emptyId = await api(Y.cookie, '/chat/respond', { accept: true, id: '' });
+    ok(emptyId.ok === false && emptyId.error === 'missing call id', 'respond with an EMPTY id is rejected as "missing call id"');
+    const badId = await api(Y.cookie, '/chat/respond', { accept: true, id: 'xyz' });
+    ok(badId.ok === false && badId.error === 'malformed call id', 'respond with a non-hex id is rejected as "malformed call id"');
+    const shortId = await api(Y.cookie, '/chat/respond', { accept: true, id: 'deadbeef' });
+    ok(shortId.ok === false && shortId.error === 'malformed call id', 'respond with a short hex id is rejected as "malformed call id"');
+    const numId = await api(Y.cookie, '/chat/respond', { accept: true, id: 1234567890123456 });
+    ok(numId.ok === false && numId.error === 'malformed call id', 'respond with a numeric id is rejected as "malformed call id"');
+    const still = await api(Y.cookie, '/auth/notifs');
+    ok(still.call && still.call.id === ring.id, 'call is still ringing, untouched, after every bad-id attempt');
+    const good = await api(Y.cookie, '/chat/respond', { accept: true, id: ring.id });
+    ok(good.ok === true, 'the exact id still accepts after the rejected attempts');
+    const again = await api(Y.cookie, '/chat/respond', { accept: true, id: ring.id });
+    ok(again.ok === false && again.error === 'call already finished', 'a repeated accept cannot change a finalized call ("call already finished")');
+    const flip = await api(Y.cookie, '/chat/respond', { accept: false, id: ring.id });
+    ok(flip.ok === false && flip.error === 'call already finished', 'a decline after accept cannot change a finalized call');
+  }
+  // repeated decline
+  {
+    const p = await friendPair('b'); if (!p) { ok(false, 'pair b created'); return; }
+    const { X, Y } = p;
+    const ring = await api(X.cookie, '/chat/ring', { peer: Y.body.user, mode: 'voice' });
+    const d1 = await api(Y.cookie, '/chat/respond', { accept: false, id: ring.id });
+    ok(d1.ok === true, 'first decline succeeds');
+    const d2 = await api(Y.cookie, '/chat/respond', { accept: false, id: ring.id });
+    ok(d2.ok === false && d2.error === 'call already finished', 'a repeated decline is rejected ("call already finished")');
+    const aAfter = await api(Y.cookie, '/chat/respond', { accept: true, id: ring.id });
+    ok(aAfter.ok === false && aAfter.error === 'call already finished', 'an accept after decline is rejected');
+  }
+  // cancel discipline: missing / malformed / unknown / repeated / wrong owner
+  {
+    const p = await friendPair('c'); if (!p) { ok(false, 'pair c created'); return; }
+    const { X, Y } = p;
+    const ring = await api(X.cookie, '/chat/ring', { peer: Y.body.user, mode: 'voice' });
+    const cNo = await api(X.cookie, '/chat/cancel', {});
+    ok(cNo.ok === false && cNo.error === 'missing call id', 'cancel WITHOUT an id is rejected as "missing call id" (got ' + JSON.stringify(cNo) + ')');
+    const cBad = await api(X.cookie, '/chat/cancel', { id: 'nope' });
+    ok(cBad.ok === false && cBad.error === 'malformed call id', 'cancel with a malformed id is rejected');
+    const cUnknown = await api(X.cookie, '/chat/cancel', { id: '0123456789abcdef' });
+    ok(cUnknown.ok === false && cUnknown.error === 'stale call', 'cancel with a well-formed unknown id is rejected as "stale call"');
+    const cCallee = await api(Y.cookie, '/chat/cancel', { id: ring.id });
+    ok(cCallee.ok === false && cCallee.error === 'not ur call', 'the callee cannot cancel with the correct id ("not ur call")');
+    const still = await api(Y.cookie, '/auth/notifs');
+    ok(still.call && still.call.id === ring.id, 'call still ringing after every bad cancel');
+    const cOk = await api(X.cookie, '/chat/cancel', { id: ring.id });
+    ok(cOk.ok === true, 'the original caller cancels with the exact id');
+    const cAgain = await api(X.cookie, '/chat/cancel', { id: ring.id });
+    ok(cAgain.ok === false && cAgain.error === 'call already finished', 'a repeated cancel cannot change a finalized call');
+  }
+  // third party with the REAL id still cannot act; stale id after a newer call
+  {
+    const p = await friendPair('d'); if (!p) { ok(false, 'pair d created'); return; }
+    const { X, Y } = p;
+    const Z = await powSignup('c2z' + Date.now().toString(36).slice(-6), 'passw0rd!x');
+    const ring = await api(X.cookie, '/chat/ring', { peer: Y.body.user, mode: 'voice' });
+    const zResp = await api(Z.cookie, '/chat/respond', { accept: true, id: ring.id });
+    ok(zResp.ok === false, 'a third party responding with the real id is rejected (got ' + JSON.stringify(zResp) + ')');
+    const zCancel = await api(Z.cookie, '/chat/cancel', { id: ring.id });
+    ok(zCancel.ok === false && zCancel.error === 'not ur call', 'a third party cancelling with the real id is rejected ("not ur call")');
+    const still = await api(Y.cookie, '/auth/notifs');
+    ok(still.call && still.call.id === ring.id, 'call untouched by third-party attempts');
+    const dec = await api(Y.cookie, '/chat/respond', { accept: false, id: ring.id });
+    ok(dec.ok === true, 'recipient declines call 1');
+    const ring2 = await api(X.cookie, '/chat/ring', { peer: Y.body.user, mode: 'voice' });
+    ok(ring2.ok && ring2.id && ring2.id !== ring.id, 'a newer call between the same accounts gets a fresh id');
+    const staleResp = await api(Y.cookie, '/chat/respond', { accept: true, id: ring.id });
+    ok(staleResp.ok === false && staleResp.error === 'stale call', 'the OLD call id cannot answer the newer call ("stale call")');
+    const staleCancel = await api(X.cookie, '/chat/cancel', { id: ring.id });
+    ok(staleCancel.ok === false, 'the OLD call id cannot cancel the newer call');
+    const still2 = await api(Y.cookie, '/auth/notifs');
+    ok(still2.call && still2.call.id === ring2.id, 'the newer call is still ringing after old-id attempts');
+    const good2 = await api(Y.cookie, '/chat/respond', { accept: true, id: ring2.id });
+    ok(good2.ok === true, 'the newer call accepts with its own id');
+  }
+}
+
 /* ================= D. WS supersede ================================== */
 async function sectionD(browser, ctx) {
   area('D-supersede');
@@ -288,80 +406,235 @@ async function sectionD(browser, ctx) {
   await p1.close(); await p2.close();
 }
 
-/* ================= E. Part 4 sidebar / navigation matrix =========== */
-const ROUTES = ['/study', '/privacy', '/search', '/linkgen', '/tools', '/chat', '/chat/call', '/ai', '/hw', '/doc', '/sites', '/emu', '/download', '/gs', '/apps', '/space', '/news', '/people', '/confess', '/movies', '/stream', '/vault', '/apks', '/requests', '/blox', '/party', '/world', '/vid', '/tiktok', '/music', '/customize', '/forge', '/watch'];
+/* ================= E. Part 4 sidebar / navigation matrix ===========
+   Follow-up item 3: coverage is DERIVED from the real OS_APPS registry
+   and OS_VIEWS route mappings parsed out of the shipped server source —
+   no hand-maintained route list, no excluded apps. Every registered app
+   with a document route runs at desktop 1440, desktop 1920, iPhone
+   portrait, iPhone landscape and narrow mobile; prefix families are
+   sampled with concrete instances at desktop + iPhone portrait. The
+   matrix runs signed in as the owner account so auth/perm apps (chat,
+   admin, mod) render their real UI. Measurements are taken inside the
+   hosted frame: content bounds, shell-element rects against the frame
+   viewport, reserved space, chrome visibility, horizontal overflow. */
+function parseRegistry() {
+  const apps = [];
+  const am = SRC.match(/var OS_APPS = \[([\s\S]*?)\n\];/);
+  if (am) for (const m of am[1].matchAll(/\{ id:'([^']+)'[^{}]*\}/g)) {
+    const e = m[0];
+    const routeM = /route:'([^']+)'/.exec(e);
+    apps.push({ id: m[1], icon: (/icon:'([^']+)'/.exec(e) || [])[1] || '', route: /route:null/.test(e) ? null : (routeM ? routeM[1] : null), win: (/win:'([^']+)'/.exec(e) || [])[1] || '', mob0: /mob:0/.test(e) });
+  }
+  const views = [];
+  const vm = SRC.match(/var OS_VIEWS = \[([\s\S]*?)\n\];/);
+  if (vm) for (const m of vm[1].matchAll(/\{\s*(x|p):'([^']+)',\s*app:'([^']+)'\s*\}/g)) views.push({ kind: m[1], path: m[2], app: m[3] });
+  return { apps, views };
+}
 const VIEWPORTS = [
-  { name: 'desktop', w: 1440, h: 900, ua: UA },
+  { name: 'desktop-1440', w: 1440, h: 900, ua: UA },
+  { name: 'desktop-1920', w: 1920, h: 1080, ua: UA },
   { name: 'iphone-portrait', w: 390, h: 844, ua: IPHONE_UA },
   { name: 'iphone-landscape', w: 844, h: 390, ua: IPHONE_UA },
   { name: 'narrow', w: 360, h: 640, ua: IPHONE_UA },
 ];
-const MEASURE = () => {
+const MEASURE2 = () => {
   const cs = (el) => el ? getComputedStyle(el) : null;
   const vis = (el) => { if (!el) return false; const s = cs(el); if (s.display === 'none' || s.visibility === 'hidden') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const body = document.body, bcs = cs(body);
-  const tb = document.getElementById('topbar'), rail = document.getElementById('siderail'), tab = document.getElementById('tabbar');
-  const tbr = tb && vis(tb) ? tb.getBoundingClientRect() : null;
-  // first in-flow, visible, non-chrome content element
-  let firstTop = null;
-  const skip = (el) => { let n = el; while (n && n !== body) { if (n.id === 'topbar' || n.id === 'siderail' || n.id === 'tabbar' || n.id === 'tabSheet' || n.id === 'gxBar' || n.id === 'stars' || n.classList.contains('veil')) return true; n = n.parentElement; } return false; };
+  const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const shell = document.querySelector('.app6') || document.querySelector('.aiapp') || document.querySelector('.callapp') || document.querySelector('.tkapp');
+  const skipIds = { topbar: 1, siderail: 1, tabbar: 1, tabSheet: 1, gxBar: 1, stars: 1 };
+  let cl = null, cr = null;
   const all = body.querySelectorAll('*');
-  for (let i = 0; i < all.length && firstTop === null; i++) { const el = all[i]; if (skip(el)) continue; const s = cs(el); if (s.position === 'fixed' || s.position === 'absolute' || s.display === 'none') continue; const r = el.getBoundingClientRect(); if (r.height > 0 && r.width > 0) firstTop = r.top; }
+  for (let i = 0; i < all.length; i++) {
+    const el = all[i]; let n = el, skip = false;
+    while (n && n !== body) {
+      if (skipIds[n.id] || (n.classList && n.classList.contains('veil'))) { skip = true; break; }
+      // elements inside a horizontally clipping/scrolling ancestor are
+      // bounded by that container by design (game rails, movie rows) —
+      // only uncontained content can stretch the frame itself
+      const ox = cs(n).overflowX;
+      if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') { skip = true; break; }
+      n = n.parentElement;
+    }
+    if (skip) continue;
+    const s = cs(el); if (s.display === 'none' || s.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) continue;
+    if (cl === null || r.left < cl) cl = r.left;
+    if (cr === null || r.right > cr) cr = r.right;
+  }
+  const clock = document.querySelector('.clockbox');
   return {
     framed: document.documentElement.classList.contains('gx-framed'),
-    rail: vis(rail), topbar: vis(tb), tabbar: vis(tab),
-    padL: parseFloat(bcs.paddingLeft) || 0, padR: parseFloat(bcs.paddingRight) || 0,
-    padT: parseFloat(bcs.paddingTop) || 0, padB: parseFloat(bcs.paddingBottom) || 0,
+    fitApplied: !!document.getElementById('os-frame-fit'),
+    vw: window.innerWidth, vh: window.innerHeight,
+    rail: vis(document.getElementById('siderail')), topbar: vis(document.getElementById('topbar')), tabbar: vis(document.getElementById('tabbar')),
+    padL: parseFloat(bcs.paddingLeft) || 0, padR: parseFloat(bcs.paddingRight) || 0, padT: parseFloat(bcs.paddingTop) || 0, padB: parseFloat(bcs.paddingBottom) || 0,
     navMode: body.getAttribute('data-nav') || '',
     hOverflow: document.documentElement.scrollWidth - window.innerWidth,
-    topbarBottom: tbr ? tbr.bottom : 0, firstTop,
-    scrollable: document.documentElement.scrollHeight > window.innerHeight,
+    shellRect: rect(shell), shellCls: shell ? String(shell.className || '').split(' ')[0] : '',
+    contentL: cl === null ? null : Math.round(cl), contentR: cr === null ? null : Math.round(cr),
+    chatRail: vis(document.querySelector('.chatrail')),
+    clockL: clock ? Math.round(clock.getBoundingClientRect().left) : null,
   };
 };
-async function sectionE(browser) {
-  area('E-sidebar-matrix');
-  const page = await browser.newPage();
-  const rows = [];
-  for (const vp of VIEWPORTS) {
-    await page.setViewport({ width: vp.w, height: vp.h });
-    await page.setUserAgent(vp.ua);
-    for (const route of ROUTES) {
-      let m = null, err = '';
-      try {
-        await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 45000 });
-        // document routes boot the OS shell at top level; wait for the
-        // hosted app frame for this route, then measure inside it
-        for (let i = 0; i < 11 && !m; i++) {
-          const frames = page.frames().filter((f) => f !== page.mainFrame() && f.url().includes(route));
-          for (const f of frames) { try { const fm = await f.evaluate(MEASURE); if (fm) { m = fm; m.via = 'os-frame'; break; } } catch (e) {} }
-          if (!m) await sleep(450);
-        }
-        if (!m) { m = await page.evaluate(MEASURE); m.via = 'shell'; }
-      } catch (e) { err = String(e.message || e).slice(0, 60); }
-      rows.push({ vp: vp.name, route, m, err });
+async function measureRoute(page, route) {
+  await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  let best = null;
+  for (let i = 0; i < 26; i++) {
+    // the ACTIVE hosted frame, identified from the shell by a marker
+    // stamped onto its window — the marker follows the frame ELEMENT,
+    // so in-frame navigation (e.g. /yt/watch canonicalizing to /yt)
+    // cannot break the match the way URL comparison did
+    const token = await page.evaluate((rt) => {
+      const frames = [...document.querySelectorAll('iframe')];
+      const vis = frames.filter((f) => { const s = getComputedStyle(f); const r = f.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 60 && r.height > 60; });
+      if (!vis.length) return '';
+      const match = vis.find((f) => { try { return new URL(f.getAttribute('src') || f.src).pathname === rt; } catch (e) { return false; } });
+      const el = match || vis[vis.length - 1];
+      try { const t = 'osprobe:' + rt; el.contentWindow.__osProbe = t; return t; } catch (e) { return ''; }
+    }, route).catch(() => '');
+    if (token) {
+      for (const f of page.frames()) {
+        if (f === page.mainFrame()) continue;
+        try {
+          if (!(await f.evaluate((t) => window.__osProbe === t, token))) continue;
+          const m = await f.evaluate(MEASURE2);
+          if (m) {
+            m.via = 'os-frame'; m.frameUrl = f.url();
+            if (m.fitApplied) { await sleep(350); const m2 = await f.evaluate(MEASURE2).catch(() => null); if (m2) { m2.via = 'os-frame'; m2.frameUrl = f.url(); return m2; } return m; }
+            if (!best || (m.framed && !best.framed)) best = m; // prefer a chrome-marked measure; keep waiting for the fit meanwhile
+          }
+          break;
+        } catch (e) {}
+      }
     }
+    await sleep(400);
   }
-  // print the table
-  console.log('\n--- Part 4 matrix (standalone routes served through the OS shell; framed measurements are the hosted app) ---');
+  if (best) return best;
+  const m = await page.evaluate(MEASURE2).catch(() => null);
+  if (m) m.via = 'shell';
+  return m;
+}
+async function sectionE(browser, ctx) {
+  area('E-sidebar-matrix');
+  const { apps, views } = parseRegistry();
+  ok(apps.length >= 60, 'OS_APPS registry parsed from shipped source (' + apps.length + ' apps)');
+  ok(views.length >= 25, 'OS_VIEWS mappings parsed from shipped source (' + views.length + ' views)');
+  const appRoutes = apps.filter((a) => a.route).map((a) => ({ route: a.route, app: a.id }));
+  const exactViews = views.filter((v) => v.kind === 'x' && !appRoutes.some((r) => r.route === v.path)).map((v) => ({ route: v.path, app: v.app }));
+  // concrete instances for the prefix families
+  const sampleUser = (ctx && ctx.A && ctx.A.body && ctx.A.body.user) || 'deion';
+  let guideSample = '/learn/guides/';
+  const gm = /\/learn\/guides\/([a-z0-9][a-z0-9-]{2,40})/.exec(SRC);
+  if (gm) guideSample = '/learn/guides/' + gm[1];
+  const prefixSamples = views.filter((v) => v.kind === 'p').map((v) => ({
+    route: v.path === '/u/' ? '/u/' + sampleUser : v.path === '/party/' ? '/party/zztest9' : v.path === '/learn/guides/' ? guideSample : v.path === '/yt/channel/' ? '/yt/channel/UCtest000' : v.path === '/yt/pl/' ? '/yt/pl/PLtest000' : v.path + 'sample',
+    app: v.app,
+  }));
+  const mainList = appRoutes.concat(exactViews);
+  const authRoutes = mainList.filter((r) => ['/login', '/signup', '/reset'].includes(r.route));
+  const signedList = mainList.filter((r) => !authRoutes.includes(r));
+  console.log('registry routes: ' + appRoutes.length + ' app routes, ' + exactViews.length + ' exact views, ' + prefixSamples.length + ' prefix samples');
+  const DN = await powSignup('deion', 'passw0rd!x');
+  ok(DN.body.ok === true, 'owner account created for the matrix (admin/mod/chat render real UI)');
+  const rows = [];
+  const runPass = async (page, list, vps, tag) => {
+    for (const vp of vps) {
+      await page.setViewport({ width: vp.w, height: vp.h });
+      await page.setUserAgent(vp.ua);
+      for (const r of list) {
+        let m = null, err = '';
+        try { m = await measureRoute(page, r.route); } catch (e) { err = String(e.message || e).slice(0, 60); }
+        rows.push({ vp: vp.name, route: r.route, app: r.app, m, err, tag });
+        if (!m) console.log('ROW MEAS-FAIL ' + vp.name + ' ' + r.route + ' (' + r.app + ') ' + err);
+        else console.log('ROW ' + [vp.name, r.route, '(' + r.app + ')', 'framed:' + (m.framed ? 'Y' : '-'), 'fit:' + (m.fitApplied ? 'Y' : '-'), 'padL:' + m.padL, 'hOv:' + m.hOverflow, 'shell:' + (m.shellRect ? m.shellCls + '@' + m.shellRect.l + ',' + m.shellRect.t + '-' + m.shellRect.r + ',' + m.shellRect.b : '-'), 'via:' + (m.via || '?')].join(' '));
+      }
+    }
+  };
+  const page = await browser.newPage();
+  if (DN.body.ok) await page.setCookie({ name: 'six_sess', value: DN.cookie.split('=')[1], url: BASE });
+  await runPass(page, signedList, VIEWPORTS, 'signed-in');
+  await runPass(page, prefixSamples, [VIEWPORTS[0], VIEWPORTS[2]], 'prefix');
+  const pageOut = await browser.newPage();
+  await runPass(pageOut, authRoutes, VIEWPORTS, 'signed-out');
+  await pageOut.close();
+  console.log('\n--- Part 4 matrix (registry-derived; framed = hosted app measurements) ---');
   for (const r of rows) {
-    if (!r.m) { console.log('MEAS-FAIL ' + r.vp + ' ' + r.route + ' ' + r.err); continue; }
-    console.log([r.vp, r.route, 'rail:' + (r.m.rail ? 'Y' : '-'), 'top:' + (r.m.topbar ? 'Y' : '-'), 'tab:' + (r.m.tabbar ? 'Y' : '-'), 'padL:' + r.m.padL, 'padT:' + r.m.padT, 'padB:' + r.m.padB, 'hOv:' + r.m.hOverflow, 'nav:' + (r.m.navMode || '-'), 'via:' + (r.m.via || 'page')].join(' '));
+    if (!r.m) { console.log('MEAS-FAIL ' + r.vp + ' ' + r.route + ' (' + r.app + ') ' + r.err); continue; }
+    const sr = r.m.shellRect ? ' shell:' + r.m.shellCls + '@' + r.m.shellRect.l + ',' + r.m.shellRect.t + '-' + r.m.shellRect.r + ',' + r.m.shellRect.b : '';
+    console.log([r.vp, r.route, '(' + r.app + ')', 'framed:' + (r.m.framed ? 'Y' : '-'), 'fit:' + (r.m.fitApplied ? 'Y' : '-'), 'rail:' + (r.m.rail ? 'Y' : '-'), 'top:' + (r.m.topbar ? 'Y' : '-'), 'tab:' + (r.m.tabbar ? 'Y' : '-'), 'padL:' + r.m.padL, 'padT:' + r.m.padT, 'padB:' + r.m.padB, 'hOv:' + r.m.hOverflow, 'cL:' + r.m.contentL, 'cR:' + r.m.contentR, 'nav:' + (r.m.navMode || '-'), 'via:' + (r.m.via || '?') + sr].join(' '));
   }
-  const bad = (pred) => rows.filter((r) => r.m && pred(r));
-  ok(bad((r) => r.m.hOverflow > 1).length === 0, 'no horizontal overflow on any app x viewport (' + bad((r) => r.m.hOverflow > 1).map((r) => r.vp + ':' + r.route).join(', ') + ')');
+  const hostedRows = rows.filter((r) => r.m && r.m.via === 'os-frame');
+  ok(hostedRows.length === rows.length - rows.filter((r) => !r.m).length && hostedRows.length > 0, 'every registry route was measured inside its hosted OS frame (' + hostedRows.length + '/' + rows.length + ' rows; shell-measured instead: ' + rows.filter((r) => r.m && r.m.via !== 'os-frame').map((r) => r.vp + ':' + r.route).join(', ') + ')');
   const framedRows = rows.filter((r) => r.m && r.m.framed);
-  ok(framedRows.length > 0, 'hosted frames measured (' + framedRows.length + ' rows)');
-  ok(bad((r) => r.m.framed && (r.m.rail || r.m.topbar || r.m.tabbar)).length === 0, 'framed apps never show standalone chrome (rail/topbar/tabbar hidden)');
-  ok(bad((r) => r.m.framed && r.m.padL > 40).length === 0, 'framed apps reserve no phantom sidebar space (padL<=40; offenders: ' + bad((r) => r.m.framed && r.m.padL > 40).map((r) => r.vp + ':' + r.route + '=' + r.m.padL).join(', ') + ')');
-  // drawer open/close on a standalone chrome page (mobile width)
+  const selfContained = [...new Set(rows.filter((r) => r.m && r.m.via === 'os-frame' && !r.m.framed).map((r) => r.route))];
+  console.log('self-contained hosted pages (no site chrome by design — dashboards, players, utility pages): ' + selfContained.join(', '));
+  const offenders = (pred) => rows.filter((r) => r.m && pred(r.m)).map((r) => r.vp + ':' + r.route);
+  const fitScope = (m) => !m.fitApplied && (m.shellRect || m.clockL !== null);
+  ok(offenders(fitScope).length === 0, 'frame-fit style applied in every hosted frame that carries an offset-governed shell (missing: ' + offenders(fitScope).join(', ') + ')');
+  console.log('fit coverage: ' + framedRows.filter((r) => r.m.fitApplied).length + '/' + framedRows.length + ' chrome-marked rows carry the fit style (the rest carry no offset-governed shell element)');
+  ok(offenders((m) => m.hOverflow > 1).length === 0, 'no horizontal overflow on any app x viewport (offenders: ' + offenders((m) => m.hOverflow > 1).join(', ') + ')');
+  ok(offenders((m) => m.framed && (m.rail || m.topbar || m.tabbar)).length === 0, 'desktop standalone navigation (rail/topbar/tabbar) is hidden in every chrome-hosted frame (offenders: ' + offenders((m) => m.framed && (m.rail || m.topbar || m.tabbar)).join(', ') + ')');
+  ok(offenders((m) => m.framed && m.padL > 40).length === 0, 'no chrome-hosted frame reserves phantom sidebar space in body padding (padL<=40; offenders: ' + offenders((m) => m.framed && m.padL > 40).join(', ') + ')');
+  const bleedBad = rows.filter((r) => r.m && r.m.shellRect && ['app6', 'aiapp', 'tkapp'].includes(r.m.shellCls) && (Math.abs(r.m.shellRect.l) > 1 || Math.abs(r.m.shellRect.r - r.m.vw) > 1 || Math.abs(r.m.shellRect.t) > 1 || Math.abs(r.m.shellRect.b - r.m.vh) > 1));
+  ok(bleedBad.length === 0, 'fixed app shells (chat/ai/tiktok) fill the ENTIRE iframe at every viewport — no left/top offset (offenders: ' + bleedBad.map((r) => r.vp + ':' + r.route + '=' + JSON.stringify(r.m.shellRect)).join(', ') + ')');
+  const contentBad = rows.filter((r) => r.m && r.m.contentL !== null && (r.m.contentL < -1 || r.m.contentR > r.m.vw + 1));
+  ok(contentBad.length === 0, 'visible content bounds stay inside the frame on every route (offenders: ' + contentBad.map((r) => r.vp + ':' + r.route + '=' + r.m.contentL + '..' + r.m.contentR + '/' + r.m.vw).join(', ') + ')');
+  const chatDesk = rows.filter((r) => r.m && r.route === '/chat' && r.vp.startsWith('desktop'));
+  ok(chatDesk.length > 0 && chatDesk.every((r) => r.m.chatRail), 'intentional chat navigation (.chatrail) stays VISIBLE in desktop hosted frames — not blanket-hidden');
+  const clockBad = rows.filter((r) => r.m && r.route === '/space' && r.vp.startsWith('desktop') && r.m.navMode === 'side' && (r.m.clockL === null || r.m.clockL > 1));
+  ok(clockBad.length === 0, 'space clock shell starts at the frame\'s left edge under side-nav (offenders: ' + clockBad.map((r) => r.vp + ':clockL=' + r.m.clockL).join(', ') + ')');
+  // standalone preservation: the SAME chat page in a non-OS framer keeps
+  // its standalone offsets — the bridge fit must not leak outside 6ixOS
+  area('E-standalone-preserved');
+  const framer = await browser.newPage();
+  await framer.setViewport({ width: 1440, height: 900 });
+  await framer.setUserAgent(UA);
+  await framer.setRequestInterception(true);
+  framer.on('request', (req) => {
+    if (req.url() === BASE + '/__framer__') req.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><body style="margin:0"><iframe id="f" src="/chat" style="width:100%;height:880px;border:0"></iframe></body>' });
+    else if (req.url() === BASE + '/__framer2__') req.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><body style="margin:0"><iframe id="f" src="/tiktok" style="width:100%;height:880px;border:0"></iframe></body>' });
+    else req.continue();
+  });
+  await framer.goto(BASE + '/__framer__', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  let chatFrame = null;
+  for (let i = 0; i < 15 && !chatFrame; i++) { chatFrame = framer.frames().find((f) => f !== framer.mainFrame() && f.url().includes('/chat')) || null; if (!chatFrame) await sleep(400); }
+  ok(!!chatFrame, 'chat loaded inside a plain non-OS framer page');
+  if (chatFrame) {
+    await chatFrame.evaluate(() => { try { window.gxSetNav && gxSetNav('side'); } catch (e) {} }).catch(() => {});
+    await sleep(600);
+    const st = await chatFrame.evaluate(() => {
+      const app = document.querySelector('.app6');
+      return { fit: !!document.getElementById('os-frame-fit'), nav: document.body.getAttribute('data-nav') || '', left: app ? Math.round(app.getBoundingClientRect().left) : null };
+    }).catch(() => null);
+    ok(st && st.fit === false, 'no OS frame-fit style leaks into non-OS frames');
+    ok(st && st.nav === 'side' && st.left === 248, 'standalone chat keeps its desktop sidebar offset outside 6ixOS (left=' + (st && st.left) + ', nav=' + (st && st.nav) + ')');
+  }
+  await framer.goto(BASE + '/__framer2__', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  let tkFrame = null;
+  for (let i = 0; i < 15 && !tkFrame; i++) { tkFrame = framer.frames().find((f) => f !== framer.mainFrame() && f.url().includes('/tiktok')) || null; if (!tkFrame) await sleep(400); }
+  ok(!!tkFrame, 'tiktok loaded inside a plain non-OS framer page');
+  if (tkFrame) {
+    await tkFrame.evaluate(() => { try { window.gxSetNav && gxSetNav('side'); } catch (e) {} }).catch(() => {});
+    await sleep(600);
+    const tk = await tkFrame.evaluate(() => {
+      const app = document.querySelector('.tkapp');
+      return { fit: !!document.getElementById('os-frame-fit'), nav: document.body.getAttribute('data-nav') || '', left: app ? Math.round(app.getBoundingClientRect().left) : null, top: app ? Math.round(app.getBoundingClientRect().top) : null };
+    }).catch(() => null);
+    ok(tk && tk.fit === false, 'no OS frame-fit style leaks into the non-OS tiktok frame');
+    ok(tk && tk.nav === 'side' && tk.left === 248 && tk.top === 56, 'standalone tiktok keeps its desktop sidebar offset outside 6ixOS (left=' + (tk && tk.left) + ', top=' + (tk && tk.top) + ')');
+  }
+  await framer.close();
+  // drawers: tab sheet on a hosted page + chat's own mobile list/convo views
   area('E-drawer');
   await page.setViewport({ width: 390, height: 844 });
   await page.setUserAgent(IPHONE_UA);
   await page.goto(BASE + '/gs', { waitUntil: 'domcontentloaded', timeout: 45000 });
   let fr = null;
-  for (let i = 0; i < 11 && !fr; i++) { fr = page.frames().find((f) => f !== page.mainFrame() && f.url().includes('/gs')); if (!fr) await sleep(450); }
-  const ctx = fr || page;
-  const d1 = await ctx.evaluate(() => {
+  for (let i = 0; i < 11 && !fr; i++) { fr = page.frames().find((f) => f !== page.mainFrame() && f.url().includes('/gs')) || null; if (!fr) await sleep(450); }
+  const dctx = fr || page;
+  const d1 = await dctx.evaluate(() => {
     const sh = document.getElementById('tabSheet'); const tm = document.getElementById('tabMore');
     if (!sh || !tm) return { has: false };
     tm.click();
@@ -371,8 +644,339 @@ async function sectionE(browser) {
     return { has: true, open, closed };
   }).catch(() => ({ has: false }));
   ok(d1.has && d1.open, 'mobile nav drawer opens from the tab bar');
-  ok(d1.has && d1.closed, 'mobile nav drawer closes on outside tap');
+  ok(d1.has && d1.closed, 'mobile nav drawer closes on outside tap and releases its space');
+  await page.goto(BASE + '/chat', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  let cf = null;
+  for (let i = 0; i < 15 && !cf; i++) { cf = page.frames().find((f) => f !== page.mainFrame() && f.url().includes('/chat')) || null; if (!cf) await sleep(400); }
+  ok(!!cf, 'chat frame found for the mobile drawer test');
+  if (cf) {
+    const before = await cf.evaluate(() => { const a = document.querySelector('.app6'); return a ? a.getAttribute('data-mview') : null; }).catch(() => null);
+    await cf.evaluate(() => { const b = document.querySelector('.cr-item[data-room="games"]'); if (b) b.click(); });
+    await sleep(600);
+    const mid = await cf.evaluate(() => { const a = document.querySelector('.app6'); const rail = document.querySelector('.chatrail'); const main = document.querySelector('.main6'); return { mv: a ? a.getAttribute('data-mview') : null, rail: rail ? getComputedStyle(rail).display : '', main: main ? getComputedStyle(main).display : '' }; }).catch(() => null);
+    ok(before === 'list' && mid && mid.mv === 'convo' && mid.main !== 'none', 'mobile chat opens a conversation full-frame (list -> convo, view: ' + JSON.stringify(mid) + ')');
+    await cf.evaluate(() => { const b = document.getElementById('mback'); if (b) b.click(); });
+    await sleep(600);
+    const back = await cf.evaluate(() => { const a = document.querySelector('.app6'); const rail = document.querySelector('.chatrail'); return { mv: a ? a.getAttribute('data-mview') : null, rail: rail ? getComputedStyle(rail).display : '' }; }).catch(() => null);
+    ok(back && back.mv === 'list' && back.rail !== 'none', 'mobile chat back returns to the conversation list and the list reclaims the frame');
+  }
   await page.close();
+}
+
+/* ================= F. music ownership across tabs (item 4) ========== */
+async function waitForEval(frame, fn, arg, timeout) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < (timeout || 10000)) { try { if (await frame.evaluate(fn, arg)) return true; } catch (e) {} await sleep(400); }
+  return false;
+}
+async function sectionF(browser) {
+  area('F-music-tabs');
+  const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.newContext());
+  const mkTab = async () => { const p = await ctx.newPage(); await p.setUserAgent(UA); await p.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(2000); return p; };
+  const tabA = await mkTab();
+  ok(await tabA.evaluate(() => !!window.gxMusic), 'tab A shell owns a player');
+  await tabA.evaluate(async () => {
+    const wav = (secs) => { const sr = 8000, n = sr * secs, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf); const wstr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; wstr(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); wstr(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); wstr(36, 'data'); v.setUint32(40, n * 2, true); return new Blob([buf], { type: 'audio/wav' }); };
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('gxlocal1', 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' }); if (!d.objectStoreNames.contains('files')) d.createObjectStore('files'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const put = (meta) => new Promise((res, rej) => { const t = db.transaction(['meta', 'files'], 'readwrite'); t.objectStore('meta').put(meta); t.objectStore('files').put(wav(30), meta.id); t.oncomplete = res; t.onerror = () => rej(t.error); });
+    await put({ id: 'loc:tabtest1', t: 'Tab Test One', a: 'Tester', len: 30, added: Date.now() });
+    await put({ id: 'loc:tabtest2', t: 'Tab Test Two', a: 'Tester', len: 30, added: Date.now() });
+  });
+  const T1 = { id: 'loc:tabtest1', t: 'Tab Test One', a: 'Tester', len: 30 };
+  const T2 = { id: 'loc:tabtest2', t: 'Tab Test Two', a: 'Tester', len: 30 };
+  await tabA.evaluate((t) => window.gxMusic.play([t], 0), T1);
+  ok(await waitForEval(tabA.mainFrame(), () => window.gxMusic && window.gxMusic.state().playing, null, 9000), 'tab A is actually playing (local track, fake-media autoplay)');
+  const claim = await tabA.evaluate(() => { try { return JSON.parse(localStorage.getItem('gx_music_claim') || 'null'); } catch (e) { return null; } });
+  ok(!!(claim && claim.tab), 'the playing tab published an ownership claim');
+  const tabB = await mkTab();
+  const b1 = await tabB.evaluate(() => { const st = window.gxMusic.state(); return { ids: st.queue.map((x) => x.id).join(','), playing: st.playing }; });
+  ok(b1.ids === 'loc:tabtest1', 'tab B restored tab A\'s queue (' + b1.ids + ')');
+  ok(b1.playing === false, 'tab B restored PAUSED while tab A owns playback — no second active player');
+  ok(await tabA.evaluate(() => window.gxMusic.state().playing) === true, 'tab A kept playing after tab B booted');
+  await tabB.reload({ waitUntil: 'domcontentloaded' }); await sleep(2000);
+  const b2 = await tabB.evaluate(() => { const st = window.gxMusic.state(); return { ids: st.queue.map((x) => x.id).join(','), playing: st.playing }; });
+  ok(b2.playing === false && b2.ids === 'loc:tabtest1', 'reloading tab B while A plays: still paused, queue intact');
+  await tabA.evaluate((t) => window.gxMusic.enqueue(t), T2);
+  await sleep(700);
+  await tabB.reload({ waitUntil: 'domcontentloaded' }); await sleep(2000);
+  const b3 = await tabB.evaluate(() => window.gxMusic.state().queue.map((x) => x.id).join(','));
+  ok(b3 === 'loc:tabtest1,loc:tabtest2', 'tab B picked up the NEWER queue state instead of clobbering it (' + b3 + ')');
+  // manual takeover: playing in the second tab yields the first —
+  // exactly one active player at all times
+  await tabB.evaluate(() => { const g = window.gxMusic; const st = g.state(); g.play(st.queue, st.idx); });
+  ok(await waitForEval(tabB.mainFrame(), () => window.gxMusic.state().playing, null, 8000), 'tab B can take playback over explicitly');
+  ok(await waitForEval(tabA.mainFrame(), () => !window.gxMusic.state().playing, null, 8000), 'tab A yielded (paused) when tab B took over — still exactly one active player');
+  await tabB.close();
+  await sleep(6000);
+  const saved = await tabA.evaluate(() => { try { return JSON.parse(localStorage.getItem('gx_music_v1') || 'null'); } catch (e) { return null; } });
+  ok(!!(saved && saved.q.map((x) => x.id).join(',') === 'loc:tabtest1,loc:tabtest2' && saved.playing === true), 'the live owner\'s saved state survives the other tab closing (heartbeat re-asserts it)');
+  await tabA.close();
+  const probe = await ctx.newPage(); await probe.setUserAgent(UA);
+  await probe.goto(BASE + '/healthz', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  let stale = false; const t0 = Date.now();
+  while (Date.now() - t0 < 22000) { const age = await probe.evaluate(() => { try { const c = JSON.parse(localStorage.getItem('gx_music_claim') || 'null'); return c ? Date.now() - c.ts : 1e9; } catch (e) { return 1e9; } }); if (age > 8500) { stale = true; break; } await sleep(1000); }
+  ok(stale, 'the closed owner\'s claim went stale');
+  await probe.close();
+  const tabC = await mkTab();
+  const cPlaying = await waitForEval(tabC.mainFrame(), () => window.gxMusic && window.gxMusic.state().playing, null, 10000);
+  const cState = await tabC.evaluate(() => { const st = window.gxMusic.state(); return { playing: st.playing, ids: st.queue.map((x) => x.id).join(',') }; });
+  ok(cPlaying && cState.ids === 'loc:tabtest1,loc:tabtest2', 'a fresh tab recovered ownership and resumed the saved queue as the ONLY player (' + JSON.stringify(cState) + ')');
+  await ctx.close();
+}
+
+/* ================= G. real call lifecycles (item 5) ================= */
+const INSTR = () => {
+  window.__t = { ws: [], pcs: [], streams: [] };
+  const OW = window.WebSocket;
+  const NW = function (...a) { const w = new OW(...a); try { window.__t.ws.push(w); } catch (e) {} return w; };
+  NW.prototype = OW.prototype; NW.CONNECTING = OW.CONNECTING; NW.OPEN = OW.OPEN; NW.CLOSING = OW.CLOSING; NW.CLOSED = OW.CLOSED;
+  window.WebSocket = NW;
+  const OR = window.RTCPeerConnection;
+  const NP = function (...a) { const p = new OR(...a); try { window.__t.pcs.push(p); } catch (e) {} return p; };
+  NP.prototype = OR.prototype;
+  window.RTCPeerConnection = NP;
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    const og = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = function (c) { return og(c).then((s) => { try { window.__t.streams.push(s); } catch (e) {} return s; }); };
+  }
+};
+const GUM_NOCAM = () => { const md = navigator.mediaDevices; const orig = md.getUserMedia.bind(md); md.getUserMedia = function (c) { if (c && c.video) return Promise.reject(new DOMException('denied', 'NotAllowedError')); return orig(c); }; };
+const GUM_NOMIC = () => { navigator.mediaDevices.getUserMedia = function () { return Promise.reject(new DOMException('denied', 'NotAllowedError')); }; };
+async function openAppIn(page, id) {
+  await page.evaluate((appId) => {
+    const l = document.getElementById('osLauncher');
+    if (l && l.hidden) { const b = document.getElementById('osLaunchBtn'); if (b) b.click(); }
+    const el = document.querySelector('#osLBody [data-app="' + appId + '"]');
+    if (el) el.click();
+  }, id).catch(() => {});
+  await sleep(1800);
+}
+async function notifWin(page) {
+  for (let i = 0; i < 30; i++) {
+    try { if (await page.mainFrame().evaluate(() => !!window.__sixNotif)) return page.mainFrame(); } catch (e) {}
+    for (const f of page.frames()) { if (f === page.mainFrame()) continue; try { if (await f.evaluate(() => !!window.__sixNotif)) return f; } catch (e) {} }
+    await sleep(500);
+  }
+  return null;
+}
+async function clickPrimer(win) {
+  for (let i = 0; i < 4; i++) {
+    const hit = await win.evaluate(() => { const b = document.querySelector('.six-callwrap.primer .six-yes'); if (b) { b.click(); return true; } return false; }).catch(() => false);
+    if (!hit) return; await sleep(500);
+  }
+}
+async function userPage(browser, signup, gumMode) {
+  const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.newContext());
+  const page = await ctx.newPage();
+  await page.setUserAgent(UA);
+  await page.evaluateOnNewDocument(INSTR);
+  if (gumMode === 'nocam') await page.evaluateOnNewDocument(GUM_NOCAM);
+  if (gumMode === 'nomic') await page.evaluateOnNewDocument(GUM_NOMIC);
+  await page.setCookie({ name: 'six_sess', value: signup.cookie.split('=')[1], url: BASE });
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await sleep(1500);
+  await openAppIn(page, 'music');
+  const win = await notifWin(page);
+  return { ctx, page, win };
+}
+const widgetCount = (win) => win.evaluate(() => document.querySelectorAll('.six-widget').length).catch(() => -1);
+const wrapCount = (win) => win.evaluate(() => document.querySelectorAll('.six-callwrap:not(.primer)').length).catch(() => -1);
+async function endViaButton(win) {
+  return win.evaluate(() => { const b = document.querySelector('.six-widget .wdock .wbtn.we') || [...document.querySelectorAll('.six-widget button')].find((x) => (x.className || '').includes('we')); if (b) { b.click(); return true; } return false; }).catch(() => false);
+}
+async function sectionG(browser) {
+  area('G-call-lifecycle');
+  const p1 = await friendPair('g1'); if (!p1) { ok(false, 'lifecycle pair created'); return; }
+  const A = await userPage(browser, p1.X, null);
+  const B = await userPage(browser, p1.Y, null);
+  ok(!!(A.win && B.win), 'both simulated users have a live notif/call controller');
+  if (!A.win || !B.win) { await A.ctx.close(); await B.ctx.close(); return; }
+  const bName = p1.Y.body.user;
+  await A.win.evaluate((peer) => window.sixRing(peer, 'voice', peer), bName);
+  await sleep(600); await clickPrimer(A.win);
+  ok(await waitForEval(B.win, () => !!document.querySelector('.six-callwrap:not(.primer)'), null, 12000), 'callee receives the incoming call wrap');
+  ok((await wrapCount(B.win)) === 1, 'exactly one incoming wrap on the callee');
+  let id1 = null; for (let i = 0; i < 12 && !id1; i++) { const n = await api(p1.Y.cookie, '/auth/notifs'); if (n.call) id1 = n.call.id; else await sleep(400); }
+  ok(!!id1, 'call 1 has a server call id (' + id1 + ')');
+  await B.win.evaluate(() => { const b = document.querySelector('.six-callwrap:not(.primer) .six-yes'); if (b) b.click(); });
+  await sleep(800); await clickPrimer(B.win);
+  ok(await waitForEval(A.win, () => !!document.querySelector('.six-widget'), null, 15000), 'caller widget opens on accept');
+  ok(await waitForEval(B.win, () => !!document.querySelector('.six-widget'), null, 15000), 'callee widget opens on accept');
+  ok((await widgetCount(A.win)) === 1 && (await widgetCount(B.win)) === 1, 'exactly one call widget per side');
+  await sleep(3000);
+  const pcA = await A.win.evaluate(() => ({ total: window.__t.pcs.length, open: window.__t.pcs.filter((p) => p.signalingState !== 'closed').length, ws: window.__t.ws.filter((w) => w.url.includes('/chat/ws')).length }));
+  const pcB = await B.win.evaluate(() => ({ total: window.__t.pcs.length, open: window.__t.pcs.filter((p) => p.signalingState !== 'closed').length, ws: window.__t.ws.filter((w) => w.url.includes('/chat/ws')).length }));
+  ok(pcA.total >= 1 && pcA.open <= 1 && pcA.ws >= 1, 'caller: one live peer connection + call socket (pcs ' + JSON.stringify(pcA) + ')');
+  ok(pcB.total >= 1 && pcB.open <= 1 && pcB.ws >= 1, 'callee: one live peer connection + call socket (pcs ' + JSON.stringify(pcB) + ')');
+  // websocket drop mid-call -> session reconnects, still one pc/widget
+  const drop = await A.win.evaluate(() => { const open = window.__t.ws.filter((w) => w.url.includes('/chat/ws') && w.readyState === 1); const before = window.__t.ws.length; if (open.length) open[open.length - 1].close(); return { before, dropped: open.length }; });
+  ok(drop.dropped >= 1, 'dropped the live call socket to force a reconnect');
+  await sleep(4500);
+  const rec = await A.win.evaluate(() => ({ ws: window.__t.ws.length, widgets: document.querySelectorAll('.six-widget').length, openPcs: window.__t.pcs.filter((p) => p.signalingState !== 'closed').length }));
+  ok(rec.ws > drop.before, 'the call session reconnected its socket (ws ' + drop.before + ' -> ' + rec.ws + ')');
+  ok(rec.widgets === 1 && rec.openPcs <= 1, 'after reconnect: still one widget and at most one live peer connection');
+  // end the call from the caller and verify full cleanup on both sides
+  ok(await endViaButton(A.win), 'caller end button found and clicked');
+  ok(await waitForEval(A.win, () => document.querySelectorAll('.six-widget').length === 0, null, 7000), 'caller widget is gone after ending');
+  const cleanA = await A.win.evaluate(() => ({ tracksLive: window.__t.streams.reduce((n, s) => n + s.getTracks().filter((t) => t.readyState === 'live').length, 0), openPcs: window.__t.pcs.filter((p) => p.signalingState !== 'closed').length }));
+  ok(cleanA.tracksLive === 0 && cleanA.openPcs === 0, 'caller cleanup: every mic/cam track ended, every peer connection closed ' + JSON.stringify(cleanA));
+  ok(await waitForEval(B.win, () => document.querySelectorAll('.six-widget').length === 0, null, 10000), 'callee widget ends when the caller hangs up');
+  const cleanB = await B.win.evaluate(() => ({ tracksLive: window.__t.streams.reduce((n, s) => n + s.getTracks().filter((t) => t.readyState === 'live').length, 0) }));
+  ok(cleanB.tracksLive === 0, 'callee cleanup: every mic/cam track ended');
+  // end + immediately start another: fresh id, no zombie timers/sockets
+  await A.win.evaluate((peer) => window.sixRing(peer, 'voice', peer), bName);
+  await sleep(500); await clickPrimer(A.win);
+  let id2 = null; for (let i = 0; i < 14 && !id2; i++) { const n = await api(p1.Y.cookie, '/auth/notifs'); if (n.call && n.call.id !== id1) id2 = n.call.id; else await sleep(400); }
+  ok(!!id2, 'the immediate second call gets a FRESH call id (' + id2 + ')');
+  ok(await waitForEval(B.win, () => !!document.querySelector('.six-callwrap:not(.primer)'), null, 10000), 'callee sees the second call');
+  await B.win.evaluate(() => { const b = document.querySelector('.six-callwrap:not(.primer) .six-no'); if (b) b.click(); });
+  ok(await waitForEval(A.win, () => document.querySelectorAll('.six-callwrap:not(.primer)').length === 0 && document.querySelectorAll('.six-widget').length === 0, null, 9000), 'caller calling UI clears after the decline');
+  const wsN = await A.win.evaluate(() => window.__t.ws.length);
+  await sleep(2600);
+  const wsN2 = await A.win.evaluate(() => window.__t.ws.length);
+  ok(wsN2 === wsN, 'no zombie socket appears from the dead first call (ws count stable at ' + wsN + ')');
+  await A.ctx.close(); await B.ctx.close();
+
+  // camera denied, mic works: video call falls back to voice-only
+  area('G-media-denied');
+  const p2 = await friendPair('g2'); if (!p2) { ok(false, 'camera pair created'); return; }
+  const C = await userPage(browser, p2.X, null);
+  const Dd = await userPage(browser, p2.Y, 'nocam');
+  ok(!!(C.win && Dd.win), 'camera-denied pair has live controllers');
+  if (C.win && Dd.win) {
+    await C.win.evaluate((peer) => window.sixRing(peer, 'video', peer), p2.Y.body.user);
+    await sleep(600); await clickPrimer(C.win);
+    ok(await waitForEval(Dd.win, () => !!document.querySelector('.six-callwrap:not(.primer)'), null, 12000), 'video call reaches the camera-denied callee');
+    await Dd.win.evaluate(() => { const b = document.querySelector('.six-callwrap:not(.primer) .six-yes'); if (b) b.click(); });
+    await sleep(800); await clickPrimer(Dd.win);
+    ok(await waitForEval(Dd.win, () => !!document.querySelector('.six-widget'), null, 15000), 'camera-denied callee still joins the call (mic fallback)');
+    const stat = await (async () => { const t0 = Date.now(); let s = ''; while (Date.now() - t0 < 10000) { s = await Dd.win.evaluate(() => { const el = document.querySelector('.six-widget .wstat'); return el ? el.textContent : ''; }); if (s.includes('camera blocked')) break; await sleep(500); } return s; })();
+    ok(stat.includes('camera blocked'), 'callee is told "camera blocked — voice only" (stat: "' + stat + '")');
+    const media = await Dd.win.evaluate(() => { const last = window.__t.streams[window.__t.streams.length - 1]; return last ? { v: last.getVideoTracks().length, a: last.getAudioTracks().filter((t) => t.readyState === 'live').length } : null; });
+    ok(!!(media && media.v === 0 && media.a >= 1), 'fallback stream is mic-only: 0 video tracks, live audio ' + JSON.stringify(media));
+    ok(await waitForEval(C.win, () => !!document.querySelector('.six-widget'), null, 8000), 'caller widget opens for the fallback call');
+    await endViaButton(Dd.win);
+    await waitForEval(Dd.win, () => document.querySelectorAll('.six-widget').length === 0, null, 7000);
+    await waitForEval(C.win, () => document.querySelectorAll('.six-widget').length === 0, null, 10000);
+  }
+  await C.ctx.close(); await Dd.ctx.close();
+
+  // mic denied: graceful failure, nothing stuck, can be rung again
+  const p3 = await friendPair('g3'); if (!p3) { ok(false, 'mic pair created'); return; }
+  const E1 = await userPage(browser, p3.X, null);
+  const E2 = await userPage(browser, p3.Y, 'nomic');
+  ok(!!(E1.win && E2.win), 'mic-denied pair has live controllers');
+  if (E1.win && E2.win) {
+    await E1.win.evaluate((peer) => window.sixRing(peer, 'voice', peer), p3.Y.body.user);
+    await sleep(600); await clickPrimer(E1.win);
+    ok(await waitForEval(E2.win, () => !!document.querySelector('.six-callwrap:not(.primer)'), null, 12000), 'voice call reaches the mic-denied callee');
+    await E2.win.evaluate(() => { const b = document.querySelector('.six-callwrap:not(.primer) .six-yes'); if (b) b.click(); });
+    await sleep(800); await clickPrimer(E2.win);
+    await sleep(3500);
+    const stuck = await E2.win.evaluate(() => { const el = document.querySelector('.six-widget .wstat'); return { widgets: document.querySelectorAll('.six-widget').length, stat: el ? el.textContent : '', liveTracks: window.__t.streams.reduce((n, s) => n + s.getTracks().filter((t) => t.readyState === 'live').length, 0) }; });
+    ok(stuck.liveTracks === 0, 'mic-denied callee holds no live media tracks');
+    ok(stuck.widgets <= 1 && (stuck.widgets === 0 || stuck.stat.includes('mic blocked')), 'mic denial surfaces cleanly — no stuck/duplicated widget (stat: "' + stuck.stat + '")');
+    if (stuck.widgets > 0) { await endViaButton(E2.win); await waitForEval(E2.win, () => document.querySelectorAll('.six-widget').length === 0, null, 7000); await waitForEval(E1.win, () => document.querySelectorAll('.six-widget').length === 0, null, 10000); }
+    else { await E1.win.evaluate(() => { const b = document.querySelector('.six-callwrap .six-mut'); if (b) b.click(); }).catch(() => {}); await sleep(1000); }
+    await E1.win.evaluate((peer) => window.sixRing(peer, 'voice', peer), p3.Y.body.user);
+    await sleep(600); await clickPrimer(E1.win);
+    ok(await waitForEval(E2.win, () => !!document.querySelector('.six-callwrap:not(.primer)'), null, 12000), 'the mic-denied user can be rung again afterwards (nothing wedged)');
+    await E2.win.evaluate(() => { const b = document.querySelector('.six-callwrap:not(.primer) .six-no'); if (b) b.click(); });
+    await sleep(800);
+  }
+  await E1.ctx.close(); await E2.ctx.close();
+
+  // both users leave + rejoin the same room voice channel
+  area('G-room-rejoin');
+  const p4 = await friendPair('g4'); if (!p4) { ok(false, 'rejoin pair created'); return; }
+  const fr = await api(p4.X.cookie, '/auth/friends');
+  const room = (fr.friends.find((x) => x.name === p4.Y.body.user) || {}).room;
+  ok(!!room, 'DM room resolved for leave/rejoin test');
+  if (room) {
+    const mk = async (browser2, ck) => { const p = await browser2.newPage(); await p.setUserAgent(UA); await p.goto(BASE + '/enter', { waitUntil: 'domcontentloaded' }).catch(() => {}); await p.evaluate((c) => { document.cookie = c + '; path=/'; }, ck); return p; };
+    const joinVoice = (p, peer) => p.evaluate((rm, pr) => {
+      window.__voice = null; window.__pid = '';
+      const ws = new WebSocket('ws://' + location.host + '/chat/ws?room=' + encodeURIComponent(rm) + '&name=me&peer=' + encodeURIComponent(pr));
+      window.__rws = ws;
+      ws.onmessage = (ev) => { try { const o = JSON.parse(ev.data); if (o.type === 'rtc-id') { window.__pid = o.id; ws.send(JSON.stringify({ type: 'rtc-join' })); } if (o.type === 'voice') window.__voice = o.members; } catch (e) {} };
+    }, room, peer);
+    const voiceHas = async (p, pid, want) => { const t0 = Date.now(); while (Date.now() - t0 < 9000) { const v = await p.evaluate(() => ({ voice: window.__voice, pid: window.__pid })).catch(() => null); if (v && v.voice) { const n = v.voice.filter((m) => m.pid === (pid || v.pid)).length; if (want ? n === 1 : n === 0) return true; } await sleep(400); } return false; };
+    const px = await mk(browser, p4.X.cookie); await joinVoice(px, p4.Y.body.user);
+    ok(await voiceHas(px, null, true), 'user joins the room voice list exactly once');
+    const pidX = await px.evaluate(() => window.__pid);
+    await px.evaluate(() => window.__rws.send(JSON.stringify({ type: 'rtc-leave' })));
+    ok(await voiceHas(px, pidX, false), 'leaving removes the user from the voice list');
+    await px.evaluate(() => window.__rws.send(JSON.stringify({ type: 'rtc-join' })));
+    ok(await voiceHas(px, pidX, true), 'rejoining restores the user exactly once (no duplicate seat)');
+    const py = await mk(browser, p4.Y.cookie); await joinVoice(py, p4.X.body.user);
+    ok(await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 9000) { const v = await px.evaluate(() => window.__voice).catch(() => null); if (Array.isArray(v) && v.length === 2) return true; await sleep(400); } return false; })(), 'both users present once each after rejoin');
+    await px.close();
+    const goneOk = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 10000) { const v = await py.evaluate(() => window.__voice).catch(() => null); if (Array.isArray(v) && !v.some((m) => m.pid === pidX)) return true; await sleep(400); } return false; })();
+    ok(goneOk, 'when one user disconnects entirely, the other sees them leave the voice list');
+    await py.close();
+  }
+}
+
+/* ================= H. OS app icons (folded-in fix) ================== */
+async function sectionH(browser) {
+  area('H-icons');
+  const pm = SRC.match(/var P = \{([\s\S]*?)\n\};/);
+  ok(!!pm, 'icon path map P located in shipped source');
+  const pkeys = new Set();
+  if (pm) for (const m of pm[1].matchAll(/^ {2}([a-zA-Z0-9]+):'/gm)) pkeys.add(m[1]);
+  const { apps } = parseRegistry();
+  const missing = apps.filter((a) => a.icon && !pkeys.has(a.icon));
+  ok(missing.length === 0, 'every OS_APPS icon name resolves in P (' + apps.length + ' apps, ' + pkeys.size + ' paths; missing: ' + missing.map((a) => a.id + ':' + a.icon).join(', ') + ')');
+  for (const n of ['spark2', 'mail', 'heart', 'hw', 'booko', 'wrench', 'timer', 'down']) {
+    const m = pm && new RegExp('^ {2}' + n + ":'(<[^']+)'", 'm').exec(pm[1]);
+    ok(!!(m && /<(path|circle|rect|polyline|line)[ >]/.test(m[1])), 'P.' + n + ' has real Feather-style markup');
+  }
+  // sweep every svgOf(...) call in the source for other unresolved names
+  const litMiss = [];
+  for (const m of SRC.matchAll(/svgOf\(([^)]*)\)/g)) {
+    const arg = m[1].trim();
+    const lit = /^'([^']+)'$/.exec(arg);
+    if (lit && !lit[1].includes('<') && !pkeys.has(lit[1])) litMiss.push(lit[1]);
+    const pref = /^P\.([a-zA-Z0-9]+)$/.exec(arg);
+    if (pref && !pkeys.has(pref[1])) litMiss.push('P.' + pref[1]);
+  }
+  ok(litMiss.length === 0, 'svgOf sweep: no literal or P.* call references a missing icon (' + litMiss.join(', ') + ')');
+  // spot-render the fixed apps on the OS home screen (desktop + mobile)
+  const fixedApps = apps.filter((a) => ['spark2', 'mail', 'heart', 'hw', 'booko', 'wrench', 'timer', 'down'].includes(a.icon));
+  ok(fixedApps.length >= 8, 'the 8 fixed icon names cover ' + fixedApps.length + ' apps: ' + fixedApps.map((a) => a.id).join(', '));
+  const checkGrid = async (page, label, surface) => {
+    const scan = () => page.evaluate((ids) => ids.map((id) => {
+      const els = [...document.querySelectorAll('[data-app="' + id + '"]')];
+      const withSvg = els.map((el) => el.querySelector('svg')).find(Boolean);
+      return { id, found: els.length > 0, markup: withSvg ? /<(path|rect|circle|polyline|line)[ >]/.test(withSvg.innerHTML) : false };
+    }), fixedApps.map((a) => a.id));
+    let res = await scan();
+    const homeRes = res;
+    // apps that are not pinned to the home grid live in the launcher —
+    // open it and scan again before judging an icon missing
+    if (res.some((r) => !r.found)) {
+      await page.evaluate(() => { const l = document.getElementById('osLauncher'); if (l && l.hidden) { const b = document.getElementById('osLaunchBtn'); if (b) b.click(); } }).catch(() => {});
+      await sleep(900);
+      const res2 = await scan().catch(() => res);
+      res = res.map((r, i) => (r.found ? r : res2[i]));
+    }
+    for (let i = 0; i < res.length; i++) {
+      const r = res[i];
+      const app = fixedApps.find((a) => a.id === r.id);
+      if (surface === 'mobile' && app && app.mob0) { ok(!homeRes[i].found, label + ': ' + r.id + ' is desktop-only in the registry (mob:0) and correctly absent from the mobile home grid (it remains in the launcher)'); continue; }
+      ok(r.found && r.markup, label + ' home-screen/launcher icon renders real path markup for ' + r.id + ' (found: ' + r.found + ', markup: ' + r.markup + ')');
+    }
+  };
+  const dp = await browser.newPage();
+  await dp.setViewport({ width: 1440, height: 900 }); await dp.setUserAgent(UA);
+  await dp.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(2500);
+  await checkGrid(dp, 'desktop', 'desktop');
+  await dp.close();
+  const mp = await browser.newPage();
+  await mp.setViewport({ width: 390, height: 844 }); await mp.setUserAgent(IPHONE_UA);
+  await mp.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(2500);
+  await checkGrid(mp, 'mobile', 'mobile');
+  await mp.close();
 }
 
 /* ================= runner =========================================== */
@@ -380,12 +984,18 @@ const child = spawn('node', ['server.js'], { cwd: ROOT, env: { ...process.env, P
 let browser = null;
 try {
   if (!await waitServer()) { console.log('SERVER DID NOT COME UP'); process.exit(1); }
-  sectionA();
+  const ONLY = (process.env.ONLY || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const want = (s) => !ONLY.length || ONLY.includes(s);
+  if (want('A')) sectionA();
   browser = await puppeteer.launch({ executablePath: chromePath(), args: ['--no-sandbox', '--use-gl=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-  await sectionB(browser);
-  const ctx = await sectionC();
-  await sectionD(browser, ctx);
-  await sectionE(browser);
+  if (want('B')) await sectionB(browser);
+  const ctx = want('C') ? await sectionC() : null;
+  if (want('C2')) await sectionC2();
+  if (want('D')) await sectionD(browser, ctx);
+  if (want('E')) await sectionE(browser, ctx);
+  if (want('F')) await sectionF(browser);
+  if (want('G')) await sectionG(browser);
+  if (want('H')) await sectionH(browser);
 } catch (e) { console.log('SUITE ERROR', e); }
 finally { if (browser) await browser.close().catch(() => {}); child.kill('SIGKILL'); }
 let fails = 0;

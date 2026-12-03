@@ -948,9 +948,19 @@ const NOTIF_JS = `(function () {
       else joinWidgetMedia();
     } else if (o.type === 'voice') {
       var others = (o.members || []).filter(function (m) { return m.pid !== cw.myPid; });
-      if (others.length && !cw.pc) makeWidgetPc(others[0].pid);
-      if (!others.length && cw.startedAt) { endWidget(true); toast(cw.peerName + ' left the call', '', null); }
+      if (others.length) { cw.peerSeen = true; if (cw.leaveTm) { clearTimeout(cw.leaveTm); cw.leaveTm = null; } if (!cw.pc) makeWidgetPc(others[0].pid); }
+      /* the call is over when the peer who was here leaves — even if
+         ICE never connected (blocked UDP / strict NAT): gating this on
+         startedAt left the widget open on a live mic forever. The end
+         is debounced: a transient socket drop removes the peer's voice
+         seat for a moment, so an empty list only ends the call if it
+         is still empty after a grace window (v613 follow-up) */
+      else if ((cw.startedAt || cw.peerSeen) && !cw.leaveTm) {
+        var cLeave = cw;
+        cw.leaveTm = setTimeout(function () { if (cw === cLeave && !cLeave.ended) { endWidget(true); toast(cLeave.peerName + ' left the call', '', null); } }, 4000);
+      }
     } else if (o.type === 'rtc-superseded') { endWidget(true); toast('call moved', 'ur account joined this call from another tab or window', null); }
+    else if (o.type === 'rtc-callend') { endWidget(true); toast(cw.peerName + ' left the call', '', null); }
     else if (o.type === 'rtc') { wRtc(o.from, o.data); }
   }
   function joinWidgetMedia() {
@@ -1043,7 +1053,7 @@ const NOTIF_JS = `(function () {
     if (!cw) return;
     var c = cw; cw = null; c.ended = true;
     try { if (c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify({ type: 'rtc-leave' })); } catch (e) {}
-    if (c.timerIv) clearInterval(c.timerIv); if (c.qIv) clearInterval(c.qIv); if (c.reconnectTm) clearTimeout(c.reconnectTm); if (c.iceTm) clearTimeout(c.iceTm); c.iceQ = []; if (c.wakeLock) { try { c.wakeLock.release(); } catch (e) {} } try { if (document.pictureInPictureElement) document.exitPictureInPicture(); } catch (e) {} try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch (e) {}
+    if (c.timerIv) clearInterval(c.timerIv); if (c.qIv) clearInterval(c.qIv); if (c.reconnectTm) clearTimeout(c.reconnectTm); if (c.iceTm) clearTimeout(c.iceTm); if (c.leaveTm) clearTimeout(c.leaveTm); c.iceQ = []; if (c.wakeLock) { try { c.wakeLock.release(); } catch (e) {} } try { if (document.pictureInPictureElement) document.exitPictureInPicture(); } catch (e) {} try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch (e) {}
     if (c.pc) { try { c.pc.close(); } catch (e) {} }
     if (c.stream) c.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
     if (c.ws) { try { c.ws.close(); } catch (e) {} }
@@ -1158,9 +1168,15 @@ const NOTIF_JS = `(function () {
     var aq = new URLSearchParams(location.search);
     if (aq.get('answercall') === '1') {
       setTimeout(function () {
-        fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ accept: true }) }).then(function (r) { return r.json(); }).then(function (o) {
-          if (o && o.ok) startWidget(o.room, o.peer, o.mode, o.peer);
-          else toast('that call already ended', '', null);
+        /* respond requires the call id: read the live incoming call
+           from the notif state and answer THAT call, never a stale one */
+        fetch('/auth/notifs').then(function (r) { return r.json(); }).then(function (ns) {
+          var cid = ns && ns.call && ns.call.id;
+          if (!cid) { toast('that call already ended', '', null); return; }
+          fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ accept: true, id: cid }) }).then(function (r) { return r.json(); }).then(function (o) {
+            if (o && o.ok) startWidget(o.room, o.peer, o.mode, o.peer);
+            else toast('that call already ended', '', null);
+          }).catch(function () {});
         }).catch(function () {});
       }, 700);
     }
@@ -1302,7 +1318,17 @@ const GXPLAYER_JS = `(function(){
   function likedList(){ try { return JSON.parse(localStorage.getItem('gx_liked_v1') || '[]'); } catch (e) { return []; } }
   function isLiked(id){ return likedList().some(function(x){ return x.id === id; }); }
   var TABID = 't' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-  function save(){ try { if (cur()) { localStorage.setItem('gx_music_v1', JSON.stringify({ q: Q, i: I, pos: au.currentTime || 0, playing: !au.paused, shuf: shuf, rep: rep, ts: Date.now() })); if (!au.paused) localStorage.setItem('gx_music_claim', JSON.stringify({ tab: TABID, ts: Date.now() })); } else localStorage.removeItem('gx_music_v1'); } catch (e) {} }
+  var yielded = false;
+  function save(){ try {
+    /* ownership guard (v613 follow-up): a shadow tab — one that restored
+       paused under another tab's live claim, or that yielded playback to
+       another tab — never overwrites the owner's saved queue/state with
+       its older snapshot. Pagehide/visibility saves from background tabs
+       used to clobber the live owner's queue on every reload/close. */
+    if (yielded) return;
+    var cl = null; try { cl = JSON.parse(localStorage.getItem('gx_music_claim') || 'null'); } catch (e) {}
+    if (cl && cl.tab !== TABID && (Date.now() - cl.ts) < 8000 && au.paused && !wantPlay) return;
+    if (cur()) { localStorage.setItem('gx_music_v1', JSON.stringify({ q: Q, i: I, pos: au.currentTime || 0, playing: !au.paused, shuf: shuf, rep: rep, ts: Date.now() })); if (!au.paused) localStorage.setItem('gx_music_claim', JSON.stringify({ tab: TABID, ts: Date.now() })); } else localStorage.removeItem('gx_music_v1'); } catch (e) {} }
   function fire(){ try { window.dispatchEvent(new CustomEvent('gxmusic', { detail: { id: cur() ? cur().id : '', playing: !au.paused && !!cur() } })); } catch (e) {} }
   function navMusic(hash){
     var url = '/music' + (hash || '');
@@ -1701,6 +1727,15 @@ const GXPLAYER_JS = `(function(){
   au.addEventListener('error', function(){ var c = cur(); if (!c || !au.src || isLocal(c)) return; if (au.src.indexOf('v=' + encodeURIComponent(c.id)) < 0) return; var retry = au.src.indexOf('fresh=1') < 0; if (retry) { au.src = au.src + '&fresh=1'; var p = au.play(); if (p && p.catch) p.catch(function(){ paint(); }); } else paint(); });
   document.addEventListener('visibilitychange', function(){ if (document.hidden) save(); });
   window.addEventListener('pagehide', save);
+  /* playback takeover (v613 follow-up): when another tab publishes a
+     fresh claim, the tab that is currently playing yields — exactly
+     one active player exists at any time */
+  window.addEventListener('storage', function(e){
+    if (!e || e.key !== 'gx_music_claim' || !e.newValue) return;
+    var c2 = null; try { c2 = JSON.parse(e.newValue); } catch (err) {}
+    if (c2 && c2.tab !== TABID && !au.paused) { yielded = true; try { au.pause(); } catch (err) {} }
+  });
+  au.addEventListener('play', function(){ yielded = false; });
   if ('mediaSession' in navigator) { try { navigator.mediaSession.setActionHandler('play', function(){ window.gxMusic.toggle(); }); navigator.mediaSession.setActionHandler('pause', function(){ au.pause(); }); navigator.mediaSession.setActionHandler('previoustrack', function(){ window.gxMusic.prev(); }); navigator.mediaSession.setActionHandler('nexttrack', function(){ next(true); }); } catch (e) {} }
   function prime(){ if (wantPlay && cur() && au.paused) { var p = au.play(); if (p && p.catch) p.catch(function(){}); } }
   document.addEventListener('pointerdown', prime, true);
@@ -2990,7 +3025,7 @@ self.addEventListener('notificationclick', function (e) {
   var d = (e.notification && e.notification.data) || {};
   e.notification.close();
   if (e.action === 'decline') {
-    e.waitUntil(fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'include', body: JSON.stringify({ accept: false }) }).catch(function () {}));
+    e.waitUntil(fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'include', body: JSON.stringify({ accept: false, id: d.id || '' }) }).catch(function () {}));
     return;
   }
   var url = d.url ? d.url : '/chat?answercall=1&peer=' + encodeURIComponent(d.peer || '') + '&mode=' + encodeURIComponent(d.mode || 'voice');
@@ -12499,7 +12534,7 @@ function osBridgeJs() {
     + 'try { isOs = !!(window.parent.document && (window.parent.document.getElementById("osFsHost") || window.parent.document.getElementById("osMHost"))); } catch (e) { isOs = false; }'
     + 'if (!isOs) return;'
     + 'try { document.documentElement.classList.add("gx-framed"); } catch (e) {}'
-    + 'try { var fst = document.createElement("style"); fst.id = "os-frame-fit"; fst.textContent = "html.gx-framed .app6{top:0!important;bottom:0!important}html.gx-framed .aiapp{top:0!important;bottom:0!important}html.gx-framed .callapp{height:100%!important;min-height:0!important}html.gx-framed .vs-head{padding-top:12px}html.gx-framed .callfoot{padding-bottom:7px}html.gx-framed .head6{padding-top:6px}"; document.head.appendChild(fst); } catch (e) {}'
+    + 'try { var fst = document.createElement("style"); fst.id = "os-frame-fit"; fst.textContent = "html.gx-framed .app6{top:0!important;bottom:0!important}html.gx-framed .aiapp{top:0!important;bottom:0!important}html.gx-framed .app6{left:0!important;right:0!important}html.gx-framed .aiapp{left:0!important;right:0!important}html.gx-framed .tkapp{top:0!important;bottom:0!important;left:0!important;right:0!important}html.gx-framed .callapp{height:100%!important;min-height:0!important}html.gx-framed .clockbox{left:0!important}html.gx-framed .vs-head{padding-top:12px}html.gx-framed .callfoot{padding-bottom:7px}html.gx-framed .head6{padding-top:6px}html.gx-framed .head6{padding-right:0!important}"; document.head.appendChild(fst); } catch (e) {}'
     + 'var EXACT = ' + exact + ', PREFIX = ' + prefix + ';'
     + 'function isDoc(p){ if (EXACT.indexOf(p) >= 0) return true; for (var i = 0; i < PREFIX.length; i++) if (p.indexOf(PREFIX[i]) === 0) return true; return false; }'
     + 'function post(action, route){ try { window.parent.postMessage({ type: "os-nav", action: action, route: route }, location.origin); } catch (e) {} }'
@@ -12980,7 +13015,15 @@ var P = {
   ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
   back:'<polyline points="15 18 9 12 15 6"/>',
   bookm:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-  hist:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>'
+  hist:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>',
+  spark2:'<path d="M11 4l1.2 3.3 3.3 1.2-3.3 1.2L11 13l-1.2-3.3L6.5 8.5l3.3-1.2z"/><path d="M18.5 13l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/><path d="M6 15.5l.5 1.4 1.4.5-1.4.5L6 19.3l-.5-1.4-1.4-.5 1.4-.5z"/>',
+  mail:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  hw:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><polyline points="9 13 11 15 15 11"/>',
+  booko:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  wrench:'<path d="M9.3 6.3a1 1 0 0 1 0 1.4l-1.6 1.6a1 1 0 0 1-1.4 0l-3.77-3.77a6 6 0 0 0 7.94 7.94l6.91 6.91a2.12 2.12 0 0 0 3-3l-6.91-6.91a6 6 0 0 0-7.94-7.94l3.76 3.76z"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 15.5"/><line x1="9" y1="2" x2="15" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
 };
 function svgOf(inner, size){ if (typeof inner === 'string' && Object.prototype.hasOwnProperty.call(P, inner)) inner = P[inner]; return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
 /* fields: id, name, icon, route (null = OS panel), cat, win: 'win'|'full', desk, mob, dock (default-dock), dockOk (dock-eligible), pin (taskbar/launcher pinned), auth */
@@ -22501,6 +22544,7 @@ ${SIDEBAR_HTML}
     </div>
   </div>
 </div>
+<script src="/ui.js"></script>
 <script>
 function $(i){return document.getElementById(i)}
 function esc(s){s=String(s==null?'':s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
@@ -25975,6 +26019,15 @@ const REACT_SET = ['heart', 'fire', 'laugh', 'up', 'skull'];
 function chatReact(roomName, name, id, r) { if (!REACT_SET.includes(r)) return; const room = chatRoomOf(roomName); const msg = room.msgs.find(m => m.id === String(id || '').slice(0, 24)); if (!msg) return; msg.reacts = msg.reacts || {}; const arr = msg.reacts[r] = msg.reacts[r] || []; const ix = arr.indexOf(name); if (ix >= 0) arr.splice(ix, 1); else arr.push(name); if (!arr.length) delete msg.reacts[r]; persistChatRoom(roomName); chatBroadcast(room, { type: 'react', id: msg.id, reacts: msg.reacts }); }
 function chatPresence(roomName) { const room = chatRoomOf(roomName); chatBroadcast(room, { type: 'presence', n: room.socks.size }); }
 function chatVoiceList(roomName) { const room = chatRoomOf(roomName); const members = []; for (const p of room.peers.values()) if (p.voice) members.push({ pid: p.pid, name: p.disp || p.name }); chatBroadcast(room, { type: 'voice', members }); }
+/* when a party to an ACCEPTED call leaves the call room (hangup, page
+   close, disconnect), the call is over: clear the record immediately
+   instead of letting it block re-rings until the 90s sweep. An explicit
+   rtc-leave also announces rtc-callend so the other side's widget ends
+   at once — including when the leaving side never held a voice seat
+   (e.g. its mic was blocked, so it never joined the channel); a bare
+   disconnect only clears silently, so a transient drop that is about
+   to reconnect never ends the peer's call (v613 follow-up) */
+function endCallRecordFor(roomName, user, announce) { if (!user) return; for (const [callee, cc] of CALLS) { if (cc.room === roomName && cc.state === 'accepted' && (cc.from === user || callee === user)) { CALLS.delete(callee); if (announce) { const room = chatRoomOf(roomName); if (room) chatBroadcast(room, { type: 'rtc-callend', id: cc.id }); } } } }
 function readJsonBody(req, limit) {
   return new Promise((resolve) => {
     let b = '';
@@ -26009,7 +26062,7 @@ function chatUpgrade(req, socket) {
   chatPresence(roomName);
   let buf = Buffer.alloc(0); let last = 0; let dead = false;
   const cleanup = () => { if (dead) return; dead = true; room.socks.delete(socket); chatBroadcast(room, { type: 'sys', text: name + ' dipped' }); chatPresence(roomName);
-    const peer = room.peers.get(socket); room.peers.delete(socket); if (peer && peer.voice) chatVoiceList(roomName);
+    const peer = room.peers.get(socket); room.peers.delete(socket); if (peer && peer.voice) { endCallRecordFor(roomName, peer.user, false); chatVoiceList(roomName); }
     if (roomName.startsWith('p-') && room.socks.size === 0) { if (room.wipeTimer) clearTimeout(room.wipeTimer); room.wipeTimer = setTimeout(() => { if (room.socks.size === 0 && (!room.pollAct || Date.now() - room.pollAct > 12000)) { room.msgs = []; CHAT_ROOMS.delete(roomName); } }, 20000); }
   };
   const handleMsg = (payload) => {
@@ -26022,7 +26075,7 @@ function chatUpgrade(req, socket) {
            appearing twice in the room with two peer connections */
         if (roomName.indexOf('dm-') === 0 && p.user) { for (const [sk, op] of room.peers) { if (sk !== socket && op.user === p.user && op.voice) { op.voice = false; try { sk.write(wsEncode(JSON.stringify({ type: 'rtc-superseded' }))); } catch {} } } }
         chatVoiceList(roomName); } return; }
-      if (b && b.type === 'rtc-leave') { const p = room.peers.get(socket); if (p) { p.voice = false; chatVoiceList(roomName); } return; }
+      if (b && b.type === 'rtc-leave') { const p = room.peers.get(socket); if (p) { p.voice = false; endCallRecordFor(roomName, p.user, true); chatVoiceList(roomName); } return; }
       if (b && b.type === 'rtc' && b.to) { const me = room.peers.get(socket); for (const [sk, p] of room.peers) { if (p.pid === String(b.to).slice(0, 16)) { try { sk.write(wsEncode(JSON.stringify({ type: 'rtc', from: me ? me.pid : '', data: b.data }))); } catch {} break; } } return; }
       const now = Date.now(); if (now - last < 300) return; last = now;
       const muteLeft = Math.max(chatMuteLeft(name), chatMuteLeft(voterUser(req)));
@@ -26205,7 +26258,7 @@ self.addEventListener('notificationclick', function (e) {
   var d = (e.notification && e.notification.data) || {};
   e.notification.close();
   if (e.action === 'decline') {
-    e.waitUntil(fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'include', body: JSON.stringify({ accept: false }) }).catch(function () {}));
+    e.waitUntil(fetch('/chat/respond', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'include', body: JSON.stringify({ accept: false, id: d.id || '' }) }).catch(function () {}));
     return;
   }
   var url = d.url ? d.url : '/chat?answercall=1&peer=' + encodeURIComponent(d.peer || '') + '&mode=' + encodeURIComponent(d.mode || 'voice');
@@ -28291,10 +28344,17 @@ const server = http.createServer(async (req, res) => {
     const b = await readJsonBody(req);
     const me = voterUser(req);
     res.writeHead(200, { 'content-type': 'application/json' });
-    if (!me) return res.end('{"ok":false}');
+    if (!me) return res.end('{"ok":false,"error":"log in first"}');
+    /* call ids are required on every state-changing request (v613
+       follow-up): a missing, malformed or stale id can never touch call
+       state, and a finalized call can never be re-answered. The record
+       is keyed by callee, so only the intended recipient can act on it. */
+    if (!b || b.id === undefined || b.id === null || b.id === '') return res.end('{"ok":false,"error":"missing call id"}');
+    if (typeof b.id !== 'string' || !/^[0-9a-f]{16}$/.test(b.id)) return res.end('{"ok":false,"error":"malformed call id"}');
     const c = CALLS.get(me.toLowerCase());
-    if (!c || c.state !== 'ringing') return res.end('{"ok":false,"error":"no call waiting"}');
-    if (b.id && b.id !== c.id) return res.end('{"ok":false,"error":"stale call"}');
+    if (!c) return res.end('{"ok":false,"error":"no call waiting"}');
+    if (c.id !== b.id) return res.end('{"ok":false,"error":"stale call"}');
+    if (c.state !== 'ringing') return res.end('{"ok":false,"error":"call already finished"}');
     c.ver = (c.ver || 1) + 1;
     if (b.accept) { c.state = 'accepted'; c.accTs = Date.now(); return res.end(JSON.stringify({ ok: true, room: c.room, mode: c.mode, peer: c.from, id: c.id })); }
     c.state = 'declined';
@@ -28304,8 +28364,17 @@ const server = http.createServer(async (req, res) => {
     const b = await readJsonBody(req);
     const me = voterUser(req);
     res.writeHead(200, { 'content-type': 'application/json' });
-    if (!me) return res.end('{"ok":false}');
-    for (const [callee, cc] of CALLS) { if (cc.from === me.toLowerCase() && cc.state === 'ringing') { if (b && b.id && b.id !== cc.id) continue; cc.state = 'cancelled'; cc.ver = (cc.ver || 1) + 1; break; } }
+    if (!me) return res.end('{"ok":false,"error":"log in first"}');
+    /* same id discipline as /chat/respond: the cancel must name the
+       exact live call, and only the original caller can cancel it */
+    if (!b || b.id === undefined || b.id === null || b.id === '') return res.end('{"ok":false,"error":"missing call id"}');
+    if (typeof b.id !== 'string' || !/^[0-9a-f]{16}$/.test(b.id)) return res.end('{"ok":false,"error":"malformed call id"}');
+    let target = null;
+    for (const cc of CALLS.values()) { if (cc.id === b.id) { target = cc; break; } }
+    if (!target) return res.end('{"ok":false,"error":"stale call"}');
+    if (target.from !== me.toLowerCase()) return res.end('{"ok":false,"error":"not ur call"}');
+    if (target.state !== 'ringing') return res.end('{"ok":false,"error":"call already finished"}');
+    target.state = 'cancelled'; target.ver = (target.ver || 1) + 1;
     return res.end('{"ok":true}');
   }
   if (u.pathname === '/chat/send' && req.method === 'POST') {
