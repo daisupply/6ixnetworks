@@ -2383,7 +2383,7 @@ const GALAXY_CSS = `
 #heroClock{padding-top:env(safe-area-inset-top)}
 }
 @media (max-width:820px) and (display-mode:standalone){
-body{padding-top:env(safe-area-inset-top)!important;box-sizing:border-box}
+html:not(.gx-framed) body{padding-top:env(safe-area-inset-top)!important;box-sizing:border-box}
 }
 
 @media (max-width:820px){
@@ -12534,7 +12534,8 @@ function osBridgeJs() {
     + 'try { isOs = !!(window.parent.document && (window.parent.document.getElementById("osFsHost") || window.parent.document.getElementById("osMHost"))); } catch (e) { isOs = false; }'
     + 'if (!isOs) return;'
     + 'try { document.documentElement.classList.add("gx-framed"); } catch (e) {}'
-    + 'try { var fst = document.createElement("style"); fst.id = "os-frame-fit"; fst.textContent = "html.gx-framed .app6{top:0!important;bottom:0!important}html.gx-framed .aiapp{top:0!important;bottom:0!important}html.gx-framed .app6{left:0!important;right:0!important}html.gx-framed .aiapp{left:0!important;right:0!important}html.gx-framed .tkapp{top:0!important;bottom:0!important;left:0!important;right:0!important}html.gx-framed .callapp{height:100%!important;min-height:0!important}html.gx-framed .clockbox{left:0!important}html.gx-framed .vs-head{padding-top:12px}html.gx-framed .callfoot{padding-bottom:7px}html.gx-framed .head6{padding-top:6px}html.gx-framed .head6{padding-right:0!important}"; document.head.appendChild(fst); } catch (e) {}'
+    + 'try { var dm = window.parent.document.getElementById("osRoot").getAttribute("data-display-mode"); if (dm) document.documentElement.setAttribute("data-os-mode", dm); } catch (e) {}'
+    + 'try { var fst = document.createElement("style"); fst.id = "os-frame-fit"; fst.textContent = "html.gx-framed .app6{top:0!important;bottom:0!important}html.gx-framed .aiapp{top:0!important;bottom:0!important}html.gx-framed .app6{left:0!important;right:0!important}html.gx-framed .aiapp{left:0!important;right:0!important}html.gx-framed .tkapp{top:0!important;bottom:0!important;left:0!important;right:0!important}html.gx-framed .callapp{height:100%!important;min-height:0!important}html.gx-framed .clockbox{left:0!important}html.gx-framed .vs-head{padding-top:12px}html.gx-framed .callfoot{padding-bottom:7px}html.gx-framed .head6{padding-top:6px}html.gx-framed .head6{padding-right:0!important}html.gx-framed #mnav{padding-bottom:6px}@media (max-width:820px){html.gx-framed #mnav{bottom:8px}}html.gx-framed .main6 .bar{margin-bottom:14px}@media (max-width:820px){html.gx-framed .main6 .bar{margin-bottom:10px}}html.gx-framed .app6[data-mview=list] .chatrail{padding-top:14px;padding-bottom:64px}html.gx-framed .app6[data-mview=friends] .main6,html.gx-framed .app6[data-mview=activity] .main6{padding-bottom:58px}html.gx-framed #vcontrols{margin-bottom:14px}html.gx-framed #vstage #vcontrols{margin-bottom:20px}@media (max-width:820px){html.gx-framed .wrap{padding-top:22px}}@media (max-width:820px){html.gx-framed .six-call{padding-top:30px;padding-bottom:34px}}html.gx-framed #six-toasts{top:10px}html.gx-framed #six-msgbars{top:10px}"; document.head.appendChild(fst); } catch (e) {}'
     + 'var EXACT = ' + exact + ', PREFIX = ' + prefix + ';'
     + 'function isDoc(p){ if (EXACT.indexOf(p) >= 0) return true; for (var i = 0; i < PREFIX.length; i++) if (p.indexOf(PREFIX[i]) === 0) return true; return false; }'
     + 'function post(action, route){ try { window.parent.postMessage({ type: "os-nav", action: action, route: route }, location.origin); } catch (e) {} }'
@@ -12581,6 +12582,15 @@ const OS_HTML = `<!DOCTYPE html>
 <link rel="icon" href="/logo-blue-192.png?v=2">
 ${FONT_LINKS}
 <style>
+/* SAFE-AREA OWNERSHIP — one owner, do not duplicate: the OS shell owns
+   every device safe-area inset for hosted content (top via .os-mbar,
+   bottom/left/right via .os-mhost padding). The hosted iframe sits
+   entirely inside the safe rect, so a hosted page applies NO
+   env(safe-area-inset-*) spacing of its own while framed: the /ui.js
+   frame bridge flattens the shared app shells' inset consumers, and
+   the shared chrome's standalone body rule is scoped to non-framed
+   documents. Shell surfaces (home, sheets, switcher) pad their own
+   edges from these same vars. Unframed pages own their own insets. */
 :root{--os-acc:#8B78FF;--os-bg:#0D0E13;--os-surface:rgba(24,25,35,.92);--os-surface2:rgba(32,33,45,.96);--os-border:rgba(255,255,255,.11);--os-text:#F5F4FA;--os-sub:#9B9AA8;--os-win:#17181F;--os-winbar:#1E2129;--os-shadow:0 24px 70px rgba(0,0,0,.55);--os-rad:14px;--os-sat:env(safe-area-inset-top,0px);--os-sab:env(safe-area-inset-bottom,0px);--os-sal:env(safe-area-inset-left,0px);--os-sar:env(safe-area-inset-right,0px);--os-vh:100vh;--os-vh:100dvh;--os-vtop:0px}
 #osRoot[data-theme="light"]{--os-bg:#EDEEF2;--os-surface:rgba(255,255,255,.94);--os-surface2:rgba(255,255,255,.98);--os-border:rgba(15,15,30,.14);--os-text:#17181F;--os-sub:#5B5B6B;--os-win:#FFFFFF;--os-winbar:#F0F0F5;--os-shadow:0 24px 60px rgba(30,25,70,.28)}
 *{box-sizing:border-box}
@@ -12746,7 +12756,7 @@ a{color:var(--os-acc)}
 .os-set .os-btn:hover{border-color:var(--os-acc)}
 .os-set .os-btn.danger:hover{border-color:#E66F78;color:#E66F78}
 .os-set .muted{color:var(--os-sub);font-size:12.5px;line-height:1.45}
-.os-sheet{position:absolute;inset:0;background:var(--os-win);z-index:750;display:none;flex-direction:column;padding-top:var(--os-sat);padding-bottom:var(--os-sab)}
+.os-sheet{position:absolute;inset:0;background:var(--os-win);z-index:750;display:none;flex-direction:column;padding-top:var(--os-sat);padding-bottom:var(--os-sab);padding-left:var(--os-sal);padding-right:var(--os-sar)}
 .os-sheet.open{display:flex}
 .os-sheet .os-win-bar{height:48px}
 .os-sheet .os-set{flex:1}
@@ -12796,7 +12806,7 @@ a{color:var(--os-acc)}
 .os-lapp:focus-visible,.os-lrow:focus-visible,.os-mapp:focus-visible,.os-icon:focus-visible{outline:2px solid var(--os-acc);outline-offset:1px}
 .os-mhost{position:absolute;inset:0;z-index:600;background:var(--os-bg);display:none;flex-direction:column;padding:0 var(--os-sar) var(--os-sab) var(--os-sal);min-height:0;overflow:hidden}
 .os-mhost.open{display:flex}
-.os-mbar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--os-sat)) 8px 6px;min-height:56px;background:var(--os-winbar);border-bottom:1px solid var(--os-border);flex:0 0 auto}
+.os-mbar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--os-sat)) calc(8px + var(--os-sar)) 6px calc(8px + var(--os-sal));min-height:56px;background:var(--os-winbar);border-bottom:1px solid var(--os-border);flex:0 0 auto}
 .os-mbar .os-mbar-name{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
 .os-mbar .os-mbar-name b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .os-mbar button{width:44px;height:44px;flex:0 0 44px;border-radius:12px!important;border:1px solid var(--os-border);background:var(--os-surface2);color:var(--os-text);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -12804,7 +12814,7 @@ a{color:var(--os-acc)}
 .os-mview{position:absolute;inset:0;display:none;overflow:hidden;min-width:0;min-height:0}
 .os-mview.on{display:block}
 .os-mview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.os-mswitch{position:absolute;inset:0;z-index:720;background:rgba(8,8,14,.86);backdrop-filter:blur(12px);display:none;flex-direction:column;padding:calc(14px + var(--os-sat)) 16px calc(16px + var(--os-sab))}
+.os-mswitch{position:absolute;inset:0;z-index:720;background:rgba(8,8,14,.86);backdrop-filter:blur(12px);display:none;flex-direction:column;padding:calc(14px + var(--os-sat)) calc(16px + var(--os-sar)) calc(16px + var(--os-sab)) calc(16px + var(--os-sal))}
 .os-mswitch.open{display:flex}
 .os-mswitch-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .os-mswitch-head b{font-size:17px}
@@ -12951,6 +12961,11 @@ if (window.visualViewport) {
 // previous viewport.
 window.addEventListener('resize', syncOsViewport);
 window.addEventListener('orientationchange', function(){ syncOsViewport(); queueOsViewport(); });
+// Returning from another app or a bfcache restore can fire neither
+// resize nor a visualViewport event; without a resync the shell would
+// keep stale dimensions (e.g. a keyboard-shrunk height) indefinitely.
+window.addEventListener('pageshow', queueOsViewport);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) queueOsViewport(); });
 syncOsViewport();
 /* ================= registry: the ONE app list ================= */
 var P = {
