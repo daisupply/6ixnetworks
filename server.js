@@ -3210,6 +3210,155 @@ function internalMirror(target) {
   }
   return null;
 }
+// ---------- 6ixTube youtube-style chrome (v619 redesign, no permanent player) ----------
+// Composition: site chrome (topbar/siderail/tabbar via SIDEBAR_HTML) stays the
+// global shell; this is 6ixTube's own masthead + left nav INSIDE the page,
+// under the 56px site topbar. Normal multi-page navigation throughout.
+const YT_UI_CSS = `
+.yt-top{position:sticky;top:56px;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(13,14,19,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-subtle,rgba(255,255,255,.07))}
+.yt-burger{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.yt-burger:hover{background:var(--bg-hover,rgba(255,255,255,.08))}
+.yt-brand{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text-primary);font-size:19px;font-weight:800;letter-spacing:-.03em}
+.yt-brand .yt-play{width:30px;height:21px;border-radius:6px;background:var(--accent-primary,#8B78FF);display:flex;align-items:center;justify-content:center;flex:none}
+.yt-brand em{font-style:normal;color:var(--accent-bright,#A99AFF)}
+.yt-tsearch{flex:1;min-width:0;max-width:640px;margin:0 auto;position:relative;display:flex}
+.yt-tsearch input{flex:1;min-width:0;background:var(--bg-surface,#17181F);border:1px solid var(--border-default,rgba(255,255,255,.11));border-right:0;border-radius:999px 0 0 999px;padding:10px 18px;color:var(--text-primary);font-size:16px;font-family:inherit;outline:none}
+.yt-tsearch input:focus{border-color:var(--accent-primary,#8B78FF)}
+.yt-tsearch button[type=submit]{flex:none;width:58px;border:1px solid var(--border-default,rgba(255,255,255,.11));border-radius:0 999px 999px 0;background:var(--bg-elevated,#20212D);color:var(--text-primary);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.yt-tsearch button[type=submit]:hover{background:var(--bg-hover,#262735)}
+.yt-sug{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg-elevated,#20212D);border:1px solid var(--border-default,rgba(255,255,255,.11));border-radius:14px;overflow:hidden;z-index:70;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.yt-sug button{display:flex;width:100%;gap:11px;align-items:center;background:none;border:0;color:var(--text-primary);padding:10px 15px;font-size:14.5px;font-family:inherit;cursor:pointer;text-align:left}
+.yt-sug button:hover,.yt-sug button.on{background:var(--bg-hover,#262735)}
+.yt-sug .yt-hist{opacity:.55;font-size:11px;font-weight:800;letter-spacing:.06em;margin-left:auto}
+.yt-acts{flex:none;display:flex;gap:6px;align-items:center}
+.yt-act{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:var(--bg-elevated,#20212D);border:1px solid var(--border-subtle,rgba(255,255,255,.07));color:var(--text-primary);text-decoration:none;font-size:13.5px;font-weight:700}
+.yt-act:hover{background:var(--bg-hover,#262735)}
+.yt-layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:8px;max-width:1760px;margin:0 auto;align-items:start}
+body.yt-mini .yt-layout{grid-template-columns:72px minmax(0,1fr)}
+.yt-side{position:sticky;top:122px;max-height:calc(100dvh - 138px);overflow-y:auto;padding:12px 10px 40px;scrollbar-width:thin}
+.yt-side a{display:flex;align-items:center;gap:20px;padding:10px 12px;border-radius:11px;color:var(--text-primary);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.yt-side a svg{flex:none}
+.yt-side a:hover{background:var(--bg-hover,rgba(255,255,255,.08))}
+.yt-side a.on{background:var(--bg-elevated,#20212D);font-weight:800}
+.yt-side hr{border:0;border-top:1px solid var(--border-subtle,rgba(255,255,255,.07));margin:12px 4px}
+.yt-side .yt-sh{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--text-secondary,#9695A5);padding:4px 12px 6px}
+body.yt-mini .yt-side a{flex-direction:column;gap:5px;font-size:10px;padding:12px 2px;text-align:center}
+body.yt-mini .yt-side .yt-sh,body.yt-mini .yt-side hr{display:none}
+.yt-main{min-width:0;padding:14px 18px 130px}
+.yt-chips{display:flex;gap:9px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.yt-chips::-webkit-scrollbar{display:none}
+.yt-chip{flex:none;background:var(--bg-elevated,#20212D);border:1px solid var(--border-subtle,rgba(255,255,255,.07));color:var(--text-primary);border-radius:9px;padding:7px 13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.yt-chip:hover{background:var(--bg-hover,#262735)}
+.yt-chip.on{background:var(--text-primary);color:#0D0E13;border-color:transparent}
+.yt-sec{font-size:18px;font-weight:800;margin:24px 0 13px;color:var(--text-primary)}
+.yt-sec:first-child{margin-top:4px}
+.gx2-tcard-row{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.gx2-tcard-ava{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,rgb(var(--acc)),rgb(var(--acc3)));color:#0D0E13;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.gx2-tcard-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-watch-grid{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:26px;align-items:start}
+.yt-recs{display:flex;flex-direction:column;gap:13px}
+.yt-recs .card{display:grid!important;grid-template-columns:168px minmax(0,1fr);gap:11px;text-decoration:none}
+.yt-recs .card img,.yt-recs .card .noimg{width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:11px;display:block;background:var(--bg-surface,#17181F)}
+.yt-recs .card .gt{font-size:13.5px;font-weight:700;color:var(--text-primary);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-recs .card .gm{font-size:12px;color:var(--text-secondary,#9695A5);margin-top:3px}
+.yt-chanrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.yt-chanrow .yt-cava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgb(var(--acc)),rgb(var(--acc3)));color:#0D0E13;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.yt-chanrow .yt-cname{font-weight:800;font-size:15.5px;color:var(--text-primary)}
+.yt-chanrow .yt-csub{font-size:12px;color:var(--text-secondary,#9695A5)}
+.yt-share{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:var(--bg-elevated,#20212D);border:1px solid var(--border-subtle,rgba(255,255,255,.07));color:var(--text-primary);border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.yt-share:hover{background:var(--bg-hover,#262735)}
+@media(max-width:1100px){.yt-watch-grid{grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:900px){
+.yt-layout,body.yt-mini .yt-layout{grid-template-columns:minmax(0,1fr)}
+.yt-side{display:none}
+.yt-watch-grid{grid-template-columns:minmax(0,1fr)}
+.yt-recs .card{grid-template-columns:150px minmax(0,1fr)}
+.yt-recs .card img,.yt-recs .card .noimg{width:150px}
+.yt-main{padding:12px 13px 130px}
+.yt-top{padding:9px 12px;gap:9px}
+.yt-brand span{display:none}
+.yt-act .yt-act-t{display:none}
+.yt-act{padding:9px 11px}
+.yt-burger{display:none}
+}
+`;
+function ytSideLinks(active) {
+  const ic = (p) => '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  const L = [
+    ['home', '/yt', 'home', ic('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>')],
+    ['shorts', '/yt/shorts', 'shorts', ic('<path d="M13 2 4.5 12.5H11L9.5 22 19 10.5h-6.5L13 2z"/>')],
+    ['subs', '/yt/library', 'subscriptions', ic('<rect x="2" y="7" width="20" height="14" rx="3"/><path d="m10 11 5 3-5 3z" fill="currentColor" stroke="none"/><path d="M6 3h12"/>')],
+    ['native', '/yt/home', '6ix uploads', ic('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/>')],
+  ];
+  const L2 = [
+    ['library', '/yt/library', 'library', ic('<path d="M4 4v16M4 12h16M20 4v16"/>')],
+    ['history', '/yt/library', 'history', ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>')],
+    ['later', '/yt/library', 'watch later', ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')],
+    ['liked', '/yt/library', 'liked videos', ic('<path d="M7 22V11L12 2c1.8 0 3 1.2 3 3l-.7 4H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 20H7z"/><path d="M7 11H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>')],
+    ['playlists', '/yt/library', 'playlists', ic('<path d="M4 6h13M4 11h13M4 16h7"/><path d="m16 14 6 3.5-6 3.5z" fill="currentColor" stroke="none"/>')],
+    ['studio', '/yt/studio', 'studio', ic('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v5"/>')],
+    ['upload', '/yt/upload', 'upload', ic('<path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/>')],
+    ['music', '/music', '6ixmusic', ic('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>')],
+  ];
+  const row = (x) => '<a href="' + x[1] + '"' + (active === x[0] ? ' class="on"' : '') + '>' + x[3] + '<span>' + x[2] + '</span></a>';
+  return '<nav class="yt-side" aria-label="6ixtube">' + L.map(row).join('') + '<hr><div class="yt-sh">YOU</div>' + L2.map(row).join('') + '</nav>';
+}
+function ytChrome(active, query) {
+  return '<header class="yt-top"' + (active === 'watch' ? ' style="top:0"' : '') + '>'
+    + '<button class="yt-burger" id="ytBurger" type="button" aria-label="collapse menu"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>'
+    + '<a class="yt-brand" href="/yt"><span class="yt-play"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span>6ix<em>tube</em></span></a>'
+    + '<form class="yt-tsearch" id="ytSearchF" action="/yt/search" method="get" role="search"><input id="ytSearchQ" name="q" type="text" value="' + escHtml(query || '') + '" placeholder="search youtube" autocomplete="off" aria-label="search youtube"><button type="submit" aria-label="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button><div class="yt-sug" id="ytSug" hidden></div></form>'
+    + '<div class="yt-acts"><a class="yt-act" href="/yt/upload"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span class="yt-act-t">upload</span></a>'
+    + '<a class="yt-act" href="/yt/library"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg><span class="yt-act-t">library</span></a>'
+    + '<a class="yt-act" href="/account" aria-label="account"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></a></div>'
+    + '</header>';
+}
+const YT_UI_JS = `(function(){
+try{ if(localStorage.getItem('yt_mini')==='1') document.body.classList.add('yt-mini'); }catch(e){}
+var b=document.getElementById('ytBurger');
+if(b) b.addEventListener('click',function(){ document.body.classList.toggle('yt-mini'); try{ localStorage.setItem('yt_mini',document.body.classList.contains('yt-mini')?'1':'0'); }catch(e){} });
+var f=document.getElementById('ytSearchF'), q=document.getElementById('ytSearchQ'), sg=document.getElementById('ytSug');
+if(!f||!q||!sg) return;
+function hist(){ try{ return JSON.parse(localStorage.getItem('yt_search_hist')||'[]'); }catch(e){ return []; } }
+function saveHist(v){ try{ var h=hist().filter(function(x){return x!==v;}); h.unshift(v); localStorage.setItem('yt_search_hist',JSON.stringify(h.slice(0,10))); }catch(e){} }
+function go(v){ v=(v||'').trim(); if(!v) return; saveHist(v); location.href='/yt/search?q='+encodeURIComponent(v); }
+f.addEventListener('submit',function(e){ e.preventDefault(); go(q.value); });
+var t=null, sel=-1;
+function paint(list,isHist){
+  if(!list.length){ sg.hidden=true; return; }
+  sg.innerHTML=''; sel=-1;
+  list.forEach(function(s){
+    var btn=document.createElement('button'); btn.type='button';
+    btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span></span>'+(isHist?'<span class="yt-hist">RECENT</span>':'');
+    btn.querySelector('span').textContent=s;
+    btn.addEventListener('mousedown',function(e){ e.preventDefault(); go(s); });
+    sg.appendChild(btn);
+  });
+  sg.hidden=false;
+}
+q.addEventListener('focus',function(){ if(!q.value.trim()) paint(hist(),true); });
+q.addEventListener('input',function(){
+  clearTimeout(t); var v=q.value.trim();
+  if(v.length<2){ paint(hist().filter(function(h){return h.toLowerCase().indexOf(v.toLowerCase())===0;}),true); return; }
+  t=setTimeout(function(){
+    fetch('/suggest?q='+encodeURIComponent(v)).then(function(r){return r.json();}).then(function(list){
+      paint((list||[]).slice(0,8),false);
+    }).catch(function(){ sg.hidden=true; });
+  },160);
+});
+q.addEventListener('keydown',function(e){
+  var items=sg.querySelectorAll('button');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(sg.hidden||!items.length) return;
+    e.preventDefault();
+    sel=e.key==='ArrowDown'?Math.min(items.length-1,sel+1):Math.max(-1,sel-1);
+    items.forEach(function(it,i){ it.classList.toggle('on',i===sel); });
+    if(sel>=0) q.value=items[sel].querySelector('span').textContent;
+  } else if(e.key==='Escape'){ sg.hidden=true; }
+});
+document.addEventListener('click',function(e){ if(!f.contains(e.target)) sg.hidden=true; });
+})();
+`;
 const YT_HOME = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
@@ -3299,18 +3448,16 @@ body{letter-spacing:0}
 .tthumb{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .tthumb img{width:100%;height:100%;object-fit:cover;display:block}
 input,textarea,select{font-size:16px}
+${YT_UI_CSS}
+.ytwrap{max-width:none;padding:0}
 </style></head><body>${STAR_CANVAS}
-<div class="ytwrap">
-<div class="ythead">
-<div class="vd2-kicker">MIRRORED YOUTUBE · THRU UR OWN NETWORK</div><div class="ytlogo">6ix<em>tube</em></div>
-<p>youtube thru ur own network — click a video n it streams right here</p>
-<form class="ytsearch" action="/yt/search" method="get"><input name="q" type="text" placeholder="search youtube" autocomplete="off"><button type="submit">search</button></form>
-<div style="margin-top:12px"><a href="/music" style="color:rgb(var(--acc));font-weight:700;text-decoration:none;font-size:14px">just music? → 6ixmusic</a></div>
-<div class="ytpaste" id="pasteBox"><input id="pasteIn" type="text" placeholder="or paste a youtube link — we'll stream it" autocomplete="off"><button id="pasteGo" type="button">stream it</button></div>
-</div>
+${ytChrome('home','')}
+<div class="yt-layout">${ytSideLinks('home')}<main class="yt-main" id="ytMain">
+<div class="yt-chips" id="ytChips"></div>
+<div class="ytpaste" id="pasteBox" style="max-width:560px;margin:0 0 6px"><input id="pasteIn" type="text" placeholder="or paste a youtube link — we'll stream it" autocomplete="off"><button id="pasteGo" type="button">stream it</button></div>
 <h2 class="yth"><span>✦</span> trending rn</h2>
 <div class="yrail" id="trail"></div>
-<div class="ytbar"><h2 class="yth" id="gridTitle">browse — trending</h2><span class="ddslot" id="catSlot"></span></div>
+<h2 class="yth" id="gridTitle">recommended — trending</h2>
 <select id="catSel" hidden>
 <option value="trending">trending</option>
 <option value="music">music</option>
@@ -3323,8 +3470,9 @@ input,textarea,select{font-size:16px}
 </select>
 <div class="ygrid" id="ygrid"></div>
 <div id="ytsent"></div><div class="ytmore" id="ytmore"></div>
-</div>
-${SIDEBAR_HTML}<script src="/ui.js"></script>
+<h2 class="yth">music</h2><div class="yrail" id="mrail"></div>
+</main></div>
+${SIDEBAR_HTML}<script src="/ui.js"></script><script>${YT_UI_JS}</script>
 <script>
 (function(){
 var rail = document.getElementById('trail'), grid = document.getElementById('ygrid'), title = document.getElementById('gridTitle');
@@ -3333,12 +3481,12 @@ var cache = {};
 var moreC = {};
 function esc(s){ return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function fmtLen(s){ if (!s) return ''; var m = Math.floor(s / 60), h = Math.floor(m / 60), ss = ('0' + (s % 60)).slice(-2); return h ? (h + ':' + ('0' + (m % 60)).slice(-2) + ':' + ss) : (m + ':' + ss); }
-function card(v){ return '<a class="gx2-tcard" href="/yt/watch?v=' + encodeURIComponent(v.id) + '"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="' + esc(v.img) + '" alt="">' + (v.len ? '<span class="dur">' + fmtLen(v.len) + '</span>' : '') + '</span><span class="gx2-tcard-title" style="margin-top:8px">' + esc(v.t) + '</span><span class="gx2-tcard-meta">' + esc(v.a) + '</span></a>'; }
+function card(v){ var meta=[v.views,v.pub].filter(Boolean).join(' · '); return '<a class="gx2-tcard" href="/yt/watch?v=' + encodeURIComponent(v.id) + '"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="' + esc(v.img) + '" alt="" onerror="this.style.display=\\'none\\'">' + (v.len ? '<span class="dur">' + fmtLen(v.len) + '</span>' : '') + '</span><span class="gx2-tcard-row"><span class="gx2-tcard-ava">' + esc((v.a || '?').slice(0,1).toUpperCase()) + '</span><span style="min-width:0"><span class="gx2-tcard-title">' + esc(v.t) + '</span><span class="gx2-tcard-meta">' + esc(v.a) + '</span>' + (meta ? '<span class="gx2-tcard-meta">' + esc(meta) + '</span>' : '') + '</span></span></a>'; }
 function skel(el, n){ var h = ''; for (var i = 0; i < n; i++) h += '<div class="ytsk"></div>'; el.innerHTML = h; }
 function fill(el, vids){ el.innerHTML = vids.length ? vids.map(card).join('') : '<div class="ytempty">nothing came back — try again in a sec</div>'; }
 function load(f, el, n, cb){ if (cache[f]) { fill(el, cache[f]); if (cb) cb(cache[f]); return; } skel(el, n); fetch('/api/ytfeed?f=' + f).then(function(r){ return r.json(); }).then(function(j){ cache[f] = (j && j.vids) || []; moreC[f] = (j && j.cont) || ''; fill(el, cache[f]); if (cb) cb(cache[f]); pokeMore(); }).catch(function(){ el.innerHTML = '<div class="ytempty">feed hiccup — tap the category again</div>'; }); }
 var curCat = 'trending';
-window.ytSetCat = function(f){ curCat = f; var me = document.getElementById('ytmore'); if (me) me.textContent = ''; title.textContent = 'browse — ' + (TITLES[f] || f); if (f === 'trending' && cache.trending) { fill(grid, cache.trending); setTimeout(pokeMore, 80); return; } load(f, grid, 8); };
+window.ytSetCat = function(f){ curCat = f; var me = document.getElementById('ytmore'); if (me) me.textContent = ''; title.textContent = 'recommended — ' + (TITLES[f] || f); if (f === 'trending' && cache.trending) { fill(grid, cache.trending); setTimeout(pokeMore, 80); return; } load(f, grid, 8); };
 load('trending', rail, 6, function(vids){ if (curCat === 'trending') fill(grid, vids); rail.innerHTML = vids.slice(0, 12).map(card).join('') || '<div class="ytempty">nothing came back — try again in a sec</div>'; });
 /* infinite videos — keep trading tokens for more, games style */
 var moreEl = document.getElementById('ytmore'), moreBusy = false;
@@ -3386,7 +3534,7 @@ document.getElementById('pasteGo').addEventListener('click', pasteGo);
 pIn.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); pasteGo(); } });
 pIn.addEventListener('paste', function(){ setTimeout(pasteGo, 60); });
 /* category dropdown — custom glass menu, same build as 6ixflix */
-var sel = document.getElementById('catSel'), slot = document.getElementById('catSlot'), openMenu = null;
+var sel = document.getElementById('catSel'), slot = document.getElementById('catSlot'), openMenu = null; if (!slot) { /* chips replaced the dropdown */ }
 function closeDD(){ if (openMenu) { openMenu.remove(); openMenu = null; var d = slot.querySelector('.dd'); if (d) d.classList.remove('open'); document.removeEventListener('click', onDoc, true); window.removeEventListener('resize', closeDD); } }
 function onDoc(e){ if (openMenu && !openMenu.contains(e.target)) closeDD(); }
 function buildDD(){
@@ -3417,7 +3565,7 @@ function buildDD(){
     window.addEventListener('resize', closeDD);
   });
 }
-buildDD();
+(function(){ var box=document.getElementById('ytChips'); if(box){ Object.keys(TITLES).forEach(function(f){ var b=document.createElement('button'); b.type='button'; b.className='yt-chip'+(f==='trending'?' on':''); b.textContent=TITLES[f]; b.addEventListener('click',function(){ box.querySelectorAll('.yt-chip').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); sel.value=f; window.ytSetCat(f); }); box.appendChild(b); }); } var mr=document.getElementById('mrail'); if(mr) load('music',mr,6); })();
 })();
 </script>
 </body></html>`;
@@ -13517,7 +13665,7 @@ function musNorm(vids, strict) {
       const dm = tt.match(/^(.{2,60}?) - (.+)$/);
       if (dm && dm[1].trim().toLowerCase() !== aa.toLowerCase()) { aa = dm[1].trim(); tt = dm[2].trim(); }
     }
-    out.push({ id, t: tt, a: aa, len, img: proxied('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg') });
+    out.push({ id, t: tt, a: aa, len, views: (v && v.views) || '', pub: (v && (v.pub || v.published)) || '', img: proxied('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg') });
   }
   return out;
 }
@@ -14436,7 +14584,8 @@ function ytSearchPage(query, hit) {
     const t0 = (r.videoThumbnails || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
     const img = t0 ? proxied(abs(t0.url)) : (r.thumbnail ? proxied(abs(r.thumbnail)) : proxied('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'));
     const len = fmtLen(r.lengthSeconds || r.duration);
-    return `<a class="gx2-tcard" href="/yt/watch?v=${encodeURIComponent(id)}"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="${img}" alt="">${len ? `<span class="dur">${len}</span>` : ''}</span><span class="gx2-tcard-title" style="margin-top:8px">${escHtml(r.title || '')}</span><span class="gx2-tcard-meta">${escHtml(r.author || r.uploaderName || '')}</span></a>`;
+    const meta = [r.views, r.published].filter(Boolean).join(' · ');
+    return `<a class="gx2-tcard" data-len="${Math.floor(+r.lengthSeconds || +r.duration || 0)}" href="/yt/watch?v=${encodeURIComponent(id)}"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="${img}" alt="" onerror="this.style.display='none'">${len ? `<span class="dur">${len}</span>` : ''}</span><span class="gx2-tcard-row"><span class="gx2-tcard-ava">${escHtml((r.author || r.uploaderName || '?').slice(0, 1).toUpperCase())}</span><span style="min-width:0"><span class="gx2-tcard-title">${escHtml(r.title || '')}</span><span class="gx2-tcard-meta">${escHtml(r.author || r.uploaderName || '')}</span>${meta ? `<span class="gx2-tcard-meta">${escHtml(meta)}</span>` : ''}</span></span></a>`;
   }).join('');
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -14498,19 +14647,18 @@ body{display:block;padding:0}
 .tthumb{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .tthumb img{width:100%;height:100%;object-fit:cover;display:block}
 input,textarea,select{font-size:16px}
+${YT_UI_CSS}
+.ytwrap{max-width:none;padding:0}
 </style></head><body>${STAR_CANVAS}
-<div class="ytwrap">
-<div class="ythead">
-<div class="vd2-kicker" style="font-size:11px;font-weight:800;letter-spacing:.16em;color:rgb(var(--acc))">SEARCH · YOUTUBE MIRROR</div><a class="ytlogo" href="/yt">6ixtube</a>
-<form class="ytsearch" action="/yt/search" method="get"><input name="q" type="text" value="${escHtml(query)}" placeholder="search youtube" autocomplete="off"><button type="submit">search</button></form>
-<div style="text-align:center;margin-top:12px"><a href="/music" style="color:#a78bfa;font-weight:700;text-decoration:none;font-size:14px">just music? → 6ixmusic</a></div>
-<div class="ytpaste" id="pasteBox"><input id="pasteIn" type="text" placeholder="or paste a youtube link — we'll stream it" autocomplete="off"><button id="pasteGo" type="button">stream it</button></div>
-</div>
+${ytChrome('search', query)}
+<div class="yt-layout">${ytSideLinks('home')}<main class="yt-main">
+<div class="ytpaste" id="pasteBox" style="max-width:560px;margin:0 0 4px"><input id="pasteIn" type="text" placeholder="or paste a youtube link — we'll stream it" autocomplete="off"><button id="pasteGo" type="button">stream it</button></div>
 <h2 class="yth">results for <span>&ldquo;${escHtml(query)}&rdquo;</span></h2>
+<div class="yt-chips" id="ytSort"><button type="button" class="yt-chip on" data-sort="rel">relevance</button><button type="button" class="yt-chip" data-sort="short">under 4 min</button><button type="button" class="yt-chip" data-sort="long">over 20 min</button><button type="button" class="yt-chip" data-sort="dur">shortest first</button></div>
 <div class="ytgrid" id="ygrid">${cards || '<div class="ytempty">nothing came up for that one — try another search</div>'}</div>
 <div id="ytsent"></div><div class="ytmore" id="ytmore"></div>
-</div>
-${SIDEBAR_HTML}
+</main></div>
+${SIDEBAR_HTML}<script>${YT_UI_JS}</script>
 <script src="/ui.js"></script>
 <script>
 (function(){
@@ -14531,7 +14679,7 @@ var MOREQ = ${JSON.stringify(query).replace(/</g, '\\u003c')}, MOREC = ${JSON.st
 var grid2 = document.getElementById('ygrid'), moreEl2 = document.getElementById('ytmore'), moreBusy2 = false;
 function esc2(s){ return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function fmtLen2(s){ if (!s) return ''; var m = Math.floor(s / 60), h = Math.floor(m / 60), ss = ('0' + (s % 60)).slice(-2); return h ? (h + ':' + ('0' + (m % 60)).slice(-2) + ':' + ss) : (m + ':' + ss); }
-function card2(v){ return '<a class="gx2-tcard" href="/yt/watch?v=' + encodeURIComponent(v.id) + '"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="' + esc2(v.img) + '" alt="">' + (v.len ? '<span class="dur">' + fmtLen2(v.len) + '</span>' : '') + '</span><span class="gx2-tcard-title" style="margin-top:8px">' + esc2(v.t) + '</span><span class="gx2-tcard-meta">' + esc2(v.a) + '</span></a>'; }
+function card2(v){ var meta=[v.views,v.pub].filter(Boolean).join(' · '); return '<a class="gx2-tcard" data-len="' + (+v.len || 0) + '" href="/yt/watch?v=' + encodeURIComponent(v.id) + '"><span class="tmedia"><img class="gx2-tcard-thumb" loading="lazy" src="' + esc2(v.img) + '" alt="" onerror="this.style.display=\\'none\\'">' + (v.len ? '<span class="dur">' + fmtLen2(v.len) + '</span>' : '') + '</span><span class="gx2-tcard-row"><span class="gx2-tcard-ava">' + esc2((v.a || '?').slice(0,1).toUpperCase()) + '</span><span style="min-width:0"><span class="gx2-tcard-title">' + esc2(v.t) + '</span><span class="gx2-tcard-meta">' + esc2(v.a) + '</span>' + (meta ? '<span class="gx2-tcard-meta">' + esc2(meta) + '</span>' : '') + '</span></span></a>'; }
 function loadMore2(){
   if (moreBusy2 || !MOREC) return;
   moreBusy2 = true; moreEl2.textContent = 'loading more…';
@@ -14551,6 +14699,16 @@ function loadMore2(){
 }
 if ('IntersectionObserver' in window) { var io2 = new IntersectionObserver(function(es){ if (es[0].isIntersecting) loadMore2(); }, { rootMargin: '1400px' }); io2.observe(document.getElementById('ytsent')); }
 setInterval(function(){ var s2 = document.getElementById('ytsent'); if (s2 && s2.getBoundingClientRect().top < window.innerHeight + 1400) loadMore2(); }, 1000);
+/* client sort/filter over loaded results — real, no fake backend filters */
+var sortBox = document.getElementById('ytSort');
+if (sortBox) sortBox.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-sort]') : null; if (!b) return;
+  sortBox.querySelectorAll('.yt-chip').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+  var mode = b.getAttribute('data-sort');
+  var cards = Array.prototype.slice.call(grid2.querySelectorAll('.gx2-tcard'));
+  cards.forEach(function(c){ var len = +c.getAttribute('data-len') || 0; c.style.display = (mode === 'short' && !(len && len < 240)) || (mode === 'long' && !(len > 1200)) ? 'none' : ''; });
+  if (mode === 'dur') cards.sort(function(a, b2){ return ((+a.getAttribute('data-len') || 1e9) - (+b2.getAttribute('data-len') || 1e9)); }).forEach(function(c){ grid2.appendChild(c); });
+});
 })();
 </script>
 <script>${NOTIF_JS}</script>
@@ -14857,7 +15015,7 @@ function collectItVideos(node, out, seen) {
       let thumb = '';
       const th = (node.thumbnail && node.thumbnail.thumbnails) || node.thumbnails || [];
       if (Array.isArray(th) && th.length) thumb = th[th.length - 1].url || '';
-      out.push({ videoId: node.videoId, title: itText(node.title || node.headline), author: itText(node.shortBylineText || node.bylineText || node.longBylineText), lengthSeconds: itLen(node.lengthText, node.lengthSeconds), thumb });
+      out.push({ videoId: node.videoId, title: itText(node.title || node.headline), author: itText(node.shortBylineText || node.bylineText || node.longBylineText), lengthSeconds: itLen(node.lengthText, node.lengthSeconds), thumb, views: itText(node.viewCountText || node.shortViewCountText), published: itText(node.publishedTimeText) });
     }
   }
   for (const k in node) collectItVideos(node[k], out, seen);
@@ -14912,7 +15070,7 @@ async function fetchYtFeed(f) {
   if (!j) return null;
   const out = [], seen = new Set(); collectItVideos(j, out, seen);
   if (!out.length) return null;
-  const vids = out.slice(0, 24).map(v => ({ id: v.videoId, t: v.title, a: v.author, len: v.lengthSeconds, img: proxied('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg') }));
+  const vids = out.slice(0, 24).map(v => ({ id: v.videoId, t: v.title, a: v.author, len: v.lengthSeconds, views: v.views || '', pub: v.published || '', img: proxied('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg') }));
   const cont = findItCont(j);
   ytFeedCache.set(f, { at: Date.now(), vids, cont });
   return { vids, cont };
@@ -14927,7 +15085,7 @@ async function fetchYtFeedMore(f, cont) {
   if (!j) return null;
   const out = [], seen = new Set(); collectItVideos(j, out, seen);
   if (!out.length) return null;
-  const vids = out.slice(0, 24).map(v => ({ id: v.videoId, t: v.title, a: v.author, len: v.lengthSeconds, img: proxied('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg') }));
+  const vids = out.slice(0, 24).map(v => ({ id: v.videoId, t: v.title, a: v.author, len: v.lengthSeconds, views: v.views || '', pub: v.published || '', img: proxied('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg') }));
   const hit = { vids, cont: findItCont(j) };
   feedMoreCache.set(ck, { at: Date.now(), hit });
   if (feedMoreCache.size > 120) feedMoreCache.delete(feedMoreCache.keys().next().value);
@@ -14944,7 +15102,7 @@ async function fetchYtSearchIt(query, cont) {
   const out = [], seen = new Set();
   collectItVideos(j, out, seen);
   if (!out.length) return null;
-  const vids = out.slice(0, 24).map(v => ({ videoId: v.videoId, title: v.title, author: v.author, lengthSeconds: v.lengthSeconds, videoThumbnails: [{ url: v.thumb || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg'), width: 480 }] }));
+  const vids = out.slice(0, 24).map(v => ({ videoId: v.videoId, title: v.title, author: v.author, lengthSeconds: v.lengthSeconds, views: v.views || '', published: v.published || '', videoThumbnails: [{ url: v.thumb || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg'), width: 480 }] }));
   const hit = { inst: 'https://www.youtube.com', vids, cont: findItCont(j) };
   ytSearchCache.set(ck, { at: Date.now(), hit });
   if (ytSearchCache.size > 120) ytSearchCache.delete(ytSearchCache.keys().next().value);
@@ -15038,21 +15196,21 @@ function ytWatchPage(id, hit, phit) {
   // it only loads when the user taps for it.
   const embedSrc = gproxied('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1');
   const progUrl = '/yt/stream?v=' + encodeURIComponent(id) + '&kind=p';
-  let title = '', poster = '', recs = '';
+  let title = '', poster = '', recs = '', author = '';
   if (hit) {
     const d = hit.data;
     const abs = (u) => { try { return new URL(u, hit.inst).href; } catch { return u; } };
     const thumbs = (d.videoThumbnails || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0));
-    title = d.title || '';
+    title = d.title || ''; author = d.author || '';
     poster = thumbs.length ? proxied(abs(thumbs[0].url)) : '';
     recs = (d.recommendedVideos || []).slice(0, 12).map(rv => {
       const t0 = (rv.videoThumbnails || [])[0];
       const img = t0 ? proxied(abs(t0.url)) : '';
-      return `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}">${img ? `<img loading="lazy" src="${img}" alt="">` : '<div class="noimg">✦</div>'}<div class="gt">${escHtml(rv.title || '')}</div></a>`;
+      return `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}">${img ? `<img loading="lazy" src="${img}" alt="">` : '<div class="noimg">✦</div>'}<div><div class="gt">${escHtml(rv.title || '')}</div><div class="gm">${escHtml(rv.author || '')}</div></div></a>`;
     }).join('');
   } else if (phit) {
     const d = phit.data;
-    title = d.title || '';
+    title = d.title || ''; author = d.uploader || '';
     poster = d.thumbnailUrl ? proxied(d.thumbnailUrl) : '';
     recs = (d.relatedStreams || []).slice(0, 12).map(rv => {
       const rid = (String(rv.url || '').split('v=')[1] || '').split('&')[0];
@@ -15182,9 +15340,11 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .tbtn{border-radius:999px!important}
 video,iframe{max-width:100%}
 @media(max-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+${YT_UI_CSS}
+.wrap{max-width:none}
 </style></head><body>${STAR_CANVAS}
-<div class="wrap">
-<a class="back" href="/yt">← 6ixtube</a>
+${ytChrome('watch','')}
+<div class="yt-layout">${ytSideLinks('home')}<main class="yt-main"><div class="yt-watch-grid"><div class="yt-watch-main">
 <div class="gxpw" id="gxpWrap"><video id="vid" controls playsinline preload="auto" ${poster ? `poster="${poster}"` : ''} style="width:100%;border-radius:18px;background:#000;aspect-ratio:16/9;display:block"></video><div id="gxUI" hidden><div class="gx-top"><div class="gx-tt" id="gxTitle"></div><div class="gx-chap" id="gxChap"></div></div><div class="gx-flash" id="gxFlash"><span id="gxFlashIc"></span></div><div class="gx-skip l" id="gxSkL"><span>-10s</span></div><div class="gx-skip r" id="gxSkR"><span>+10s</span></div><div class="gx-toast" id="gxToast"></div><div class="gx-next" id="gxNext" hidden><div class="gx-ncard"><div class="gx-ring"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle id="gxRingC" cx="32" cy="32" r="26" fill="none" stroke="#8b7cff" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><b id="gxRingN">5</b></div><img id="gxNxImg" alt=""><div style="min-width:0"><div style="color:#b7b0d8;font-size:12px;font-weight:800;letter-spacing:.06em">UP NEXT</div><div class="gx-nt" id="gxNxT"></div><div class="gx-nm" id="gxNxM"></div><div class="gx-nbtns"><button class="tbtn" id="gxGoNow" type="button">play now</button><button class="tbtn ghost" id="gxCancel" type="button">cancel</button></div></div></div></div><div class="gx-end" id="gxEnd" hidden><div class="col"><button class="tbtn" id="gxReplay" type="button" style="font-size:15px;padding:12px 22px">watch again</button><div class="gx-egrid" id="gxEGrid"></div></div></div><div class="gx-menu" id="gxMenu" hidden><div style="font-size:11.5px;font-weight:800;color:#b7b0d8;letter-spacing:.06em;margin:2px 2px 6px">SPEED</div><div class="spds" id="gxSpds"></div><button class="mrow" id="gxGrab" type="button">save this frame as a pic</button><button class="mrow" id="gxKeys" type="button">keyboard shortcuts</button></div><div class="gx-bar" id="gxBar"><div class="gx-prog" id="gxProg"><div class="track"><div class="gx-buf" id="gxBuf"></div><div class="gx-play2" id="gxPlay2"></div><span id="gxTicks"></span></div><div class="gx-bubble" id="gxBub">0:00</div></div><div class="gx-row"><button class="gxb" id="bPlay2" type="button" aria-label="play or pause"></button><button class="gxb" id="bBk" type="button" aria-label="back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/><text x="12" y="16.4" font-size="6.4" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><button class="gxb" id="bFw" type="button" aria-label="forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/><text x="12" y="16.4" font-size="6.4" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><span class="gx-vol"><button class="gxb" id="bMute" type="button" aria-label="mute"></button><input type="range" id="vol2" min="0" max="100" value="90"></span><span id="tLab2">0:00 / 0:00</span><span style="flex:1"></span><button class="gxb" id="gxAuto" type="button" aria-label="autoplay"><span class="gx-sw"></span></button><button class="gxb" id="bLoop" type="button" aria-label="loop"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7H8a3 3 0 00-3 3v1H3v-1a5 5 0 015-5h9V2zM7 22l-4-4 4-4v3h9a3 3 0 003-3v-1h2v1a5 5 0 01-5 5H7v3z"/></svg></button><button class="gxb txt" id="bSpd2" type="button">1x</button><button class="gxb" id="bPip2" type="button" aria-label="picture in picture"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H3V5h18v14zM11 11h9v6h-9z"/></svg></button><button class="gxb" id="bMini" type="button" aria-label="mini player"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H3V5h18v14zm-9-7h7v5h-7z"/></svg></button><button class="gxb" id="bThe2" type="button" aria-label="theater mode"><svg viewBox="0 0 24 24"><path d="M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2zm-2 14H5V6h14v12z"/></svg></button><button class="gxb" id="bFull2" type="button" aria-label="fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button></div></div></div></div>
 <iframe id="ytembed" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000;margin-top:12px;display:none"></iframe>
 <div style="display:flex;gap:8px;margin:12px 2px 4px;flex-wrap:wrap;align-items:center">
@@ -15193,7 +15353,9 @@ video,iframe{max-width:100%}
 <a id="ytdl" href="${progUrl}&amp;dl=1" style="background:rgba(18,18,20,.92);border:1px solid rgba(255,255,255,.45);color:#f4f4f5;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>download</a>
 <span id="ytstat" style="opacity:.75;font-size:13px">stream mode — the file itself, straight through the network</span>
 </div>
-<p style="margin:10px 2px 20px;font-weight:700">${escHtml(title || '')}</p>
+<p class="yt-wtitle" style="margin:14px 2px 4px;font-weight:800;font-size:20px;line-height:1.3">${escHtml(title || '')}</p>
+<div class="yt-chanrow"><span class="yt-cava">${escHtml((author || '?').slice(0, 1).toUpperCase())}</span><span><span class="yt-cname">${escHtml(author || 'youtube')}</span><span class="yt-csub" style="display:block">via 6ixtube mirror</span></span><button class="yt-share" id="ytShare" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>share</button></div>
+<script>(function(){var b=document.getElementById('ytShare');if(!b)return;b.addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){b.textContent='link copied';setTimeout(function(){b.textContent='share';},1600);});}});})();</script>
 <div id="ydesc" style="display:none;margin:2px 2px 18px;background:rgba(14,12,26,.66);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px">
 <div id="ymeta" style="color:#9d97b8;font-size:13px"></div>
 <p id="ysix" style="display:none;color:#c9b8ff;font-size:14.5px;line-height:1.5;margin:10px 0 0"></p>
@@ -15201,10 +15363,10 @@ video,iframe{max-width:100%}
 <button id="ymore" type="button" style="display:none;margin-top:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e9e6f5;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:none">full description</button>
 </div>
 <div id="ytretry" style="display:none;margin:0 2px 14px;background:rgba(18,18,20,.92);border:1px solid rgba(255,255,255,.45);color:#f4f4f5;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:700;width:fit-content">✦ tap for a fresh route</div>
-<div class="grid">${recs}</div>
+</div><aside><h2 class="yt-sec" style="margin-top:0">up next</h2><div class="yt-recs">${recs}</div></aside></div>
 ${CLOAK_BAR}
-</div>
-<script src="/ui.js"></script>
+</main></div>
+<script src="/ui.js"></script><script>${YT_UI_JS}</script>
 <script>
 (function(){
   var vp = document.getElementById('vid'), wrap = document.getElementById('gxpWrap'), ui = document.getElementById('gxUI');
@@ -15218,7 +15380,7 @@ ${CLOAK_BAR}
   var toastT = null;
   function toast(msg) { var t = $('gxToast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 1900); }
   function flash(pause) { var f = $('gxFlash'), ic = $('gxFlashIc'); if (!f || !ic) return; ic.innerHTML = pause ? IC_PAUSE : IC_PLAY; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
-  var titleEl = document.querySelector('.wrap > p'); if (titleEl) $('gxTitle').textContent = titleEl.textContent || '';
+  var titleEl = document.querySelector('.yt-wtitle'); if (titleEl) $('gxTitle').textContent = titleEl.textContent || '';
   // --- transport
   function drawPlay() { $('bPlay2').innerHTML = vp.paused ? IC_PLAY : IC_PAUSE; }
   vp.addEventListener('play', function(){ drawPlay(); poke(); });
@@ -15508,21 +15670,21 @@ function ytWatchPage2(id, hit, phit, uvUrl, meta) {
   // it only loads when the user taps for it.
   const embedSrc = gproxied('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1');
   const progUrl = '/yt/stream?v=' + encodeURIComponent(id) + '&kind=p';
-  let title = '', poster = '', recs = '';
+  let title = '', poster = '', recs = '', author = '';
   if (hit) {
     const d = hit.data;
     const abs = (u) => { try { return new URL(u, hit.inst).href; } catch { return u; } };
     const thumbs = (d.videoThumbnails || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0));
-    title = d.title || '';
+    title = d.title || ''; author = d.author || '';
     poster = thumbs.length ? proxied(abs(thumbs[0].url)) : '';
     recs = (d.recommendedVideos || []).slice(0, 12).map(rv => {
       const t0 = (rv.videoThumbnails || [])[0];
       const img = t0 ? proxied(abs(t0.url)) : '';
-      return `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}">${img ? `<img loading="lazy" src="${img}" alt="">` : '<div class="noimg">✦</div>'}<div class="gt">${escHtml(rv.title || '')}</div></a>`;
+      return `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}">${img ? `<img loading="lazy" src="${img}" alt="">` : '<div class="noimg">✦</div>'}<div><div class="gt">${escHtml(rv.title || '')}</div><div class="gm">${escHtml(rv.author || '')}</div></div></a>`;
     }).join('');
   } else if (phit) {
     const d = phit.data;
-    title = d.title || '';
+    title = d.title || ''; author = d.uploader || '';
     poster = d.thumbnailUrl ? proxied(d.thumbnailUrl) : '';
     recs = (d.relatedStreams || []).slice(0, 12).map(rv => {
       const rid = (String(rv.url || '').split('v=')[1] || '').split('&')[0];
@@ -15533,7 +15695,7 @@ function ytWatchPage2(id, hit, phit, uvUrl, meta) {
   if (meta) {
     title = meta.title || title;
     if (meta.poster) poster = proxied(meta.poster);
-    if (meta.recs && meta.recs.length) recs = meta.recs.map(rv => `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}"><img loading="lazy" src="${proxied('https://i.ytimg.com/vi/' + rv.videoId + '/hqdefault.jpg')}" alt=""><div class="gt">${escHtml(rv.title || '')}</div></a>`).join('');
+    if (meta.recs && meta.recs.length) author = meta.author || author; recs = meta.recs.map(rv => `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}"><img loading="lazy" src="${proxied('https://i.ytimg.com/vi/' + rv.videoId + '/hqdefault.jpg')}" alt=""><div><div class="gt">${escHtml(rv.title || '')}</div><div class="gm">${escHtml([rv.author, rv.views, rv.published].filter(Boolean).join(' · '))}</div></div></a>`).join('');
   }
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -15657,9 +15819,11 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
 .tbtn{border-radius:999px!important}
 video,iframe{max-width:100%}
 @media(max-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+${YT_UI_CSS}
+.wrap{max-width:none}
 </style></head><body>${STAR_CANVAS}
-<div class="wrap">
-<a class="back" href="/yt">← 6ixtube</a>
+${ytChrome('watch','')}
+<div class="yt-layout">${ytSideLinks('home')}<main class="yt-main"><div class="yt-watch-grid"><div class="yt-watch-main">
 <iframe id="ytuv" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000;margin-top:12px;display:none"></iframe>
 <div class="gxpw" id="gxpWrap"><video id="vid" controls playsinline preload="auto" ${poster ? `poster="${poster}"` : ''} style="width:100%;border-radius:18px;background:#000;aspect-ratio:16/9;display:block"></video><div id="gxUI" hidden><div class="gx-top"><div class="gx-tt" id="gxTitle"></div><div class="gx-chap" id="gxChap"></div></div><div class="gx-flash" id="gxFlash"><span id="gxFlashIc"></span></div><div class="gx-skip l" id="gxSkL"><span>-10s</span></div><div class="gx-skip r" id="gxSkR"><span>+10s</span></div><div class="gx-toast" id="gxToast"></div><div class="gx-next" id="gxNext" hidden><div class="gx-ncard"><div class="gx-ring"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle id="gxRingC" cx="32" cy="32" r="26" fill="none" stroke="#8b7cff" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><b id="gxRingN">5</b></div><img id="gxNxImg" alt=""><div style="min-width:0"><div style="color:#b7b0d8;font-size:12px;font-weight:800;letter-spacing:.06em">UP NEXT</div><div class="gx-nt" id="gxNxT"></div><div class="gx-nm" id="gxNxM"></div><div class="gx-nbtns"><button class="tbtn" id="gxGoNow" type="button">play now</button><button class="tbtn ghost" id="gxCancel" type="button">cancel</button></div></div></div></div><div class="gx-end" id="gxEnd" hidden><div class="col"><button class="tbtn" id="gxReplay" type="button" style="font-size:15px;padding:12px 22px">watch again</button><div class="gx-egrid" id="gxEGrid"></div></div></div><div class="gx-menu" id="gxMenu" hidden><div style="font-size:11.5px;font-weight:800;color:#b7b0d8;letter-spacing:.06em;margin:2px 2px 6px">SPEED</div><div class="spds" id="gxSpds"></div><button class="mrow" id="gxGrab" type="button">save this frame as a pic</button><button class="mrow" id="gxKeys" type="button">keyboard shortcuts</button></div><div class="gx-bar" id="gxBar"><div class="gx-prog" id="gxProg"><div class="track"><div class="gx-buf" id="gxBuf"></div><div class="gx-play2" id="gxPlay2"></div><span id="gxTicks"></span></div><div class="gx-bubble" id="gxBub">0:00</div></div><div class="gx-row"><button class="gxb" id="bPlay2" type="button" aria-label="play or pause"></button><button class="gxb" id="bBk" type="button" aria-label="back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/><text x="12" y="16.4" font-size="6.4" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><button class="gxb" id="bFw" type="button" aria-label="forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/><text x="12" y="16.4" font-size="6.4" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg></button><span class="gx-vol"><button class="gxb" id="bMute" type="button" aria-label="mute"></button><input type="range" id="vol2" min="0" max="100" value="90"></span><span id="tLab2">0:00 / 0:00</span><span style="flex:1"></span><button class="gxb" id="gxAuto" type="button" aria-label="autoplay"><span class="gx-sw"></span></button><button class="gxb" id="bLoop" type="button" aria-label="loop"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7H8a3 3 0 00-3 3v1H3v-1a5 5 0 015-5h9V2zM7 22l-4-4 4-4v3h9a3 3 0 003-3v-1h2v1a5 5 0 01-5 5H7v3z"/></svg></button><button class="gxb txt" id="bSpd2" type="button">1x</button><button class="gxb" id="bPip2" type="button" aria-label="picture in picture"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H3V5h18v14zM11 11h9v6h-9z"/></svg></button><button class="gxb" id="bMini" type="button" aria-label="mini player"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H3V5h18v14zm-9-7h7v5h-7z"/></svg></button><button class="gxb" id="bThe2" type="button" aria-label="theater mode"><svg viewBox="0 0 24 24"><path d="M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2zm-2 14H5V6h14v12z"/></svg></button><button class="gxb" id="bFull2" type="button" aria-label="fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button></div></div></div></div>
 <iframe id="ytembed" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000;margin-top:12px;display:none"></iframe>
@@ -15670,7 +15834,9 @@ video,iframe{max-width:100%}
 <a id="ytdl" href="${progUrl}&amp;dl=1" style="background:rgba(18,18,20,.92);border:1px solid rgba(255,255,255,.45);color:#f4f4f5;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>download</a>
 <span id="ytstat" style="opacity:.75;font-size:13px">stream mode — the file itself, straight through the network</span>
 </div>
-<p style="margin:10px 2px 20px;font-weight:700">${escHtml(title || '')}</p>
+<p class="yt-wtitle" style="margin:14px 2px 4px;font-weight:800;font-size:20px;line-height:1.3">${escHtml(title || '')}</p>
+<div class="yt-chanrow"><span class="yt-cava">${escHtml((author || '?').slice(0, 1).toUpperCase())}</span><span><span class="yt-cname">${escHtml(author || 'youtube')}</span><span class="yt-csub" style="display:block">via 6ixtube mirror</span></span><button class="yt-share" id="ytShare" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>share</button></div>
+<script>(function(){var b=document.getElementById('ytShare');if(!b)return;b.addEventListener('click',function(){var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){b.textContent='link copied';setTimeout(function(){b.textContent='share';},1600);});}});})();</script>
 <div id="ydesc" style="display:none;margin:2px 2px 18px;background:rgba(14,12,26,.66);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px">
 <div id="ymeta" style="color:#9d97b8;font-size:13px"></div>
 <p id="ysix" style="display:none;color:#c9b8ff;font-size:14.5px;line-height:1.5;margin:10px 0 0"></p>
@@ -15678,10 +15844,10 @@ video,iframe{max-width:100%}
 <button id="ymore" type="button" style="display:none;margin-top:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e9e6f5;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:none">full description</button>
 </div>
 <div id="ytretry" style="display:none;margin:0 2px 14px;background:rgba(18,18,20,.92);border:1px solid rgba(255,255,255,.45);color:#f4f4f5;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:700;width:fit-content">✦ tap for a fresh route</div>
-<div class="grid">${recs}</div>
+</div><aside><h2 class="yt-sec" style="margin-top:0">up next</h2><div class="yt-recs">${recs}</div></aside></div>
 ${CLOAK_BAR}
-</div>
-<script src="/ui.js"></script>
+</main></div>
+<script src="/ui.js"></script><script>${YT_UI_JS}</script>
 <script>
 (function(){
   var vp = document.getElementById('vid'), wrap = document.getElementById('gxpWrap'), ui = document.getElementById('gxUI');
@@ -15695,7 +15861,7 @@ ${CLOAK_BAR}
   var toastT = null;
   function toast(msg) { var t = $('gxToast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 1900); }
   function flash(pause) { var f = $('gxFlash'), ic = $('gxFlashIc'); if (!f || !ic) return; ic.innerHTML = pause ? IC_PAUSE : IC_PLAY; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
-  var titleEl = document.querySelector('.wrap > p'); if (titleEl) $('gxTitle').textContent = titleEl.textContent || '';
+  var titleEl = document.querySelector('.yt-wtitle'); if (titleEl) $('gxTitle').textContent = titleEl.textContent || '';
   // --- transport
   function drawPlay() { $('bPlay2').innerHTML = vp.paused ? IC_PLAY : IC_PAUSE; }
   vp.addEventListener('play', function(){ drawPlay(); poke(); });
@@ -16640,7 +16806,7 @@ return '<a class="gx2-tcard" href="/yt/watch?v='+v.id+'"><span class="tmedia">'+
 function scard(v){var th=v.thumb?'<img class="gx2-tcard-thumb" loading="lazy" src="'+esc(v.thumb)+'" alt="">':'';
 return '<a class="gx2-tcard scard" href="/yt/shorts?v='+v.id+'"><span class="tmedia">'+th+'</span><span class="gx2-tcard-title" style="font-size:13px;margin-top:8px">'+esc(v.title)+'</span><span class="gx2-tcard-meta">'+fmtN(v.views)+' views</span></a>'}
 function ava(u,sz){return '<a class="tav" href="/yt/channel/'+encodeURIComponent(u)+'" style="'+(sz?'width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.42)+'px':'')+'">'+esc((u||'?').slice(0,1).toUpperCase())+'</a>'}
-function navHtml(on){return '<div class="tnav"><a href="/yt/home" class="'+(on==='home'?'on':'')+'">home</a><a href="/yt">youtube</a><a href="/tiktok">youtube</a><a href="/yt/shorts" class="'+(on==='shorts'?'on':'')+'">shorts</a><a href="/yt/library" class="'+(on==='library'?'on':'')+'">library</a><a href="/yt/studio" class="'+(on==='studio'?'on':'')+'">studio</a><a href="/yt/upload" class="'+(on==='upload'?'on':'')+'">upload</a><a href="/tiktok">tiktok</a><span style="flex:1"></span><form class="tsearch" id="tSearchF"><input id="tSearchQ" placeholder="search 6ixtube" autocomplete="off"><button class="tbtn sm" type="submit">search</button><div class="tsug" id="tSug" hidden></div></form></div>'}
+function navHtml(on){return '<div class="tnav"><a href="/yt/home" class="'+(on==='home'?'on':'')+'">home</a><a href="/yt">youtube</a><a href="/yt/shorts" class="'+(on==='shorts'?'on':'')+'">shorts</a><a href="/yt/library" class="'+(on==='library'?'on':'')+'">library</a><a href="/yt/studio" class="'+(on==='studio'?'on':'')+'">studio</a><a href="/yt/upload" class="'+(on==='upload'?'on':'')+'">upload</a><a href="/tiktok">tiktok</a><span style="flex:1"></span><form class="tsearch" id="tSearchF"><input id="tSearchQ" placeholder="search 6ixtube" autocomplete="off"><button class="tbtn sm" type="submit">search</button><div class="tsug" id="tSug" hidden></div></form></div>'}
 function wireSearch(){var f=$('tSearchF');if(!f)return;var q=$('tSearchQ'),sg=$('tSug'),t=null;
 q.addEventListener('input',function(){clearTimeout(t);var v=q.value.trim();if(!v){sg.hidden=true;return}t=setTimeout(function(){jget('/api/tube/suggest?q='+encodeURIComponent(v)).then(function(r){if(!r.ok||!r.s.length){sg.hidden=true;return}sg.innerHTML='';r.s.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',function(){location.href='/yt/find?q='+encodeURIComponent(s)});sg.appendChild(b)});sg.hidden=false})},220)});
 f.addEventListener('submit',function(e){e.preventDefault();if(q.value.trim())location.href='/yt/find?q='+encodeURIComponent(q.value.trim())});}
@@ -16767,7 +16933,7 @@ if (ydEl) {
 </script>`;
 }
 function ytHomeServed() {
-  const strip = `<div id="gxTubeStrip" style="display:none;max-width:1280px;margin:0 auto;padding:18px 16px 0;font-family:system-ui,sans-serif;color:var(--text-primary)"></div><script>
+  const strip = `<div id="gxTubeStrip" style="display:none;margin:26px 0 0;font-family:system-ui,sans-serif;color:var(--text-primary)"></div><script>
 (function(){
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fD(s){s=Math.max(0,Math.round(+s||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
@@ -16784,7 +16950,7 @@ fetch('/api/tube/library', { method: 'POST', headers: { 'content-type': 'applica
 }).catch(function(){});
 })();
 </script>`;
-  return YT_HOME.replace(/<body[^>]*>/, (mm) => mm + strip);
+  return YT_HOME.replace('</main>', strip + '</main>');
 }
 
 function tubeHomePage() {
@@ -21300,7 +21466,7 @@ function wireActions(v, ch) {
   }
   $('bSave').addEventListener('click', function(){
     jpost('/api/tube/plmod', { act: 'later', vid: v.id }).then(function(r){ if (r.ok) { $('bSave').textContent = r.saved ? 'saved ✓' : 'save'; return; }
-      jget('/api/tube/library').catch(function(){});
+      jpost('/api/tube/library',{}).catch(function(){});
       alert(r.err || 'log in first'); });
   });
   $('bFyp').addEventListener('click', function(){
@@ -21438,7 +21604,7 @@ function render() {
 }
 function drawSub() {
   var z = $('subZone'); if (!z) return;
-  jget('/api/tube/library').then(function(){});
+  jpost('/api/tube/library',{}).then(function(){});
   z.innerHTML = '<button class="tbtn" id="cSub" type="button">' + (D.subbed ? 'subscribed' : 'subscribe') + '</button> <button class="tbtn ghost sm" id="cBell" type="button">' + (D.bell ? 'bell on' : 'bell off') + '</button>';
   $('cSub').addEventListener('click', function(){ jpost('/api/tube/sub', { chan: H, off: D.subbed }).then(function(r){ if (r.ok) { D.subbed = r.subbed; D.bell = r.bell; D.chan.subs = r.subs; render(); } else alert(r.err || 'log in (or thats u)'); }); });
   $('cBell').addEventListener('click', function(){ jpost('/api/tube/sub', { chan: H, bell: !D.bell }).then(function(r){ if (r.ok) { D.subbed = r.subbed; D.bell = r.bell; drawSub(); } else alert(r.err || 'log in first'); }); });
@@ -27176,7 +27342,7 @@ const server = http.createServer(async (req, res) => {
       if (needMe()) return;
       const act = String(b.act || '');
       if (act === 'create') { const p = { id: tubeId('pl'), owner: me, title: String(b.title || 'untitled').slice(0, 80), vis: ['pub', 'unl', 'priv'].includes(b.vis) ? b.vis : 'pub', items: [] }; TPLS.set(p.id, p); tubePersist(); return jout({ ok: true, pl: p }); }
-      if (act === 'later') { const wl = TWL.get(me) || []; const has = wl.includes(b.vid); const nw = has ? wl.filter(x => x !== b.vid) : [b.vid].concat(wl); TWL.set(me, nw.slice(0, 200)); tubePersist(); return jout({ ok: true, saved: !has }); }
+      if (act === 'later') { if (b.meta && String(b.vid).startsWith('yt:')) TEXTMETA.set(b.vid, { t: String(b.meta.t || '').slice(0, 200), th: String(b.meta.th || '').slice(0, 500), c: String(b.meta.c || '').slice(0, 80), dur: +b.meta.dur || 0 }); const wl = TWL.get(me) || []; const has = wl.includes(b.vid); const nw = has ? wl.filter(x => x !== b.vid) : [b.vid].concat(wl); TWL.set(me, nw.slice(0, 200)); tubePersist(); return jout({ ok: true, saved: !has }); }
       const p = TPLS.get(String(b.id || ''));
       if (!p || p.owner !== me) return jout({ ok: false, err: 'not ur playlist' }, 404);
       if (act === 'add') { if (b.vid && !p.items.includes(b.vid)) p.items.push(b.vid); if (b.vid && String(b.vid).startsWith('yt:') && b.meta) TEXTMETA.set(String(b.vid), { t: String(b.meta.t || '').slice(0, 160), th: String(b.meta.th || '').slice(0, 500), c: String(b.meta.c || '').slice(0, 80), dur: +b.meta.dur || 0 }); }
