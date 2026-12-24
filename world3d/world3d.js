@@ -281,8 +281,8 @@ function createWorld3D(ctx) {
     if (u.pathname === '/api/world3d/buy' && req.method === 'POST') {
       let b = {};
       try { b = await ctx.readJsonBody(req) || {}; } catch (e) { b = {}; }
-      const item = MENU[String(b.item || '')];
-      if (!item) { J({ ok: false, err: 'unknown item' }, 400); return true; }
+      const item = Object.hasOwn(MENU, String(b.item || '')) ? MENU[String(b.item || '')] : null;
+      if (!item || !Number.isFinite(item.price)) { J({ ok: false, err: 'unknown item' }, 400); return true; }
       if (!ctx.spendCents) { J({ ok: false, err: 'shop unavailable' }, 501); return true; }
       if (ctx.storeReady) { for (let i = 0; i < 16 && !ctx.storeReady(); i++) await new Promise((r) => setTimeout(r, 150)); }
       const bal = await ctx.spendCents(me, item.price);
@@ -297,8 +297,8 @@ function createWorld3D(ctx) {
       if (!ctx.cosBuy || !ctx.cosWear) { J({ ok: false, err: 'wardrobe unavailable' }, 501); return true; }
       if (ctx.storeReady) { for (let i = 0; i < 16 && !ctx.storeReady(); i++) await new Promise((r) => setTimeout(r, 150)); }
       if (b.action === 'buy') {
-        const item = COSMETICS[String(b.id || '')];
-        if (!item) { J({ ok: false, err: 'unknown item' }, 400); return true; }
+        const item = Object.hasOwn(COSMETICS, String(b.id || '')) ? COSMETICS[String(b.id || '')] : null;
+        if (!item || !Number.isFinite(item.price)) { J({ ok: false, err: 'unknown item' }, 400); return true; }
         const r = await ctx.cosBuy(me, String(b.id), item.price);
         if (!r || r.err) { let cur = null; try { cur = ctx.getCents(me); } catch (e) { } J({ ok: false, err: (r && r.err) || 'buy failed', bal: cur }); return true; }
         J({ ok: true, bal: r.bal, cos: cosOf(ctx, me) });
@@ -317,7 +317,7 @@ function createWorld3D(ctx) {
         }
         const id = String(b.id || '');
         const free = id === 'none' || (slot === 'hair' && id === 'crest');
-        if (!free && !(COSMETICS[id] && COSMETICS[id].slot === slot)) { J({ ok: false, err: 'unknown item for that slot' }, 400); return true; }
+        if (!free && !(Object.hasOwn(COSMETICS, id) && COSMETICS[id].slot === slot)) { J({ ok: false, err: 'unknown item for that slot' }, 400); return true; }
         if (!free && !cosOf(ctx, me).own.includes(id)) { J({ ok: false, err: 'u do not own that yet' }); return true; }
         const r = ctx.cosWear(me, slot, id);
         if (!r || r.err) { J({ ok: false, err: (r && r.err) || 'wear failed' }); return true; }
@@ -331,8 +331,8 @@ function createWorld3D(ctx) {
     if (u.pathname === '/api/world3d/shard' && req.method === 'POST') {
       let b = {};
       try { b = await ctx.readJsonBody(req) || {}; } catch (e) { b = {}; }
-      const def = SHARDS[String(b.id || '')];
-      if (!def) { J({ ok: false, err: 'unknown shard' }, 400); return true; }
+      const def = Object.hasOwn(SHARDS, String(b.id || '')) ? SHARDS[String(b.id || '')] : null;
+      if (!def || !Number.isFinite(def.x)) { J({ ok: false, err: 'unknown shard' }, 400); return true; }
       const p = P.get(me);
       if (!p || Math.hypot(p.x - def.x, p.z - def.z) > 4.5) { J({ ok: false, err: 'not close enough' }); return true; }
       const cos = cosOf(ctx, me);
@@ -360,10 +360,12 @@ function createWorld3D(ctx) {
         let rec = null;
         try { const c0 = ctx.getCos ? ctx.getCos(me) : null; rec = (c0 && c0.trivia && c0.trivia.day === day) ? c0.trivia : { day, n: 0, seen: [] }; } catch (e) { rec = { day, n: 0, seen: [] }; }
         if (!Array.isArray(rec.seen)) rec.seen = [];
-        if (Number(b.choice) !== t.c) { J({ ok: true, correct: false, paid: 0, left: Math.max(0, 3 - rec.n) }); return true; }
+        rec.wrong = rec.wrong || 0;
+        if (rec.wrong >= 9) { J({ ok: true, correct: false, paid: 0, left: 0, capped: true }); return true; }
+        if (Number(b.choice) !== t.c) { rec = { day, n: rec.n, seen: rec.seen, wrong: rec.wrong + 1 }; if (ctx.cosPatch) ctx.cosPatch(me, { trivia: rec }); J({ ok: true, correct: false, paid: 0, left: Math.max(0, 3 - rec.n) }); return true; }
         if (rec.seen.includes(Number(b.qid))) { J({ ok: true, correct: true, paid: 0, left: Math.max(0, 3 - rec.n), repeat: true }); return true; }
         if (rec.n >= 3) { J({ ok: true, correct: true, paid: 0, left: 0, capped: true }); return true; }
-        rec = { day, n: rec.n + 1, seen: rec.seen.concat([Number(b.qid)]) };
+        rec = { day, n: rec.n + 1, seen: rec.seen.concat([Number(b.qid)]), wrong: rec.wrong || 0 };
         if (ctx.cosPatch) ctx.cosPatch(me, { trivia: rec });
         if (ctx.awardCents) await ctx.awardCents(me, 10);
         let bal = null; try { bal = ctx.getCents(me); } catch (e) { }
@@ -559,7 +561,7 @@ function createWorld3D(ctx) {
       '<div class="w3ward-sec">face</div><div id="w3ward_acc" class="w3chips"></div>' +
       '<div id="w3wardres"></div><div class="w3ward-btns"><button id="w3wardsave" class="w3btn-primary" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg> save fit</button><button id="w3wardcancel" class="w3btn-ghost" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg> cancel</button></div></div></div>\n' +
       '<div id="w3games" hidden role="dialog" aria-label="arcade games"><div class="w3card"><div class="w3card-t"><span class="w3ct-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.4c0 2.3-1.9 3.9-3.7 3.2L15.5 15H8.5l-2.8 1.6C3.9 17.3 2 15.7 2 13.4A4 4 0 0 1 6 9z"/><path d="M7.5 11.5v3M6 13h3M16.5 11.8h.01M18.8 14h.01"/></svg></span>the arcade <span>pick a game</span><button id="w3gamesclose" class="w3x" type="button" aria-label="close">' + X + '</button></div>' +
-      '<div class="w3game-list"><a class="w3game" href="/g/2048"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17"/></svg></span><span class="w3g-tx">2048<span class="w3g-ds">our own build of the classic</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a><a class="w3game" href="/g/cookie"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="15" r="1" fill="currentColor"/></svg></span><span class="w3g-tx">cookie clicker<span class="w3g-ds">our own clone — infinite cookies</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a><a class="w3game" href="/games"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></span><span class="w3g-tx">the full games page<span class="w3g-ds">8,000+ games thru the network</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a></div>' +
+      '<div class="w3game-list"><a class="w3game" href="/g/2048"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17"/></svg></span><span class="w3g-tx">2048<span class="w3g-ds">our own build of the classic</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a><a class="w3game" href="/g/cookie"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="15" r="1" fill="currentColor"/></svg></span><span class="w3g-tx">cookie clicker<span class="w3g-ds">our own clone — infinite cookies</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a><a class="w3game" href="/gs"><span class="w3g-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></span><span class="w3g-tx">the full games page<span class="w3g-ds">8,000+ games thru the network</span></span><span class="w3g-go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a></div>' +
       '<div class="w3games-note">these run on the site itself — the cabinet just points u there</div></div></div>\n' +
       '<div id="w3fade"></div>\n' +
       '<button id="w3act" type="button" hidden>RETURN TO THE 2D WORLD</button>\n' +

@@ -180,14 +180,27 @@ async function summarizeUrl(env, ub) {
   let t;
   try { t = new URL(target); } catch { return null; }
   if (!/^https?:$/.test(t.protocol) || isPrivateHost(t.hostname)) return null;
+  if (await hostResolvesPrivate(t.hostname)) return null;
   const hit = SUM_CACHE.get(target);
   if (hit && Date.now() - hit.ts < 600000) return hit.s;
   let s = null;
   try {
-    const r = await fetchT(target, { headers: { 'user-agent': BROWSER_UA, 'accept': 'text/html,application/xhtml+xml' } }, 10000);
-    const ct = r.headers.get('content-type') || '';
-    if (r.ok && ct.includes('html')) {
-      const raw = await r.text();
+    let cur = target, r = null;
+    for (let hop = 0; hop < 4; hop++) {
+      r = await fetchT(cur, { headers: { 'user-agent': BROWSER_UA, 'accept': 'text/html,application/xhtml+xml' }, redirect: 'manual' }, 10000);
+      if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
+        const nx = new URL(r.headers.get('location'), cur);
+        if (!/^https?:$/.test(nx.protocol) || isPrivateHost(nx.hostname) || await hostResolvesPrivate(nx.hostname)) { r = null; break; }
+        cur = nx.toString(); continue;
+      }
+      break;
+    }
+    const ct = r ? (r.headers.get('content-type') || '') : '';
+    if (r && r.ok && ct.includes('html')) {
+      let raw = '';
+      { const rd = r.body && r.body.getReader ? r.body.getReader() : null;
+        if (rd) { const dec = new TextDecoder(); while (raw.length < 524288) { const { done, value } = await rd.read(); if (done) break; raw += dec.decode(value, { stream: true }); } try { await rd.cancel(); } catch {} }
+        else raw = (await r.text()).slice(0, 524288); }
       const tm = raw.match(/<title[^>]*>([\s\S]{0,300}?)<\/title>/i);
       const title = tm ? tm[1].replace(/\s+/g, ' ').trim() : '';
       let text = raw.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ');
@@ -278,7 +291,7 @@ function translateSetCookie(setCookieStr, hostname) {
   // one (a Domain=.roblox.com cookie set by auth.roblox.com must come
   // back out for every roblox subdomain), else by the serving host.
   let keyHost = hostname;
-  for (const attr of segments.slice(1)) { const dm = attr.match(/^domain=\.?([^;]+)$/i); if (dm) { keyHost = dm[1].trim().toLowerCase(); break; } }
+  for (const attr of segments.slice(1)) { const dm = attr.match(/^domain=\.?([^;]+)$/i); if (dm) { const dh = dm[1].trim().toLowerCase(); const sh = String(hostname || '').toLowerCase(); if (sh === dh || sh.endsWith('.' + dh)) keyHost = dh; break; } }
   const prefix = hostKey(keyHost);
   const first = segments[0];
   const eq = first.indexOf('='); if (eq < 0) return null;
@@ -294,7 +307,9 @@ function translateSetCookie(setCookieStr, hostname) {
   // vd logins never stuck. give it 30 days; a site that sets its own
   // expiry keeps it.
   if (!hasExp) out += '; Max-Age=2592000';
-  return out + '; HttpOnly; SameSite=Lax';
+  const hadHttpOnly = segments.slice(1).some(a => /^httponly$/i.test(a));
+  const hadSecure = segments.slice(1).some(a => /^secure$/i.test(a));
+  return out + (hadHttpOnly ? '; HttpOnly' : '') + (hadSecure ? '; Secure' : '') + '; SameSite=Lax';
 }
 function getSetCookies(headers) {
   if (typeof headers.getSetCookie === 'function') return headers.getSetCookie();
@@ -336,6 +351,10 @@ function isPrivateHost(hostname) {
     if (a === 192 && b === 168) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
     if (a === 169 && b === 254) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 192 && b === 0) return true;
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a >= 224) return true;
   }
   return false;
 }
@@ -461,7 +480,7 @@ const CLOAK_JS = `
   } catch (e) {}
 })();
 function gxRealTab(force){
-  var map={ '/':'6ixNetworks', '/home':'6ixNetworks', '/search':'search \u2014 6ix', '/gs':'games \u2014 6ix', '/apps':'apps \u2014 6ix', '/movies':'6ixflix \u2014 6ix', '/yt':'6ixtube \u2014 6ix', '/music':'music \u2014 6ix', '/tk':'tiktok \u2014 6ix', '/news':'news \u2014 6ix', '/chat':'6ixchat \u2014 6ix', '/ai':'six ai \u2014 6ix', '/world':'world \u2014 6ix', '/play':'player \u2014 6ix', '/go':'browse \u2014 6ix', '/account':'account \u2014 6ix', '/customize':'customize \u2014 6ix', '/requests':'requests \u2014 6ix', '/tools':'tools \u2014 6ix', '/vault':'vault \u2014 6ix', '/admin':'admin \u2014 6ix', '/party':'party \u2014 6ix', '/linkgen':'linkgen \u2014 6ix' };
+  var map={ '/':'6ixNetworks', '/home':'6ixNetworks', '/search':'search \u2014 6ix', '/gs':'games \u2014 6ix', '/apps':'apps \u2014 6ix', '/movies':'6ixflix \u2014 6ix', '/yt':'6ixtube \u2014 6ix', '/music':'music \u2014 6ix', '/tiktok':'tiktok \u2014 6ix', '/news':'news \u2014 6ix', '/chat':'6ixchat \u2014 6ix', '/ai':'six ai \u2014 6ix', '/world':'world \u2014 6ix', '/play':'player \u2014 6ix', '/go':'browse \u2014 6ix', '/account':'account \u2014 6ix', '/customize':'customize \u2014 6ix', '/requests':'requests \u2014 6ix', '/tools':'tools \u2014 6ix', '/vault':'vault \u2014 6ix', '/admin':'admin \u2014 6ix', '/party':'party \u2014 6ix', '/linkgen':'linkgen \u2014 6ix' };
   var path=location.pathname; var t=map[path];
   if(!t){ for(var k in map){ if(k.length>1 && path.indexOf(k)===0){ t=map[k]; break; } } }
   if(!t) t='6ixNetworks';
@@ -2020,6 +2039,7 @@ var p = location.pathname; document.querySelectorAll('#siderail .rl a').forEach(
   if (!off && veil) {
     document.addEventListener('click', function(ev){
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      if (ev.target && ev.target.closest && ev.target.closest('.fav,[data-noveil]')) return;
       var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!a) return;
       var href = a.getAttribute('href') || '';
@@ -4195,8 +4215,8 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
     if (!navigator.serviceWorker.controller) await new Promise(function(res){ var to=setTimeout(res, 7000); navigator.serviceWorker.addEventListener('controllerchange', function(){ clearTimeout(to); res(); }); });
     var conn = new BareMux.BareMuxConnection('/uv-assets/baremux/worker.js?e=68');
     if ((await conn.getTransport()) !== '/uv-assets/epoxy/index.mjs?e=68') await conn.setTransport('/uv-assets/epoxy/index.mjs?e=68', [{ wisp: (window.GX_WISP || (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/wisp/') }]);
-    if (sessionStorage.getItem('gxWarm') === '1') { slow.style.display = 'block'; return; }
-    sessionStorage.setItem('gxWarm', '1');
+    if (sessionStorage.getItem('gxWarm_uv') === '1') { slow.style.display = 'block'; return; }
+    sessionStorage.setItem('gxWarm_uv', '1');
     location.replace(location.href);
   } catch (e) { slow.style.display = 'block'; }
 })();
@@ -4495,8 +4515,8 @@ ${FONT_LINKS}<style>${GALAXY_CSS}</style><style>
   setTimeout(function(){ slow.style.display = 'block'; }, 8000);
   try {
     await gxSjInit();
-    if (sessionStorage.getItem('gxWarm') === '1') { slow.style.display = 'block'; return; }
-    sessionStorage.setItem('gxWarm', '1');
+    if (sessionStorage.getItem('gxWarm_sj') === '1') { slow.style.display = 'block'; return; }
+    sessionStorage.setItem('gxWarm_sj', '1');
     location.replace(location.href);
   } catch (e) { slow.style.display = 'block'; }
 })();
@@ -5084,8 +5104,10 @@ const SIX_WEB = ' WEB MODE — this overrides ur scope for this chat: u are the 
 function cleanName(n) { n = String(n || '').replace(/[<>&"']/g, '').trim().slice(0, 24); if (!n || /six/i.test(n)) n = 'anon'; return n; }
 
 function validUsername(u) { return /^[a-z0-9_]{3,16}$/.test(u); }
-const RESERVED_NAMES = ['six', 'sixai', 'six_ai', 'admin', 'anon', 'mod', 'owner', 'sixnetworks'];
+const RESERVED_NAMES = ['six', 'sixai', 'six_ai', 'admin', 'anon', 'mod', 'owner', 'sixnetworks', 'deion', '__proto__', 'constructor', 'prototype'];
 async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function passHash(salt, pass) { return new Promise((resolve, reject) => crypto.scrypt(String(pass), String(salt), 64, { N: 16384, r: 8, p: 1 }, (e, k) => e ? reject(e) : resolve('scrypt$' + k.toString('hex')))); }
+async function passVerify(rec, pass) { try { if (rec && typeof rec.hash === 'string' && rec.hash.startsWith('scrypt$')) { const h = await passHash(rec.salt, pass); return crypto.timingSafeEqual(Buffer.from(h), Buffer.from(rec.hash)); } const legacy = await sha256hex(rec.salt + ':' + pass); if (legacy !== rec.hash) return false; rec.hash = await passHash(rec.salt, pass); try { persistAcct(String(rec.name || '').toLowerCase()); } catch {} return true; } catch { return false; } }
 function randHex(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function cleanText(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 500); }
 
@@ -7671,7 +7693,7 @@ function newsShape(c) {
 // ===== v357 announcement banner (home screen; controlled from the Banner Control space) =====
 const BANNER_TONES = ['nebula', 'amber', 'alert', 'mint'];
 const BANNER_DEFAULT = { enabled: true, id: 'welcome', text: 'welcome to 6ixnetworks', sub: '', ctaText: '', ctaHref: '', tone: 'nebula', updated: 0 };
-let bannerCfg = null;
+let bannerCfg = null; let bannerLoadFailed = false;
 let bannerBusy = null;
 function bannerEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function bannerShape(c) {
@@ -7691,14 +7713,14 @@ async function bannerLoad() {
   if (bannerCfg) return bannerCfg;
   if (bannerBusy) return bannerBusy;
   bannerBusy = (async () => {
-    try { const got = await storeCmd([['GET', 'cfg:banner']], 6000); if (got && got[0]) { try { bannerCfg = bannerShape(JSON.parse(got[0])); } catch {} } } catch {}
+    try { const got = await storeCmd([['GET', 'cfg:banner']], 6000); if (STORE_ON && !got) bannerLoadFailed = true; if (got && got[0]) { try { bannerCfg = bannerShape(JSON.parse(got[0])); } catch {} } } catch { bannerLoadFailed = true; }
     if (!bannerCfg) bannerCfg = Object.assign({}, BANNER_DEFAULT);
     bannerBusy = null;
     return bannerCfg;
   })();
   return bannerBusy;
 }
-function bannerPersist() { try { storeSet('cfg:banner', JSON.stringify(bannerCfg)); } catch {} }
+function bannerPersist() { if (bannerLoadFailed && STORE_ON) return; try { storeSet('cfg:banner', JSON.stringify(bannerCfg)); } catch {} }
 function bannerHrefOk(h) {
   if (!h) return true;
   if (h.startsWith('/')) return !h.startsWith('//');
@@ -7734,7 +7756,7 @@ const BANNER_CSS = '<style>'
 const BANNER_JS = '<script>(function(){var b=document.getElementById("gxBanner");if(!b)return;var id=b.getAttribute("data-bid")||"";try{if(localStorage.getItem("gx_banner_hide")===id){b.style.display="none";return}}catch(e){}var x=b.querySelector(".gxbn-x");if(x)x.addEventListener("click",function(){try{localStorage.setItem("gx_banner_hide",id)}catch(e){}b.style.display="none"})})();</script>';
 
 // ===== v172 confessions =====
-let confList = null;
+let confList = null; let confLoadFailed = false;
 let confBusy = null;
 const confRate = new Map();
 const onlineSeen = new Map();
@@ -7742,7 +7764,7 @@ async function confLoad() {
   if (confList) return confList;
   if (confBusy) return confBusy;
   confBusy = (async () => {
-    try { const got = await storeCmd([['GET', 'confess:wall']], 6000); if (got && got[0]) { try { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) confList = arr; } catch {} } } catch {}
+    try { const got = await storeCmd([['GET', 'confess:wall']], 6000); if (STORE_ON && !got) confLoadFailed = true; if (got && got[0]) { try { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) confList = arr; } catch {} } } catch { confLoadFailed = true; }
     if (!confList) confList = [];
     // v361 purge (his order 2026-11-08): wipe every confession posted before the cutoff; newer ones survive
     const CONF_PURGE_TS = 1794154800000;
@@ -7754,7 +7776,7 @@ async function confLoad() {
   })();
   return confBusy;
 }
-function confPersist() { try { storeSet('confess:wall', JSON.stringify(confList.slice(0, 200))); } catch {} }
+function confPersist() { if (confLoadFailed && STORE_ON) return; try { storeSet('confess:wall', JSON.stringify(confList.slice(0, 200))); } catch {} }
 function confScreen(t) {
   const s = String(t || '').replace(/\s+/g, ' ').trim();
   if (s.length < 3) return 'too short';
@@ -7826,6 +7848,7 @@ function pushInit() {
       if (process.env.VAPID_PUBLIC && process.env.VAPID_JWK) { saved = { pub: process.env.VAPID_PUBLIC, jwk: JSON.parse(process.env.VAPID_JWK) }; }
       else {
         const got = await storeCmd([['GET', 'cfg:vapid']], 6000);
+        if (STORE_ON && !got) { PUSH.loading = null; return false; }
         if (got && got[0]) { try { saved = JSON.parse(got[0]); } catch {} }
       }
       if (!saved || !saved.pub || !saved.jwk) {
@@ -7842,12 +7865,13 @@ function pushInit() {
   return PUSH.loading;
 }
 async function pushSubsFor(user) { try { const got = await storeCmd([['GET', 'push:' + user]], 6000); if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) return a; } } catch {} return []; }
-function pushSubsSave(user, subs) { try { storeSet('push:' + user, JSON.stringify((subs || []).slice(0, 5))); } catch {} }
+function pushSubsSave(user, subs) { try { storeSet('push:' + user, JSON.stringify((subs || []).slice(-5))); } catch {} }
 async function webPushSend(sub, payload, ttlSec) {
   if (!(await pushInit())) return { status: 0 };
   try {
     const endpoint = String(sub.endpoint || '');
     if (!/^https:\/\//i.test(endpoint)) return { status: 0 };
+    { const eh = new URL(endpoint).hostname.toLowerCase(); const okHost = /(^|\.)(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com|wns\.windows\.com)$/.test(eh) || eh.endsWith('.push.apple.com') || eh.endsWith('.notify.windows.com'); if (!okHost || isPrivateHost(eh)) return { status: 0 }; }
     const aud = new URL(endpoint).origin;
     const priv = crypto.createPrivateKey({ key: PUSH.jwk, format: 'jwk' });
     const h64 = b64u(Buffer.from(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
@@ -7874,7 +7898,7 @@ async function webPushSend(sub, payload, ttlSec) {
     const ct = Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
     const rs = Buffer.alloc(4); rs.writeUInt32BE(4096);
     const bodyBuf = Buffer.concat([salt, rs, Buffer.from([asPub.length]), asPub, ct]);
-    const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'content-encoding': 'aes128gcm', ttl: String(ttlSec || 60), urgency: 'high', topic: 'sixcall', authorization: 'vapid t=' + jwt + ', k=' + PUSH.pub }, body: bodyBuf });
+    const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'content-encoding': 'aes128gcm', ttl: String(ttlSec || 60), urgency: 'high', topic: 'sixcall', authorization: 'vapid t=' + jwt + ', k=' + PUSH.pub }, body: bodyBuf, signal: AbortSignal.timeout(10000) });
     return { status: r.status };
   } catch { return { status: 0 }; }
 }
@@ -7921,35 +7945,35 @@ function isProtectedTarget(name) { return String(name || '').toLowerCase() === O
 function modCount() { let n = 0; for (const rec of ACCOUNTS.values()) if (rec && rec.role === 'moderator') n++; return n; }
 // --- audit log (cfg:audit, capped 500) ---
 let AUDIT = []; let auditLoaded = false;
-async function auditLoad() { if (auditLoaded) return; auditLoaded = true; try { const got = await storeCmd([['GET', 'cfg:audit']], 6000); if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) AUDIT = a.slice(-500); } } catch {} }
-function auditSave() { try { storeSet('cfg:audit', JSON.stringify(AUDIT.slice(-500))); } catch {} }
+async function auditLoad() { if (auditLoaded) return; auditLoaded = true; try { const got = await storeCmd([['GET', 'cfg:audit']], 6000); if (STORE_ON && !got) { auditLoaded = false; return; } if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) AUDIT = a.slice(-500); } } catch {} }
+function auditSave() { if (!auditLoaded && STORE_ON) return; try { storeSet('cfg:audit', JSON.stringify(AUDIT.slice(-500))); } catch {} }
 async function audit(actor, action, target, ok, detail) { try { await auditLoad(); AUDIT.push({ ts: Date.now(), actor: String(actor || '').toLowerCase(), role: roleOf(actor), action: String(action || ''), target: String(target || ''), ok: !!ok, detail: String(detail || '').slice(0, 120) }); if (AUDIT.length > 500) AUDIT.splice(0, AUDIT.length - 500); auditSave(); } catch {} }
 // --- site config: maintenance mode (cfg:sitecfg) ---
 let SITECFG = { maintenance: false }; let siteCfgLoaded = false;
-async function siteCfgLoad() { if (siteCfgLoaded) return; siteCfgLoaded = true; try { const got = await storeCmd([['GET', 'cfg:sitecfg']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) SITECFG.maintenance = !!o.maintenance; } } catch {} }
-function siteCfgSave() { try { storeSet('cfg:sitecfg', JSON.stringify(SITECFG)); } catch {} }
+async function siteCfgLoad() { if (siteCfgLoaded) return; siteCfgLoaded = true; try { const got = await storeCmd([['GET', 'cfg:sitecfg']], 6000); if (STORE_ON && !got) { siteCfgLoaded = false; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) SITECFG.maintenance = !!o.maintenance; } } catch {} }
+function siteCfgSave() { if (!siteCfgLoaded && STORE_ON) return; try { storeSet('cfg:sitecfg', JSON.stringify(SITECFG)); } catch {} }
 function maintenancePage() { return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>6ix — maintenance</title></head><body style="background:#0D0E13;color:#e8e6f2;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center"><div><div style="font-size:34px;color:#8B78FF">&#10022;</div><h1 style="font-size:20px;margin:10px 0 6px">6ix is down for maintenance</h1><p style="color:#9a94b8;font-size:14px;margin:0">brb — fixing stuff. check back in a bit.</p></div></body></html>'; }
 // --- moderator temp bans from community chat (cfg:tempbans) ---
 const TEMP_BANS = new Map(); let tempBansLoaded = false;
-async function tempBansLoad() { if (tempBansLoaded) return; tempBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:tempbans']], 6000); if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) for (const r of a) if (r && r.u && r.exp > Date.now()) TEMP_BANS.set(String(r.u).toLowerCase(), r.exp); } } catch {} }
-function tempBansSave() { try { const a = []; for (const [u, exp] of TEMP_BANS) if (exp > Date.now()) a.push({ u, exp }); storeSet('cfg:tempbans', JSON.stringify(a)); } catch {} }
+async function tempBansLoad() { if (tempBansLoaded) return; tempBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:tempbans']], 6000); if (STORE_ON && !got) { tempBansLoaded = false; return; } if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) for (const r of a) if (r && r.u && r.exp > Date.now()) TEMP_BANS.set(String(r.u).toLowerCase(), r.exp); } } catch {} }
+function tempBansSave() { if (!tempBansLoaded && STORE_ON) return; try { const a = []; for (const [u, exp] of TEMP_BANS) if (exp > Date.now()) a.push({ u, exp }); storeSet('cfg:tempbans', JSON.stringify(a)); } catch {} }
 function tempBanLeft(name) { const k = String(name || '').toLowerCase(); if (!k) return 0; const exp = TEMP_BANS.get(k); if (!exp) return 0; const left = exp - Date.now(); if (left <= 0) { TEMP_BANS.delete(k); return 0; } return left; }
 let confAuto = { mins: 0, last: 0 };
 let confAutoLoaded = false;
-async function confAutoLoad() { if (confAutoLoaded) return; confAutoLoaded = true; try { const got = await storeCmd([['GET', 'cfg:confessauto']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { confAuto.mins = [0, 60, 1440].includes(o.mins) ? o.mins : 0; confAuto.last = o.last || 0; } } } catch {} }
+async function confAutoLoad() { if (confAutoLoaded) return; confAutoLoaded = true; try { const got = await storeCmd([['GET', 'cfg:confessauto']], 6000); if (STORE_ON && !got) { confAutoLoaded = false; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { confAuto.mins = [0, 60, 1440].includes(o.mins) ? o.mins : 0; confAuto.last = o.last || 0; } } } catch {} }
 function confAutoSave() { try { storeSet('cfg:confessauto', JSON.stringify(confAuto)); } catch {} }
 function confWipe() { confList = []; try { confPersist(); } catch {} }
 setInterval(async () => { try { await confAutoLoad(); if (confAuto.mins > 0) { await confLoad(); if (!confAuto.last) { confAuto.last = Date.now(); confAutoSave(); return; } if (Date.now() - confAuto.last >= confAuto.mins * 60000) { confWipe(); confAuto.last = Date.now(); confAutoSave(); } } } catch {} }, 60000);
 const CHAT_BANS = new Set();
 let chatBansLoaded = false;
-async function chatBansLoad() { if (chatBansLoaded) return; chatBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:chatbans']], 6000); if (got && got[0]) { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) for (const u of arr) CHAT_BANS.add(String(u).toLowerCase()); } } catch {} }
-function chatBansSave() { try { storeSet('cfg:chatbans', JSON.stringify([...CHAT_BANS])); } catch {} }
+async function chatBansLoad() { if (chatBansLoaded) return; chatBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:chatbans']], 6000); if (STORE_ON && !got) { chatBansLoaded = false; return; } if (got && got[0]) { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) for (const u of arr) CHAT_BANS.add(String(u).toLowerCase()); } } catch {} }
+function chatBansSave() { if (!chatBansLoaded && STORE_ON) return; try { storeSet('cfg:chatbans', JSON.stringify([...CHAT_BANS])); } catch {} }
 function chatBanned(name) { return !!name && (CHAT_BANS.has(String(name).toLowerCase()) || tempBanLeft(name) > 0); }
 const IP_BANS = new Set();
 let ipBansLoaded = false;
 const LAST_IP = new Map();
-async function ipBansLoad() { if (ipBansLoaded) return; ipBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:ipbans']], 6000); if (got && got[0]) { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) for (const ip of arr) IP_BANS.add(String(ip)); } } catch {} }
-function ipBansSave() { try { storeSet('cfg:ipbans', JSON.stringify([...IP_BANS])); } catch {} }
+async function ipBansLoad() { if (ipBansLoaded) return; ipBansLoaded = true; try { const got = await storeCmd([['GET', 'cfg:ipbans']], 6000); if (STORE_ON && !got) { ipBansLoaded = false; return; } if (got && got[0]) { const arr = JSON.parse(got[0]); if (Array.isArray(arr)) for (const ip of arr) IP_BANS.add(String(ip)); } } catch {} }
+function ipBansSave() { if (!ipBansLoaded && STORE_ON) return; try { storeSet('cfg:ipbans', JSON.stringify([...IP_BANS])); } catch {} }
 function staleVdGate(req, res, u) {
   // v387: a gx_eng=vd cookie written before the v387 reset is STALE state,
   // not a choice - player pages carry no reset of their own, so a deep
@@ -7967,13 +7991,19 @@ function staleVdGate(req, res, u) {
     return true;
   } catch { return false; }
 }
-function clientIp(req) { const h = req.headers || {}; const cf = h['cf-connecting-ip']; if (cf) return String(cf).trim(); const xff = h['x-forwarded-for']; if (xff) return String(xff).split(',')[0].trim(); return String((req.socket && req.socket.remoteAddress) || ''); }
+function clientIp(req) { const h = req.headers || {}; const peer = String((req.socket && req.socket.remoteAddress) || ''); const local = peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1'; if (local) { const cf = h['cf-connecting-ip']; if (cf) return String(cf).trim(); const xff = h['x-forwarded-for']; if (xff) return String(xff).split(',')[0].trim(); } return peer; }
 function ipBanned(req) { const ip = clientIp(req); return !!ip && IP_BANS.has(ip); }
+const GX_RATE = new Map();
+function gxRate(key, limit, windowMs) { const now = Date.now(); let a = GX_RATE.get(key); if (!a) { a = []; GX_RATE.set(key, a); if (GX_RATE.size > 5000) GX_RATE.delete(GX_RATE.keys().next().value); } while (a.length && now - a[0] > windowMs) a.shift(); if (a.length >= limit) return false; a.push(now); return true; }
+function originOk(req) { const o = req.headers.origin; if (!o) return true; try { const oh = new URL(o).host.toLowerCase(); const hh = String(req.headers.host || '').toLowerCase(); return oh === hh; } catch { return false; } }
 function noteUserIp(req) { try { const u = voterUser(req); if (u) { const ip = clientIp(req); if (ip) LAST_IP.set(String(u).toLowerCase(), ip); } } catch {} }
 
 function adminKillSessions(lower) { let n = 0; for (const [tok, s] of [...SESSIONS]) { if (s && String(s.name || '').toLowerCase() === lower) { SESSIONS.delete(tok); try { storeDel('sess:' + tok); } catch {} n++; } } return n; }
 const CHAT_MUTES = new Map();
-function chatMuteLeft(name) { const k = String(name || '').toLowerCase(); if (!k) return 0; const exp = CHAT_MUTES.get(k); if (!exp) return 0; const left = exp - Date.now(); if (left <= 0) { CHAT_MUTES.delete(k); return 0; } return left; }
+let mutesLoaded = false, mutesLoading = null;
+function mutesLoad() { if (mutesLoaded) return Promise.resolve(); if (mutesLoading) return mutesLoading; mutesLoading = (async () => { try { const got = await storeCmd([['GET', 'cfg:mutes']], 6000); if (STORE_ON && !got) { mutesLoading = null; return; } if (got && got[0]) { const a = JSON.parse(got[0]); if (Array.isArray(a)) for (const r of a) if (r && r.u && r.exp > Date.now() && !CHAT_MUTES.has(String(r.u).toLowerCase())) CHAT_MUTES.set(String(r.u).toLowerCase(), r.exp); } mutesLoaded = true; } catch { mutesLoading = null; } })(); return mutesLoading; }
+function mutesSave() { if (!mutesLoaded && STORE_ON) { mutesLoad().then(() => mutesSave()); return; } try { const a = []; for (const [u, exp] of CHAT_MUTES) if (exp > Date.now()) a.push({ u, exp }); storeSet('cfg:mutes', JSON.stringify(a)); } catch {} }
+function chatMuteLeft(name) { mutesLoad(); const k = String(name || '').toLowerCase(); if (!k) return 0; const exp = CHAT_MUTES.get(k); if (!exp) return 0; const left = exp - Date.now(); if (left <= 0) { CHAT_MUTES.delete(k); return 0; } return left; }
 function chatDelMsg(roomName, id) { const room = chatRoomOf(roomName); const sid = String(id || '').slice(0, 24); const ix = room.msgs.findIndex(m => m.id === sid); if (ix < 0) return false; room.msgs.splice(ix, 1); persistChatRoom(roomName); chatBroadcast(room, { type: 'del', id: sid }); return true; }
 function chatClearRoom(roomName) { const room = chatRoomOf(roomName); room.msgs = []; persistChatRoom(roomName); chatBroadcast(room, { type: 'clear' }); }
 function chatKickUser(lower) { let n = 0; for (const room of CHAT_ROOMS.values()) { for (const [sk, p] of room.peers) { if (p && String(p.name || '').toLowerCase() === lower) { try { sk.write(wsEncode(JSON.stringify({ type: 'sys', text: 'u got kicked by admin' }))); } catch {} try { sk.end(); } catch {} n++; } } } return n; }
@@ -9808,7 +9838,7 @@ ${SIDEBAR_HTML}
 <script>
 var qs = new URLSearchParams(location.search);
 var tt = qs.get('tt') || '', ttl = qs.get('t') || 'watch', kind = qs.get('kind') === 'series' ? 'series' : 'movie', yr = qs.get('y') || ''; var sInit = parseInt(qs.get('s') || '', 10), eInit = parseInt(qs.get('e') || '', 10); if (sInit >= 1) { var wS0 = document.getElementById('wS'); if (wS0) wS0.value = sInit; } if (eInit >= 1) { var wE0 = document.getElementById('wE'); if (wE0) wE0.value = eInit; }
-var srcMode = 0, route = 'tunnel'; // v242: direct is the default — it is the one route proven to PLAY on his phone (VD 404s in-player, tunnel spins on tuning in). the others stay as chips
+var srcMode = 0, route = 'direct'; // v242: direct is the default — it is the one route proven to PLAY on his phone (VD 404s in-player, tunnel spins on tuning in). the others stay as chips
 var LIB = ${JSON.stringify(LIB_MOVIES.map(function(m){ return { t: m.t, y: m.y, run: m.run, mb: m.mb, b: m.b, f: m.f, note: m.note || '', p: proxied('https://archive.org/services/img/' + m.id) }; }))};
 var libIx = qs.get('lib');
 var libM = (libIx !== null && LIB[+libIx]) ? LIB[+libIx] : null;
@@ -13408,7 +13438,7 @@ async function handleProxyInner(req, res, targetUrlStr, gameMode) {
     return res.end();
   }
   // memory cache (Node deploys): static assets only, GET without Range
-  const cacheableReq = req.method === 'GET' && !req.headers['range'] && isStaticAsset(target, '');
+  const cacheableReq = req.method === 'GET' && !req.headers['range'] && !req.headers['authorization'] && !upstreamCookies && isStaticAsset(target, '');
   if (cacheableReq) {
     const hit = MEM_CACHE.get(target.toString());
     if (hit && Date.now() - hit.time < 3600e3) {
@@ -13494,8 +13524,9 @@ async function handleProxyInner(req, res, targetUrlStr, gameMode) {
   if (status >= 300 && status < 400 && upstream.headers.get('location')) {
     let loc = null;
     try { loc = new URL(upstream.headers.get('location'), target).toString(); } catch { loc = null; }
-    outHeaders['location'] = loc ? (gameMode ? gproxied(loc) : proxied(loc)) : cleanHdrVal(upstream.headers.get('location'));
-    res.writeHead(302, cleanHdrs(outHeaders));
+    if (!loc) { res.writeHead(502, { 'content-type': 'text/plain' }); return res.end('bad redirect'); }
+    outHeaders['location'] = gameMode ? gproxied(loc) : proxied(loc);
+    res.writeHead([301, 302, 303, 307, 308].includes(status) ? status : 302, cleanHdrs(outHeaders));
     return res.end();
   }
 
@@ -13577,7 +13608,7 @@ async function handleProxyInner(req, res, targetUrlStr, gameMode) {
     const v = upstream.headers.get(h);
     if (v) outHeaders[h] = v;
   }
-  const cacheableRes = cacheableReq && status === 200 && isStaticAsset(target, ct || '');
+  const cacheableRes = cacheableReq && status === 200 && isStaticAsset(target, ct || '') && !translatedCookies.length && !/private|no-store/i.test(cache || '');
   if (cacheableRes) {
     let buf;
     try { buf = Buffer.from(await upstream.arrayBuffer()); } catch { res.writeHead(502, { 'content-type': 'text/plain' }); return res.end('upstream cut off'); }
@@ -14882,12 +14913,12 @@ function ytAudioJob(vidId) {
   const wake = () => { const w = job.waiters.splice(0); w.forEach(f => f()); };
   job.waitFor = (n) => new Promise(res => { const chk = () => { if (job.done || job.err || job.have >= n) res(); else job.waiters.push(chk); }; chk(); });
   (async () => {
-    let ah = await ytResolveMuxed(vidId);
-    if (!ah) ah = await ytResolveAudio(vidId);
+    let ah = await ytResolveAudio(vidId);
+    if (!ah) ah = await ytResolveMuxed(vidId);
     if (!ah) { job.err = true; job.done = true; wake(); itJobCache.delete(vidId); return; }
     job.title = ah.title || '';
     try {
-      for (let guard = 0; guard < 80; guard++) {
+      for (let guard = 0; guard < 400 && job.have < 200 * 1024 * 1024; guard++) {
         // v429: first chunk is small (64KB) so waitFor(1) wakes and
         // the browser gets audio almost immediately; the rest of the
         // song streams in behind it in 512KB chunks. no full-cache
@@ -14895,7 +14926,7 @@ function ytAudioJob(vidId) {
         const CH = job.have === 0 ? 65536 : 524288;
         let b = null, st = 0;
         for (let att = 0; att < 3 && !b; att++) {
-          if (att > 0) { itMuxCache.delete(vidId); itAudioCache.delete(vidId); const nah = (await ytResolveMuxed(vidId)) || (await ytResolveAudio(vidId)); if (nah) ah = nah; }
+          if (att > 0 && job.have === 0) { itMuxCache.delete(vidId); itAudioCache.delete(vidId); const nah = (await ytResolveAudio(vidId)) || (await ytResolveMuxed(vidId)); if (nah) ah = nah; }
           try {
             const r = await fetch(ah.url, { headers: { 'user-agent': ah.ua, range: 'bytes=' + job.have + '-' + (job.have + CH - 1) }, signal: AbortSignal.timeout(30000) });
             if (r.status === 206 || r.status === 200) {
@@ -14907,6 +14938,8 @@ function ytAudioJob(vidId) {
           } catch (e) {}
         }
         if (!b || !b.length) { if (!job.have) job.err = true; break; }
+        if (st === 200 && job.have > 0) b = b.subarray(job.have);
+        if (!b.length) break;
         job.parts.push(b); job.have += b.length; wake();
         if (st === 200) break;
         if (job.total && job.have >= job.total) break;
@@ -14914,9 +14947,10 @@ function ytAudioJob(vidId) {
       }
     } catch (e) { if (!job.have) job.err = true; }
     job.done = true; wake();
-    if (!job.err && job.have) {
+    if (!job.err && job.have && (!job.total || job.have >= job.total)) {
       const buf = Buffer.concat(job.parts);
       const hit = { buf, title: ah.title, at: Date.now() };
+      const prevHit = itBufCache.get(vidId); if (prevHit) itBufBytes -= prevHit.buf.length;
       itBufCache.set(vidId, hit);
       itBufBytes += buf.length;
       while (itBufBytes > 96 * 1024 * 1024 && itBufCache.size > 1) { const k = itBufCache.keys().next().value; itBufBytes -= itBufCache.get(k).buf.length; itBufCache.delete(k); }
@@ -14981,14 +15015,15 @@ async function ytPumpTo(url, ua, out, alive) {
 // once, on first need, into bin/ next to server.js (static essentials
 // build); anywhere it already exists in PATH it is used as-is. any
 // failure just disables the lane — the file lane still works.
-let _ffBin = undefined, _ffGetting = null;
+let _ffBin = undefined, _ffGetting = null, _ffFailAt = 0;
 async function ffmpegBin() {
-  if (_ffBin !== undefined) return _ffBin;
+  if (_ffBin) return _ffBin;
+  if (_ffBin === null && Date.now() - (_ffFailAt || 0) < 300000) return null;
   const { spawn } = require('child_process');
   const fs = require('fs');
   const path = require('path');
   const local = path.join(__dirname, 'bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
-  const test = (bin) => new Promise(res => { try { const p = spawn(bin, ['-version'], { stdio: 'ignore' }); p.on('error', () => res(false)); p.on('close', c => res(c === 0)); } catch { res(false); } });
+  const test = (bin) => new Promise(res => { try { const p = spawn(bin, ['-version'], { stdio: 'ignore' }); const to = setTimeout(() => { try { p.kill('SIGKILL'); } catch {} res(false); }, 5000); p.on('error', () => { clearTimeout(to); res(false); }); p.on('close', c => { clearTimeout(to); res(c === 0); }); } catch { res(false); } });
   if (fs.existsSync(local) && await test(local)) { _ffBin = local; return _ffBin; }
   if (await test('ffmpeg')) { _ffBin = 'ffmpeg'; return _ffBin; }
   if (process.platform === 'win32') {
@@ -15011,7 +15046,7 @@ async function ffmpegBin() {
       })();
     }
   }
-  _ffBin = null;
+  _ffBin = null; _ffFailAt = Date.now();
   return null;
 }
 
@@ -16423,8 +16458,9 @@ function geminiLaneKeys(env, lane, pUser) {
   return pool.slice(start).concat(pool.slice(0, start));
 }
 const GEMINI_SAFETY_OFF = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(category => ({ category, threshold: 'BLOCK_NONE' }));
-async function geminiNativeAttempt(model, key, messages, maxTokens, ms) {
+async function geminiNativeAttempt(model, key, messages, maxTokens, ms, extSignal) {
   const ctl = new AbortController();
+  if (extSignal) { if (extSignal.aborted) ctl.abort(); else extSignal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   const to = setTimeout(() => ctl.abort(), ms || 10000);
   try {
     const sysParts = [];
@@ -16446,8 +16482,9 @@ async function geminiNativeAttempt(model, key, messages, maxTokens, ms) {
     return parts.map(p => p.text || '').join('').trim();
   } finally { clearTimeout(to); }
 }
-async function geminiAttempt(model, key, messages, maxTokens, ms, needComplete) {
+async function geminiAttempt(model, key, messages, maxTokens, ms, needComplete, extSignal) {
   const ctl = new AbortController();
+  if (extSignal) { if (extSignal.aborted) ctl.abort(); else extSignal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   const to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
@@ -16464,7 +16501,7 @@ async function geminiAttempt(model, key, messages, maxTokens, ms, needComplete) 
       // v364 rescue: an empty reply here is usually the model filter
       // bouncing the answer, not a dead key — retry once on the native
       // endpoint with the safety dials off before giving up on this model
-      try { out = await geminiNativeAttempt(model, key, messages, maxTokens, ms); } catch { out = ''; }
+      try { out = await geminiNativeAttempt(model, key, messages, maxTokens, ms, ctl.signal); } catch { out = ''; }
     }
     if (!out) throw new Error('empty');
     // a win cut off mid-sentence is not a win: when the caller needs
@@ -16529,7 +16566,8 @@ async function askGemini(env, messages, maxTokens, lane, needComplete, pUser) {
   const order = geminiWinner ? [geminiWinner].concat(GEMINI_MODELS.filter(mo => mo !== geminiWinner)) : GEMINI_MODELS.slice();
   const racers = order.slice(0, 3).map((model, i) => ({ model, kIdx: (cur + i) % keys.length }));
   try {
-    const win = await Promise.any(racers.map(r => geminiAttempt(r.model, keys[r.kIdx], messages, maxTokens, 12000, needComplete).then(out => ({ out, model: r.model, kIdx: r.kIdx }))));
+    const ctls = racers.map(() => new AbortController());
+    const win = await Promise.any(racers.map((r, i) => geminiAttempt(r.model, keys[r.kIdx], messages, maxTokens, 12000, needComplete, ctls[i].signal).then(out => ({ out, model: r.model, kIdx: r.kIdx })))).finally(() => ctls.forEach(c => { try { c.abort(); } catch {} }));
     geminiWinner = win.model;
     return win.out;
   } catch { /* whole race failed - borrow, then sweep */ }
@@ -16831,7 +16869,7 @@ function $(i){return document.getElementById(i)}
 function jget(u){return fetch(u,{headers:{'accept':'application/json'}}).then(function(r){return r.json()})}
 function jpost(u,b){return fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()})}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function fmtN(n){n=+n||0;if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return ''+n}
+function fmtN(n){n=+n||0;if(n>=1e6)return (n/1e6).toFixed(1).replace(/\\.0$/,'')+'M';if(n>=1e3)return (n/1e3).toFixed(1).replace(/\\.0$/,'')+'K';return ''+n}
 function fmtD(s){s=Math.max(0,Math.round(+s||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
 function fmtT(ts){var d=Date.now()-ts;if(d<6e4)return 'just now';if(d<36e5)return Math.floor(d/6e4)+'m ago';if(d<864e5)return Math.floor(d/36e5)+'h ago';if(d<6048e5)return Math.floor(d/864e5)+'d ago';return new Date(ts).toLocaleDateString()}
 function tsHtml(x){return String(x==null?'':x).replace(/(^|[^0-9:])([0-9]{1,2}:)?([0-9]{1,2}):([0-5][0-9])(?![0-9:])/g,function(m,pre,h,mn,sc){var sec=(h?parseInt(h,10)*3600:0)+parseInt(mn,10)*60+parseInt(sc,10);return pre+'<span class="tsl" data-ts="'+sec+'" role="button" tabindex="0">'+(h||'')+mn+':'+sc+'</span>'})}
@@ -17096,6 +17134,7 @@ function partyShape(r, me) {
 function partyJson(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(obj)); }
 async function partyApi(req, res, u) {
   if (!u.pathname.startsWith('/api/party/')) return false;
+  if (req.method !== 'POST' && !['/api/party/state', '/api/party/list', '/api/party/ytsearch'].includes(u.pathname)) { partyJson(res, 405, { ok: false, err: 'post only' }); return true; }
   const me = voterUser(req);
   if (!me) { partyJson(res, 401, { ok: false, err: 'log in first' }); return true; }
   let b = {};
@@ -17811,12 +17850,12 @@ const VIDREPORTS = [];
 const VIDBANS = new Set();
 let vidDataLoaded = false;
 let vidReportSeq = 1;
-async function vidDataLoad() { if (vidDataLoaded) return; vidDataLoaded = true; try { const got = await storeCmd([['GET', 'cfg:vid']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.reports)) { VIDREPORTS.length = 0; for (const r of o.reports) VIDREPORTS.push(r); } if (o && Array.isArray(o.bans)) for (const x of o.bans) VIDBANS.add(String(x).toLowerCase()); } } catch { } }
+async function vidDataLoad() { if (vidDataLoaded) return; vidDataLoaded = true; try { const got = await storeCmd([['GET', 'cfg:vid']], 6000); if (STORE_ON && !got) { vidDataLoaded = false; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.reports)) { VIDREPORTS.length = 0; for (const r of o.reports) VIDREPORTS.push(r); } if (o && Array.isArray(o.bans)) for (const x of o.bans) VIDBANS.add(String(x).toLowerCase()); } } catch { } }
 function vidDataSave() { try { storeSet('cfg:vid', JSON.stringify({ reports: VIDREPORTS.slice(-60), bans: [...VIDBANS] })); } catch { } }
 const DMREPORTS = [];
 let dmRepLoaded = false;
 let dmRepSeq = 1;
-async function dmRepLoad() { if (dmRepLoaded) return; dmRepLoaded = true; try { const got = await storeCmd([['GET', 'cfg:dmrep']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.reports)) { DMREPORTS.length = 0; for (const r of o.reports) DMREPORTS.push(r); } } } catch (e) {} }
+async function dmRepLoad() { if (dmRepLoaded) return; dmRepLoaded = true; try { const got = await storeCmd([['GET', 'cfg:dmrep']], 6000); if (STORE_ON && !got) { dmRepLoaded = false; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.reports)) { DMREPORTS.length = 0; for (const r of o.reports) DMREPORTS.push(r); } } } catch (e) {} }
 function dmRepSave() { try { storeSet('cfg:dmrep', JSON.stringify({ reports: DMREPORTS.slice(-40) })); } catch (e) {} }
 const WHEEL_TABLE = [
   { kind: 'coins', amt: 5, w: 70 },
@@ -17846,8 +17885,9 @@ async function wheelApi(req, res, u) {
     const k2 = me2.toLowerCase();
     const pd = WHEEL_PENDING.get(k2);
     if (!pd || pd.exp <= Date.now()) { jres(res, 200, { ok: false, err: 'no win waiting to double' }); return true; }
-    WHEEL_PENDING.delete(k2);
     await coinsLoad();
+    if ((COINS.bal[k2] || 0) < pd.amt) { jres(res, 200, { ok: false, err: 'u need the full ' + pd.amt + ' in ur balance to double it' }); return true; }
+    WHEEL_PENDING.delete(k2);
     if (Math.random() < 0.5) { COINS.bal[k2] = (COINS.bal[k2] || 0) + pd.amt; coinsSave(); jres(res, 200, { ok: true, win: true, amt: pd.amt, bal: COINS.bal[k2] }); }
     else { COINS.bal[k2] = Math.max(0, (COINS.bal[k2] || 0) - pd.amt); coinsSave(); jres(res, 200, { ok: true, win: false, amt: pd.amt, bal: COINS.bal[k2] }); }
     return true;
@@ -17986,7 +18026,7 @@ async function adventApi(req, res, u) {
   const p = chiParts();
   const prizes = {}; for (let d = 1; d <= 25; d++) prizes[d] = adventPrize(d);
   if (req.method === 'GET') {
-    jres(res, 200, { ok: true, month: p.m, day: p.d, opened: COINS.adv[k] || {}, prizes });
+    const opened = {}; const advMine = COINS.adv[k] || {}; for (let d = 1; d <= 25; d++) { const v = advMine[p.y + '-' + d] || (p.y === 2026 ? advMine[d] : 0); if (v) opened[d] = v; } jres(res, 200, { ok: true, month: p.m, day: p.d, opened, prizes });
     return true;
   }
   if (req.method === 'POST') {
@@ -17995,13 +18035,13 @@ async function adventApi(req, res, u) {
     if (p.m !== 12) { jres(res, 200, { ok: false, err: 'advent starts dec 1' }); return true; }
     if (!(day >= 1 && day <= 25) || day > p.d) { jres(res, 200, { ok: false, err: 'that door is still locked' }); return true; }
     const mine = COINS.adv[k] || (COINS.adv[k] = {});
-    if (mine[day]) { jres(res, 200, { ok: false, err: 'already opened that one' }); return true; }
+    if (mine[p.y + '-' + day] || (p.y === 2026 && mine[day])) { jres(res, 200, { ok: false, err: 'already opened that one' }); return true; }
     const amt = adventPrize(day);
-    mine[day] = amt;
+    mine[p.y + '-' + day] = amt;
     const bal = await coinsAward(k, amt);
     coinsSave();
     try { feedPush('advent', k, 'opened advent door ' + day + ' for ' + amt + ' coins'); } catch (e) {}
-    jres(res, 200, { ok: true, day, amt, bal, opened: mine });
+    const opened2 = {}; for (let d = 1; d <= 25; d++) { const v = mine[p.y + '-' + d] || (p.y === 2026 ? mine[d] : 0); if (v) opened2[d] = v; } jres(res, 200, { ok: true, day, amt, bal, opened: opened2 });
     return true;
   }
   return false;
@@ -18237,6 +18277,7 @@ function vidStatePair(me, st) {
 }
 async function vidApi(req, res, u) {
   if (!u.pathname.startsWith('/api/vid/')) return false;
+  if (req.method !== 'POST' && !['/api/vid/state', '/api/vid/reports'].includes(u.pathname)) { partyJson(res, 405, { ok: false, err: 'post only' }); return true; }
   const me = voterUser(req);
   if (!me) { partyJson(res, 401, { ok: false, err: 'log in first' }); return true; }
   await vidDataLoad();
@@ -18250,7 +18291,7 @@ async function vidApi(req, res, u) {
   }
   if (u.pathname === '/api/vid/state') { partyJson(res, 200, vidState(me)); return true; }
   if (u.pathname === '/api/vid/queue') {
-    if (VIDBANS.has(me)) { partyJson(res, 403, { ok: false, err: 'u are banned from 6ixvid', banned: true }); return true; }
+    if (VIDBANS.has(me.toLowerCase())) { partyJson(res, 403, { ok: false, err: 'u are banned from 6ixvid', banned: true }); return true; }
     const st = VIDOF.get(me);
     if (st && st.mode === 'pair') { partyJson(res, 200, vidState(me)); return true; }
     const ex = VIDQ.find((q) => q.u === me);
@@ -18268,7 +18309,7 @@ async function vidApi(req, res, u) {
     return true;
   }
   if (u.pathname === '/api/vid/next') {
-    if (VIDBANS.has(me)) { partyJson(res, 403, { ok: false, err: 'u are banned from 6ixvid', banned: true }); return true; }
+    if (VIDBANS.has(me.toLowerCase())) { partyJson(res, 403, { ok: false, err: 'u are banned from 6ixvid', banned: true }); return true; }
     const p = myPair();
     if (p) vidDissolve(p, null, 'stranger skipped');
     if (!VIDQ.find((q) => q.u === me)) { VIDQ.push({ u: me, at: Date.now() }); VIDOF.set(me, { mode: 'queue' }); }
@@ -18635,15 +18676,15 @@ const SCORE_GAMES = { stack: { t: 'Stack', max: 100000, low: 0 }, breakout: { t:
 const SCORE_ORDER = ['stack', 'breakout', 'flappy', 'mines', 'g2048', 'hextris'];
 const SCORES = { g: {}, d: {}, ready: false };
 let scoresDirty = false;
-async function scoresLoad() { if (SCORES.ready) return; SCORES.ready = true; try { const got = await storeCmd([['GET', 'cfg:scores']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { if (o.g) SCORES.g = o.g; if (o.d) SCORES.d = o.d; } } } catch (e) {} }
-function scoresSave() { if (scoresDirty) return; scoresDirty = true; setTimeout(() => { scoresDirty = false; try { storeSet('cfg:scores', JSON.stringify({ g: SCORES.g, d: SCORES.d })); } catch (e) {} }, 800); }
+async function scoresLoad() { if (SCORES.ready) return; if (SCORES._p) return SCORES._p; SCORES._p = (async () => { try { const got = await storeCmd([['GET', 'cfg:scores']], 6000); if (STORE_ON && !got) { SCORES._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { if (o.g) for (const k of Object.keys(o.g)) if (!(k in SCORES.g)) SCORES.g[k] = o.g[k]; if (o.d) for (const k of Object.keys(o.d)) if (!(k in SCORES.d)) SCORES.d[k] = o.d[k]; } } SCORES.ready = true; } catch (e) { SCORES._p = null; } })(); return SCORES._p; }
+function scoresSave() { if (!SCORES.ready && STORE_ON) return; if (scoresDirty) return; scoresDirty = true; setTimeout(() => { scoresDirty = false; try { storeSet('cfg:scores', JSON.stringify({ g: SCORES.g, d: SCORES.d })); } catch (e) {} }, 800); }
 function scoreDay() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
 function dailyGameKey() { const day = scoreDay(); let h = 0; for (let i = 0; i < day.length; i++) h = (h * 31 + day.charCodeAt(i)) >>> 0; return SCORE_ORDER[h % SCORE_ORDER.length]; }
 function scoreBoard(map, low) { return Object.keys(map || {}).map((u) => ({ u, s: map[u].s, at: map[u].at })).sort((a, b) => low ? a.s - b.s : b.s - a.s).slice(0, 20); }
 const FEED = { items: [], ready: false };
 let feedDirty = false;
-async function feedLoad() { if (FEED.ready) return; FEED.ready = true; try { const got = await storeCmd([['GET', 'cfg:feed']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.items)) FEED.items = o.items.slice(0, 200); } } catch (e) {} }
-function feedSave() { if (feedDirty) return; feedDirty = true; setTimeout(() => { feedDirty = false; try { storeSet('cfg:feed', JSON.stringify({ items: FEED.items.slice(0, 200) })); } catch (e) {} }, 800); }
+async function feedLoad() { if (FEED.ready) return; if (FEED._p) return FEED._p; FEED._p = (async () => { try { const got = await storeCmd([['GET', 'cfg:feed']], 6000); if (STORE_ON && !got) { FEED._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o && Array.isArray(o.items) && !FEED.items.length) FEED.items = o.items.slice(0, 200); } FEED.ready = true; } catch (e) { FEED._p = null; } })(); return FEED._p; }
+function feedSave() { if (!FEED.ready && STORE_ON) return; if (feedDirty) return; feedDirty = true; setTimeout(() => { feedDirty = false; try { storeSet('cfg:feed', JSON.stringify({ items: FEED.items.slice(0, 200) })); } catch (e) {} }, 800); }
 function feedPush(kind, user, text) { FEED.items.unshift({ k: kind, u: user || '', x: String(text || '').slice(0, 140), at: Date.now() }); if (FEED.items.length > 200) FEED.items.length = 200; feedSave(); }
 async function scoresApi(req, res, u) {
   if (u.pathname !== '/api/scores' && u.pathname !== '/api/daily' && u.pathname !== '/api/feed') return false;
@@ -18741,8 +18782,8 @@ const BADGES = [
 ];
 const BADATA = { u: {}, ready: false };
 let baDirty = false;
-async function badgesLoad() { if (BADATA.ready) return; BADATA.ready = true; try { const got = await storeCmd([['GET', 'cfg:badges']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && o.u) BADATA.u = o.u; } } catch (e) {} }
-function badgesSave() { if (baDirty) return; baDirty = true; setTimeout(() => { baDirty = false; try { storeSet('cfg:badges', JSON.stringify({ u: BADATA.u })); } catch (e) {} }, 800); }
+async function badgesLoad() { if (BADATA.ready) return; if (BADATA._p) return BADATA._p; BADATA._p = (async () => { try { const got = await storeCmd([['GET', 'cfg:badges']], 6000); if (STORE_ON && !got) { BADATA._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o && o.u) for (const k of Object.keys(o.u)) if (!(k in BADATA.u)) BADATA.u[k] = o.u[k]; } BADATA.ready = true; } catch (e) { BADATA._p = null; } })(); return BADATA._p; }
+function badgesSave() { if (!BADATA.ready && STORE_ON) return; if (baDirty) return; baDirty = true; setTimeout(() => { baDirty = false; try { storeSet('cfg:badges', JSON.stringify({ u: BADATA.u })); } catch (e) {} }, 800); }
 function baRec(user) { if (!BADATA.u[user]) BADATA.u[user] = { got: {}, cnt: {}, games: {} }; return BADATA.u[user]; }
 function evalBadges(user, ev) {
   const r = baRec(user);
@@ -18776,14 +18817,15 @@ async function bumpStat(user, key, ev) {
 async function badgeCheck(user) { try { if (!user) return; await badgesLoad(); evalBadges(String(user).toLowerCase(), null); } catch (e) {} }
 const COINS = { bal: {}, fx: {}, own: {}, claim: {}, adv: {}, bub: {}, frame: {}, ownBub: {}, ownFrame: {}, pp: {}, ready: false };
 let coinsDirty = false;
-async function coinsLoad() { if (COINS.ready) return; COINS.ready = true; try { const got = await storeCmd([['GET', 'cfg:coins']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { if (o.bal) COINS.bal = o.bal; if (o.fx) COINS.fx = o.fx; if (o.own) COINS.own = o.own; if (o.claim) COINS.claim = o.claim; if (o.adv) COINS.adv = o.adv; if (o.bub) COINS.bub = o.bub; if (o.frame) COINS.frame = o.frame; if (o.ownBub) COINS.ownBub = o.ownBub; if (o.ownFrame) COINS.ownFrame = o.ownFrame; if (o.pp) COINS.pp = o.pp; } } } catch (e) {} }
-function coinsSave() { if (coinsDirty) return; coinsDirty = true; setTimeout(() => { coinsDirty = false; try { storeSet('cfg:coins', JSON.stringify({ bal: COINS.bal, fx: COINS.fx, own: COINS.own, claim: COINS.claim, adv: COINS.adv, bub: COINS.bub, frame: COINS.frame, ownBub: COINS.ownBub, ownFrame: COINS.ownFrame, pp: COINS.pp })); } catch (e) {} }, 800); }
+async function coinsLoad() { if (COINS.ready) return; if (COINS._p) return COINS._p; COINS._p = (async () => { try { const got = await storeCmd([['GET', 'cfg:coins']], 6000); if (STORE_ON && !got) { COINS._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { for (const f of ['bal','fx','own','claim','adv','bub','frame','ownBub','ownFrame','pp']) { if (o[f] && typeof o[f] === 'object') for (const k of Object.keys(o[f])) if (!(k in COINS[f])) COINS[f][k] = o[f][k]; } } } COINS.ready = true; } catch (e) { COINS._p = null; } })(); return COINS._p; }
+function coinsSave() { if (!COINS.ready && STORE_ON) return; if (coinsDirty) return; coinsDirty = true; setTimeout(() => { coinsDirty = false; try { storeSet('cfg:coins', JSON.stringify({ bal: COINS.bal, fx: COINS.fx, own: COINS.own, claim: COINS.claim, adv: COINS.adv, bub: COINS.bub, frame: COINS.frame, ownBub: COINS.ownBub, ownFrame: COINS.ownFrame, pp: COINS.pp })); } catch (e) {} }, 800); }
 async function coinsAward(user, n) {
   try {
     if (!user) return 0;
     user = String(user).toLowerCase();
+    if (!Number.isFinite(n)) return COINS.bal[user] || 0;
     await coinsLoad();
-    COINS.bal[user] = (COINS.bal[user] || 0) + n;
+    COINS.bal[user] = (Number.isFinite(COINS.bal[user]) ? COINS.bal[user] : 0) + n;
     coinsSave();
     badgeCheck(user);
     return COINS.bal[user];
@@ -18794,17 +18836,18 @@ async function coinsAward(user, n) {
 const CENTS = { bal: {}, inv: {}, wear: {}, hue: {}, cos: {}, ready: false };
 const WDATA = { ready: false, data: {} };
 let wdataDirty = false;
-async function wdataLoad() { if (WDATA.ready) return; WDATA.ready = true; WDATA.loading = true; try { const got = await storeCmd([['GET', 'cfg:wdata']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if (!(k in WDATA.data)) WDATA.data[k] = o[k]; else if (o[k] && WDATA.data[k] && typeof o[k] === 'object' && typeof WDATA.data[k] === 'object' && !Array.isArray(o[k]) && !Array.isArray(WDATA.data[k])) { for (const u of Object.keys(o[k])) if (!(u in WDATA.data[k])) WDATA.data[k][u] = o[k][u]; } } } } } catch (e) {} WDATA.loading = false; }
-function wdataSave() { if (wdataDirty) return; wdataDirty = true; setTimeout(() => { wdataDirty = false; if (WDATA.loading) { wdataSave(); return; } try { storeSet('cfg:wdata', JSON.stringify(WDATA.data)); } catch (e) {} }, 800); }
+async function wdataLoad() { if (WDATA.ready) return; if (WDATA._p) return WDATA._p; WDATA._p = (async () => { WDATA.loading = true; try { const got = await storeCmd([['GET', 'cfg:wdata']], 6000); if (STORE_ON && !got) { WDATA.loading = false; WDATA._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if (!(k in WDATA.data)) WDATA.data[k] = o[k]; else if (o[k] && WDATA.data[k] && typeof o[k] === 'object' && typeof WDATA.data[k] === 'object' && !Array.isArray(o[k]) && !Array.isArray(WDATA.data[k])) { for (const u of Object.keys(o[k])) if (!(u in WDATA.data[k])) WDATA.data[k][u] = o[k][u]; } } } } WDATA.ready = true; } catch (e) { WDATA._p = null; } WDATA.loading = false; })(); return WDATA._p; }
+function wdataSave() { if (!WDATA.ready && STORE_ON) return; if (wdataDirty) return; wdataDirty = true; setTimeout(() => { wdataDirty = false; if (WDATA.loading) { wdataSave(); return; } try { storeSet('cfg:wdata', JSON.stringify(WDATA.data)); } catch (e) {} }, 800); }
 let centsDirty = false;
-async function centsLoad() { if (CENTS.ready) return; CENTS.ready = true; CENTS.loading = true; try { const got = await storeCmd([['GET', 'cfg:cents']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { for (const f of ['bal', 'inv', 'wear', 'hue', 'cos']) { if (o[f] && typeof o[f] === 'object') { for (const u of Object.keys(o[f])) if (!(u in CENTS[f])) CENTS[f][u] = o[f][u]; } } } } } catch (e) {} CENTS.loading = false; }
-function centsSave() { if (centsDirty) return; centsDirty = true; setTimeout(() => { centsDirty = false; if (CENTS.loading) { centsSave(); return; } try { storeSet('cfg:cents', JSON.stringify({ bal: CENTS.bal, inv: CENTS.inv, wear: CENTS.wear, hue: CENTS.hue, cos: CENTS.cos })); } catch (e) {} }, 800); }
+async function centsLoad() { if (CENTS.ready) return; if (CENTS._p) return CENTS._p; CENTS._p = (async () => { CENTS.loading = true; try { const got = await storeCmd([['GET', 'cfg:cents']], 6000); if (STORE_ON && !got) { CENTS.loading = false; CENTS._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) { for (const f of ['bal', 'inv', 'wear', 'hue', 'cos']) { if (o[f] && typeof o[f] === 'object') { for (const u of Object.keys(o[f])) if (!(u in CENTS[f])) CENTS[f][u] = o[f][u]; } } } } CENTS.ready = true; } catch (e) { CENTS._p = null; } CENTS.loading = false; })(); return CENTS._p; }
+function centsSave() { if (!CENTS.ready && STORE_ON) return; if (centsDirty) return; centsDirty = true; setTimeout(() => { centsDirty = false; if (CENTS.loading) { centsSave(); return; } try { storeSet('cfg:cents', JSON.stringify({ bal: CENTS.bal, inv: CENTS.inv, wear: CENTS.wear, hue: CENTS.hue, cos: CENTS.cos })); } catch (e) {} }, 800); }
 async function centsAward(user, n) {
   try {
     if (!user) return 0;
     user = String(user).toLowerCase();
+    if (!Number.isFinite(n)) return CENTS.bal[user] || 0;
     await centsLoad();
-    CENTS.bal[user] = (CENTS.bal[user] || 0) + n;
+    CENTS.bal[user] = (Number.isFinite(CENTS.bal[user]) ? CENTS.bal[user] : 0) + n;
     centsSave();
     return CENTS.bal[user];
   } catch (e) { return 0; }
@@ -19928,8 +19971,8 @@ async function socialApi(req, res, u) {
     const SHOPS = { fx: FXSHOP, bub: BUBSHOP, frame: FRAMESHOP };
     const OWNS = { fx: COINS.own, bub: COINS.ownBub, frame: COINS.ownFrame };
     const CURS = { fx: COINS.fx, bub: COINS.bub, frame: COINS.frame };
-    const SHOP = SHOPS[kind];
-    if (!SHOP || !SHOP[id]) { jres(res, 400, { ok: false, err: 'bad item' }); return true; }
+    const SHOP = Object.hasOwn(SHOPS, kind) ? SHOPS[kind] : null;
+    if (!SHOP || !Object.hasOwn(SHOP, id) || !Number.isFinite(SHOP[id].p)) { jres(res, 400, { ok: false, err: 'bad item' }); return true; }
     await coinsLoad();
     const k = me.toLowerCase();
     if (id === 'none') { CURS[kind][k] = ''; coinsSave(); jres(res, 200, { ok: true, bal: COINS.bal[k] || 0, kind, cur: '', own: OWNS[kind][k] || [] }); return true; }
@@ -20063,9 +20106,9 @@ function world3dMod() {
       getFx: (u) => { try { coinsLoad(); const f = COINS.fx[String(u).toLowerCase()]; return (f && FXSHOP[f]) ? f : ''; } catch (e) { return ''; } },
       getCents: (u) => { try { centsLoad(); return CENTS.bal[String(u).toLowerCase()] || 0; } catch (e) { return 0; } },
       getHue: (u) => { try { centsLoad(); const h = CENTS.hue[String(u).toLowerCase()]; return (typeof h === 'number') ? h : null; } catch (e) { return null; } },
-      spendCents: async (u, n) => { try { const k = String(u).toLowerCase(); await centsLoad(); const bal = CENTS.bal[k] || 0; if (bal < n) return -1; CENTS.bal[k] = bal - n; centsSave(); return CENTS.bal[k]; } catch (e) { return -1; } },
+      spendCents: async (u, n) => { try { if (!Number.isFinite(n) || n < 0) return -1; const k = String(u).toLowerCase(); await centsLoad(); const bal = Number.isFinite(CENTS.bal[k]) ? CENTS.bal[k] : 0; if (bal < n) return -1; CENTS.bal[k] = bal - n; centsSave(); return CENTS.bal[k]; } catch (e) { return -1; } },
       getCos: (u) => { try { centsLoad(); return CENTS.cos[String(u).toLowerCase()] || null; } catch (e) { return null; } },
-      cosBuy: async (u, id, price) => { try { const k = String(u).toLowerCase(); await centsLoad(); const c = CENTS.cos[k] || (CENTS.cos[k] = { own: [], wear: {} }); if (!Array.isArray(c.own)) c.own = []; if (c.own.includes(id)) return { err: 'already owned' }; const bal = CENTS.bal[k] || 0; if (bal < price) return { err: 'not enough six cents' }; CENTS.bal[k] = bal - price; c.own.push(id); centsSave(); return { bal: CENTS.bal[k] }; } catch (e) { return { err: 'buy failed' }; } },
+      cosBuy: async (u, id, price) => { try { if (!Number.isFinite(price) || price < 0 || ['__proto__','constructor','prototype'].includes(String(id))) return { err: 'bad item' }; const k = String(u).toLowerCase(); await centsLoad(); const c = CENTS.cos[k] || (CENTS.cos[k] = { own: [], wear: {} }); if (!Array.isArray(c.own)) c.own = []; if (c.own.includes(id)) return { err: 'already owned' }; const bal = CENTS.bal[k] || 0; if (bal < price) return { err: 'not enough six cents' }; CENTS.bal[k] = bal - price; c.own.push(id); centsSave(); return { bal: CENTS.bal[k] }; } catch (e) { return { err: 'buy failed' }; } },
       cosWear: (u, slot, id) => { try { centsLoad(); const k = String(u).toLowerCase(); const c = CENTS.cos[k] || (CENTS.cos[k] = { own: [], wear: {} }); if (!c.wear || typeof c.wear !== 'object') c.wear = {}; if (slot === 'hue') CENTS.hue[k] = id; else c.wear[slot] = id; centsSave(); return { ok: true }; } catch (e) { return { err: 'wear failed' }; } },
       awardCents: async (u, n) => { try { await centsAward(u, n); return true; } catch (e) { return false; } },
       cosPatch: (u, patch) => { try { centsLoad(); const k = String(u).toLowerCase(); const c = CENTS.cos[k] || (CENTS.cos[k] = { own: [], wear: {} }); Object.assign(c, patch); centsSave(); return { ok: true }; } catch (e) { return { err: 'patch failed' }; } },
@@ -20312,9 +20355,10 @@ async function spToken() {
     return SPTOK.t;
   }
 }
-async function spGet(path) {
+async function spGet(path, retried) {
   const tok = await spToken();
   const r = await fetch('https://api.spotify.com/v1' + path, { headers: { 'user-agent': SP_UA, authorization: 'Bearer ' + tok }, signal: AbortSignal.timeout(15000) });
+  if (r.status === 401 && !retried) { SPTOK = { t: '', exp: 0 }; return spGet(path, true); }
   if (!r.ok) throw new Error('sp api ' + r.status);
   return r.json();
 }
@@ -20325,17 +20369,17 @@ function spNormTrack(t) {
   return { t: t.name, a: (t.artists || []).map((x) => x.name).join(', '), img: img || '', len: Math.round((t.duration_ms || 0) / 1000) };
 }
 async function spMatch(list, cap) {
-  const out = [];
-  for (const s of list) {
-    if (!s) continue;
-    try {
-      const r = await ytmSearchAll(s.t + ' ' + s.a);
-      const hit = r && r.songs && r.songs[0];
-      if (hit && hit.id) out.push({ id: hit.id, t: s.t, a: s.a, img: s.img || hit.img || '', len: s.len || hit.len || 0, plays: '' });
-    } catch (e) { /* unmatched tracks are dropped — rows must play */ }
-    if (out.length >= cap) break;
-  }
-  return out;
+  const items = (list || []).filter(Boolean).slice(0, cap + 8);
+  const results = new Array(items.length).fill(null);
+  let ix = 0;
+  await Promise.all(Array.from({ length: Math.min(4, items.length) }, async () => {
+    while (ix < items.length) { const i = ix++; const s = items[i];
+      try { const r = await ytmSearchAll(s.t + ' ' + s.a); const hit = r && r.songs && r.songs[0];
+        if (hit && hit.id) results[i] = { id: hit.id, t: s.t, a: s.a, img: s.img || hit.img || '', len: s.len || hit.len || 0, plays: '' };
+      } catch (e) { /* unmatched tracks are dropped — rows must play */ }
+    }
+  }));
+  return results.filter(Boolean).slice(0, cap);
 }
 async function spApi(req, res, u) {
   const p = u.pathname;
@@ -20368,7 +20412,7 @@ async function spApi(req, res, u) {
       const j = await spGet('/search?type=track&limit=20&q=' + encodeURIComponent(qq));
       const raw = ((j.tracks && j.tracks.items) || []).map(spNormTrack).filter(Boolean);
       const tracks = await spMatch(raw.slice(0, 14), 14);
-      SPCACHE.set(key, { at: Date.now(), v: tracks });
+      if (tracks && tracks.length) { SPCACHE.set(key, { at: Date.now(), v: tracks }); while (SPCACHE.size > 200) SPCACHE.delete(SPCACHE.keys().next().value); }
       jres(res, 200, { ok: true, tracks });
       return true;
     }
@@ -20412,8 +20456,8 @@ async function fypApi(req, res, u) {
 
 // ================= tiktok social layer: site likes + comments on tiktok vids =================
 const TKX = { l: {}, c: {}, f: {}, t: {}, ready: false };
-function tkxSave() { try { storeSet('cfg:tkx', JSON.stringify({ l: TKX.l, c: TKX.c, f: TKX.f, t: TKX.t })); } catch (e) {} }
-async function tkxLoad() { if (TKX.ready) return; TKX.ready = true; try { const got = await storeCmd([['GET', 'cfg:tkx']], 6000); if (got && got[0]) { const o = JSON.parse(got[0]); if (o && o.l) TKX.l = o.l; if (o && o.c) TKX.c = o.c; if (o && o.f) TKX.f = o.f; if (o && o.t) TKX.t = o.t; } } catch (e) {} }
+function tkxSave() { if (!TKX.ready && STORE_ON) return; try { storeSet('cfg:tkx', JSON.stringify({ l: TKX.l, c: TKX.c, f: TKX.f, t: TKX.t })); } catch (e) {} }
+async function tkxLoad() { if (TKX.ready) return; if (TKX._p) return TKX._p; TKX._p = (async () => { try { const got = await storeCmd([['GET', 'cfg:tkx']], 6000); if (STORE_ON && !got) { TKX._p = null; return; } if (got && got[0]) { const o = JSON.parse(got[0]); if (o) for (const f of ['l','c','f','t']) { if (o[f] && typeof o[f] === 'object') for (const k of Object.keys(o[f])) if (!(k in TKX[f])) TKX[f][k] = o[f][k]; } } TKX.ready = true; } catch (e) { TKX._p = null; } })(); return TKX._p; }
 function tkxFor(v, me) { const L = TKX.l[v.id] || []; return { lk: L.length, liked: !!(me && L.indexOf(me) >= 0), cc: (TKX.c[v.id] || []).length }; }
 
 let TKFEED_BUSY = null;
@@ -20722,7 +20766,7 @@ ${SIDEBAR_HTML}
 <script>
 function $(i){return document.getElementById(i)}
 function esc(s){s=String(s==null?'':s);return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
-function fmtN(n){n=+n||0;if(n>=1000000)return (n/1000000).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,'')+'k';return ''+n}
+function fmtN(n){n=+n||0;if(n>=1000000)return (n/1000000).toFixed(1).replace(/\\.0$/,'')+'M';if(n>=1000)return (n/1000).toFixed(1).replace(/\\.0$/,'')+'k';return ''+n}
 var HEART='<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 var CMT='<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
 var EYE='<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>';
@@ -21291,10 +21335,10 @@ function render() {
   '<div class=\"gx-flash\" id=\"gxFlash\"><span id=\"gxFlashIc\"></span></div>' +
   '<div class=\"gx-skip l\" id=\"gxSkL\"><span>-10s</span></div><div class=\"gx-skip r\" id=\"gxSkR\"><span>+10s</span></div>' +
   '<div class=\"gx-toast\" id=\"gxToast\"></div>' +
-  '<div class=\"gx-next\" id=\"gxNext\" hidden><div class=\"gx-ncard\"><div class=\"gx-ring\"><svg width=\"64\" height=\"64\"><circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"rgba(255,255,255,.2)\" stroke-width=\"5\"/><circle id=\"gxRingC\" cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"#8b7cff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"163.4\" stroke-dashoffset=\"0\"/></svg><b id=\"gxRingN\">5</b></div><img id=\"gxNxImg\" alt=\"\"><div style=\"min-width:0\"><div style=\"color:#b7b0d8;font-size:12px;font-weight:800;letter-spacing:.06em\">UP NEXT</div><div class=\"gx-nt\" id=\"gxNxT\"></div><div class=\"gx-nm\" id=\"gxNxM\"></div><div class=\"gx-nbtns\"><button class=\"tbtn\" id=\"gxGoNow\" type=\"button\">play now</button><button class=\"tbtn ghost\" id=\"gxCancel\" type=\"button\">cancel</button></div></div></div></div>' +
+  '<div class=\"gx-next\" id=\"gxPNext\" hidden><div class=\"gx-ncard\"><div class=\"gx-ring\"><svg width=\"64\" height=\"64\"><circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"rgba(255,255,255,.2)\" stroke-width=\"5\"/><circle id=\"gxRingC\" cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"#8b7cff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"163.4\" stroke-dashoffset=\"0\"/></svg><b id=\"gxRingN\">5</b></div><img id=\"gxNxImg\" alt=\"\"><div style=\"min-width:0\"><div style=\"color:#b7b0d8;font-size:12px;font-weight:800;letter-spacing:.06em\">UP NEXT</div><div class=\"gx-nt\" id=\"gxNxT\"></div><div class=\"gx-nm\" id=\"gxNxM\"></div><div class=\"gx-nbtns\"><button class=\"tbtn\" id=\"gxGoNow\" type=\"button\">play now</button><button class=\"tbtn ghost\" id=\"gxCancel\" type=\"button\">cancel</button></div></div></div></div>' +
   '<div class=\"gx-end\" id=\"gxEnd\" hidden><div class=\"col\"><button class=\"tbtn\" id=\"gxReplay\" type=\"button\" style=\"font-size:15px;padding:12px 22px\">watch again</button><div class=\"gx-egrid\" id=\"gxEGrid\"></div></div></div>' +
   '<div class=\"gx-menu\" id=\"gxMenu\" hidden><div style=\"font-size:11.5px;font-weight:800;color:#b7b0d8;letter-spacing:.06em;margin:2px 2px 6px\">SPEED</div><div class=\"spds\" id=\"gxSpds\"></div><button class=\"mrow\" id=\"gxGrab\" type=\"button\">save this frame as a pic</button><button class=\"mrow\" id=\"gxShareT\" type=\"button\">copy link at this time</button><button class=\"mrow\" id=\"gxKeys\" type=\"button\">keyboard shortcuts</button></div>' +
-  '<div class=\"gx-bar\" id=\"gxBar\"><div class=\"gx-prog\" id=\"gxProg\"><div class=\"track\"><div class=\"gx-buf\" id=\"gxBuf\"></div><div class=\"gx-play2\" id=\"gxPlay2\"></div><span id=\"gxTicks\"></span></div><div class=\"gx-bubble\" id=\"gxBub\">0:00</div></div>' +
+  '<div class=\"gx-bar\" id=\"gxPBar\"><div class=\"gx-prog\" id=\"gxPProg\"><div class=\"track\"><div class=\"gx-buf\" id=\"gxBuf\"></div><div class=\"gx-play2\" id=\"gxPlay2\"></div><span id=\"gxTicks\"></span></div><div class=\"gx-bubble\" id=\"gxBub\">0:00</div></div>' +
   '<div class=\"gx-row\"><button class=\"gxb\" id=\"bPlay2\" type=\"button\" aria-label=\"play or pause\"></button>' +
   '<button class=\"gxb\" id=\"bBk\" type=\"button\" aria-label=\"back 10 seconds\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z\"/><text x=\"12\" y=\"16.4\" font-size=\"6.4\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">10</text></svg></button>' +
   '<button class=\"gxb\" id=\"bFw\" type=\"button\" aria-label=\"forward 10 seconds\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 5V1l5 5-5 5V7c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z\"/><text x=\"12\" y=\"16.4\" font-size=\"6.4\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\">10</text></svg></button>' +
@@ -21368,7 +21412,7 @@ function wirePlayer(v) {
   vp.addEventListener('loadedmetadata', function(){ drawProg(); if (CHAPS.length && vp.duration) document.querySelectorAll('.gx-tick').forEach(function(tk){ tk.style.left = ((+tk.getAttribute('data-t')) * 100 / vp.duration) + '%'; }); });
   vp.addEventListener('progress', function(){ try { if (vp.buffered.length && vp.duration) $('gxBuf').style.width = (vp.buffered.end(vp.buffered.length - 1) * 100 / vp.duration) + '%'; } catch (e) {} });
   // scrubbing
-  var prog = $('gxProg'), scrubbing = false;
+  var prog = $('gxPProg'), scrubbing = false;
   function seekEvt(e) { var r = prog.querySelector('.track').getBoundingClientRect(); var x = (e.clientX - r.left) / r.width; x = Math.max(0, Math.min(1, x)); var bub = $('gxBub'); bub.style.left = (x * 100) + '%'; if (vp.duration) bub.textContent = fmtD(x * vp.duration); return x; }
   prog.addEventListener('pointerdown', function(e){ scrubbing = true; prog.classList.add('scrub'); prog.setPointerCapture(e.pointerId); var x = seekEvt(e); if (vp.duration) vp.currentTime = x * vp.duration; });
   prog.addEventListener('pointermove', function(e){ var x = seekEvt(e); if (scrubbing && vp.duration) vp.currentTime = x * vp.duration; });
@@ -21452,7 +21496,7 @@ function wirePlayer(v) {
   var cdTimer = null, pending = null;
   function goNext() { if (!pending) return; if (pending.from === 'n1') { try { localStorage.removeItem('tube_next1'); } catch (e) {} } if (pending.from === 'q') { var q = getQ(); if (q.length && q[0] === pending.meta.id) { q.shift(); setQ(q); } } location.href = '/yt/watch?v=' + pending.meta.id; }
   function showEnd() {
-    var nx = $('gxNext'); if (nx) nx.hidden = true;
+    var nx = $('gxPNext'); if (nx) nx.hidden = true;
     var g = $('gxEGrid'); if (g) g.innerHTML = (V.up || []).slice(0, 4).map(function(x){ return '<a href="/yt/watch?v=' + x.id + '">' + (x.thumb ? '<img loading="lazy" src="' + esc(x.thumb) + '">' : '<img>') + '<div>' + esc(x.title) + '</div></a>'; }).join('');
     var en = $('gxEnd'); if (en) en.hidden = false;
   }
@@ -21464,7 +21508,7 @@ function wirePlayer(v) {
     pending = resolveNext();
     if (autoOn() && pending) {
       $('gxNxImg').src = pending.meta.thumb || ''; $('gxNxT').textContent = pending.meta.title; $('gxNxM').textContent = pending.meta.chan || '';
-      $('gxEnd').hidden = true; $('gxNext').hidden = false;
+      $('gxEnd').hidden = true; $('gxPNext').hidden = false;
       var left = 5, circ = 163.4, ring = $('gxRingC'), num = $('gxRingN');
       clearInterval(cdTimer);
       cdTimer = setInterval(function(){ left -= 0.05; if (left <= 0) { clearInterval(cdTimer); goNext(); return; } ring.style.strokeDashoffset = String(circ * (1 - left / 5)); num.textContent = String(Math.ceil(left)); }, 50);
@@ -23142,7 +23186,7 @@ async function jellyList() {
     const r = await fetch(base + '/Items?Recursive=true&IncludeItemTypes=Movie,Series&Fields=PrimaryImageAspectRatio&Limit=48', { headers: { 'X-Emby-Token': key, 'user-agent': BROWSER_UA, 'accept': 'application/json' }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('jelly ' + r.status);
     const j = await r.json();
-    const list = (j.Items || []).map(function (it) { return { id: String(it.Id || ''), t: String(it.Name || '').slice(0, 90), y: it.ProductionYear || '', img: '', kind: 'jelly', u: base + '/web/index.html#!/details?id=' + encodeURIComponent(it.Id || '') }; }).filter(function (x) { return x.id && x.t; });
+    const list = (j.Items || []).map(function (it) { return { id: String(it.Id || ''), t: String(it.Name || '').slice(0, 90), y: it.ProductionYear || '', img: '', kind: 'jelly', u: '' }; }).filter(function (x) { return x.id && x.t; });
     jellyCache = { at: Date.now(), list: list };
     return list;
   } catch { return jellyCache.list; }
@@ -23896,7 +23940,7 @@ function voterKeyFor(req) {
 }
 function voterUser(req) {
   const sm = (req.headers.cookie || '').match(/six_sess=([a-f0-9]+)/);
-  if (sm) { const s = SESSIONS.get(sm[1]); if (s && s.exp > Date.now()) return s.name; }
+  if (sm) { const s = SESSIONS.get(sm[1]); if (s && s.exp > Date.now()) { const rec = ACCOUNTS.get(String(s.name || '').toLowerCase()); if (rec && !rec.suspended) return s.name; } }
   return '';
 }
 function voterName(req) {
@@ -23922,7 +23966,7 @@ function validEmail(e) { e = String(e || '').trim().toLowerCase(); return (e.len
 async function sendMail(to, subject, text) {
   const key = process.env.RESEND_API_KEY || '';
   if (!key) return false;
-  try { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM || 'Six <onboarding@resend.dev>', to, subject, text }) }); return r.ok; } catch (e) { return false; }
+  try { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM || 'Six <onboarding@resend.dev>', to, subject, text }), signal: AbortSignal.timeout(10000) }); return r.ok; } catch (e) { return false; }
 }
 function chatIdentityNode(req, wantName) {
   const want = String(wantName || '');
@@ -24054,7 +24098,9 @@ async function storeCmd(cmds, timeoutMs) {
     const r = await fetch(STORE_URL + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + STORE_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(cmds), signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined });
     if (!r.ok) return null;
     const j = await r.json();
-    return Array.isArray(j) ? j.map(x => x && x.result) : null;
+    if (!Array.isArray(j)) return null;
+    if (j.some(x => x && x.error)) { const out = j.map(x => x && x.result); out._errs = j.map(x => (x && x.error) || null); return out; }
+    return j.map(x => x && x.result);
   } catch (e) { return null; }
 }
 // v356 (his order: free-tier Upstash — slow down + batch): writes no longer
@@ -24067,16 +24113,25 @@ function scheduleStoreFlush(ms) {
   if (storeFlushTimer) return;
   storeFlushTimer = setTimeout(flushStoreQueue, ms || 3000);
 }
+let storeFlushing = false;
 async function flushStoreQueue() {
   if (storeFlushTimer) { clearTimeout(storeFlushTimer); storeFlushTimer = null; }
+  if (storeFlushing) { scheduleStoreFlush(500); return; }
   if (!storeQueue.size) return;
-  const cmds = [...storeQueue.values()];
-  storeQueue.clear();
-  const r = await storeCmd(cmds, 9000);
-  if (!r) {
-    for (const c of cmds) if (!storeQueue.has(c[1])) storeQueue.set(c[1], c);
-    scheduleStoreFlush(15000);
-  }
+  storeFlushing = true;
+  try {
+    const cmds = [...storeQueue.values()];
+    storeQueue.clear();
+    const r = await storeCmd(cmds, 9000);
+    if (!r) {
+      for (const c of cmds) if (!storeQueue.has(c[1])) storeQueue.set(c[1], c);
+      scheduleStoreFlush(15000);
+    } else if (r._errs) {
+      let any = false;
+      cmds.forEach((c, i) => { if (r._errs[i] && !storeQueue.has(c[1])) { storeQueue.set(c[1], c); any = true; } });
+      if (any) { console.log('store: per-command errors, requeued'); scheduleStoreFlush(15000); }
+    }
+  } finally { storeFlushing = false; if (storeQueue.size && !storeFlushTimer) scheduleStoreFlush(500); }
 }
 async function flushAllStores() { try { await flushStoreQueue(); } catch {} try { await flushChatQueue(); } catch {} }
 process.on('SIGTERM', () => { setTimeout(() => process.exit(0), 2500).unref(); flushAllStores().then(() => process.exit(0)); });
@@ -24094,7 +24149,9 @@ async function chatStoreCmd(cmds, timeoutMs) {
     const r = await fetch(CHAT_STORE_URL + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + CHAT_STORE_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(cmds), signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined });
     if (!r.ok) return null;
     const j = await r.json();
-    return Array.isArray(j) ? j.map(x => x && x.result) : null;
+    if (!Array.isArray(j)) return null;
+    if (j.some(x => x && x.error)) { const out = j.map(x => x && x.result); out._errs = j.map(x => (x && x.error) || null); return out; }
+    return j.map(x => x && x.result);
   } catch (e) { return null; }
 }
 // v356: chat used to SET the whole room on EVERY message + reaction. now a
@@ -24107,8 +24164,15 @@ function persistChatRoom(roomName) {
   chatDirty.add(roomName);
   if (!chatFlushTimer) chatFlushTimer = setTimeout(flushChatQueue, 10000);
 }
+let chatFlushing = false;
 async function flushChatQueue() {
   chatFlushTimer = null;
+  if (chatFlushing) { if (!chatFlushTimer) chatFlushTimer = setTimeout(flushChatQueue, 2000); return; }
+  if (!chatDirty.size) return;
+  chatFlushing = true;
+  try { await flushChatQueueInner(); } finally { chatFlushing = false; }
+}
+async function flushChatQueueInner() {
   if (!chatDirty.size) return;
   const rooms = [...chatDirty];
   chatDirty.clear();
@@ -24131,7 +24195,7 @@ async function flushChatQueue() {
   }
   if (!cmds.length) return;
   const r = await chatStoreCmd(cmds, 9000);
-  if (!r) {
+  if (!r || r._errs) {
     for (const rn of rooms) chatDirty.add(rn);
     if (!chatFlushTimer) chatFlushTimer = setTimeout(flushChatQueue, 20000);
   }
@@ -24165,12 +24229,13 @@ async function hydrateStore() {
   let na = 0, ns = 0, ng = 0;
   if (all.length) {
     const vals = await storeCmd(all.map(k => ['GET', k]), 9000);
+    if (!vals) { console.log('store: hydrate vals failed — retrying in 20s'); setTimeout(hydrateStore, 20000); return; }
     if (vals) all.forEach((k, ix) => {
       const v = vals[ix]; if (!v) return;
       try {
         const o = JSON.parse(v);
-        if (k.startsWith('acct:')) { ACCOUNTS.set(k.slice(5), o); na++; }
-        else if (k.startsWith('sess:')) { if (o && o.exp > Date.now()) { SESSIONS.set(k.slice(5), o); ns++; } }
+        if (k.startsWith('acct:')) { if (!ACCOUNTS.has(k.slice(5))) { ACCOUNTS.set(k.slice(5), o); na++; } }
+        else if (k.startsWith('sess:')) { if (o && o.exp > Date.now() && !SESSIONS.has(k.slice(5))) { SESSIONS.set(k.slice(5), o); ns++; } }
         else if (k.startsWith('rst:')) { if (o && o.exp > Date.now()) RESETS.set(k.slice(4), o); }
         else if (k.startsWith('greq:')) { GAME_REQUESTS.set(o.id, { id: o.id, name: o.name, link: o.link || '', by: o.by || 'anon', byUser: o.byUser || '', norm: o.norm, voters: new Set(o.voters || []), ts: o.ts || Date.now() }); if (o.id > greqSeq) greqSeq = o.id; ng++; }
       } catch (e) {}
@@ -24204,16 +24269,20 @@ function chatVoiceList(roomName) { const room = chatRoomOf(roomName); const memb
 function endCallRecordFor(roomName, user, announce) { if (!user) return; for (const [callee, cc] of CALLS) { if (cc.room === roomName && cc.state === 'accepted' && (cc.from === user || callee === user)) { CALLS.delete(callee); if (announce) { const room = chatRoomOf(roomName); if (room) chatBroadcast(room, { type: 'rtc-callend', id: cc.id }); } } } }
 function readJsonBody(req, limit) {
   return new Promise((resolve) => {
-    let b = '';
+    const chunks = []; let total = 0, done = false;
     const cap = limit || 32768;
-    req.on('data', (c) => { b += c; if (b.length > cap) { try { req.destroy(); } catch {} } });
-    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
-    req.on('error', () => resolve({}));
+    const finish = (v) => { if (!done) { done = true; clearTimeout(timer); resolve(v && typeof v === 'object' && !Array.isArray(v) ? v : {}); } };
+    const timer = setTimeout(() => finish({}), 30000); if (timer.unref) timer.unref();
+    req.on('data', (c) => { total += c.length; if (total > cap) { finish({}); try { req.destroy(); } catch {} return; } chunks.push(c); });
+    req.on('end', () => { try { finish(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { finish({}); } });
+    req.on('error', () => finish({}));
+    req.on('close', () => finish({}));
   });
 }
 function chatUpgrade(req, socket) {
   const u = new URL(req.url, 'http://x');
   if (u.pathname !== '/chat/ws') { socket.destroy(); return; }
+  if (!originOk(req)) { socket.destroy(); return; }
   const key = req.headers['sec-websocket-key'];
   if (!key) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
@@ -24241,7 +24310,7 @@ function chatUpgrade(req, socket) {
   };
   const handleMsg = (payload) => {
       let b = {}; try { b = JSON.parse(payload.toString('utf8')); } catch { return; }
-      if (b && b.type === 'react') { chatReact(roomName, name, b.id, b.r); return; }
+      if (b && b.type === 'react') { if (!gxRate('wsreact:' + pid, 30, 10000)) return; chatReact(roomName, name, b.id, b.r); return; }
       if (b && b.type === 'rtc-join') { const p = room.peers.get(socket); if (p) { p.voice = true;
         /* one voice seat per account per room (v613): the same account
            joining voice from a second window (widget in one frame, call
@@ -24250,7 +24319,7 @@ function chatUpgrade(req, socket) {
         if (roomName.indexOf('dm-') === 0 && p.user) { for (const [sk, op] of room.peers) { if (sk !== socket && op.user === p.user && op.voice) { op.voice = false; try { sk.write(wsEncode(JSON.stringify({ type: 'rtc-superseded' }))); } catch {} } } }
         chatVoiceList(roomName); } return; }
       if (b && b.type === 'rtc-leave') { const p = room.peers.get(socket); if (p) { p.voice = false; endCallRecordFor(roomName, p.user, true); chatVoiceList(roomName); } return; }
-      if (b && b.type === 'rtc' && b.to) { const me = room.peers.get(socket); for (const [sk, p] of room.peers) { if (p.pid === String(b.to).slice(0, 16)) { try { sk.write(wsEncode(JSON.stringify({ type: 'rtc', from: me ? me.pid : '', data: b.data }))); } catch {} break; } } return; }
+      if (b && b.type === 'rtc' && b.to) { if (!gxRate('wsrtc:' + pid, 120, 10000)) return; const me = room.peers.get(socket); for (const [sk, p] of room.peers) { if (p.pid === String(b.to).slice(0, 16)) { try { sk.write(wsEncode(JSON.stringify({ type: 'rtc', from: me ? me.pid : '', data: b.data }))); } catch {} break; } } return; }
       const now = Date.now(); if (now - last < 300) return; last = now;
       const muteLeft = Math.max(chatMuteLeft(name), chatMuteLeft(voterUser(req)));
       if (muteLeft > 0) { try { socket.write(wsEncode(JSON.stringify({ type: 'sys', text: 'ur muted — ' + Math.ceil(muteLeft / 60000) + ' min left' }))); } catch {} return; }
@@ -24263,12 +24332,14 @@ function chatUpgrade(req, socket) {
   };
   let fragBuf = null;
   socket.on('data', (chunk) => {
+    if (buf.length + chunk.length > 2 * 1024 * 1024) { try { socket.destroy(); } catch {} cleanup(); return; }
     buf = Buffer.concat([buf, chunk]);
     while (buf.length >= 2) {
       const b0 = buf[0], b1 = buf[1]; const op = b0 & 15; const masked = !!(b1 & 128);
       let len = b1 & 127; let off = 2;
       if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; }
       else if (len === 127) { if (buf.length < 10) return; len = Number(buf.readBigUInt64BE(2)); off = 10; }
+      if (len > 1024 * 1024) { try { socket.destroy(); } catch {} cleanup(); return; }
       const maskOff = off; if (masked) off += 4;
       if (buf.length < off + len) return;
       let payload = buf.slice(off, off + len);
@@ -25491,9 +25562,12 @@ function pubRoute(pathname) {
 }
 
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => { gxDispatch(req, res).catch((e) => { try { console.log('dispatch error', req.method, req.url, e && e.message); } catch {} try { if (!res.writableEnded) { if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: false, err: 'server error' })); } } catch {} }); });
+async function gxDispatch(req, res) {
   const u = new URL(req.url, 'http://localhost');
   if (u.pathname.length > 1 && u.pathname.endsWith('/') && !/^\/(uv|sj|px|browse|gproxy|wisp)/.test(u.pathname)) u.pathname = u.pathname.slice(0, -1);
+  if (req.method !== 'GET' && req.method !== 'HEAD' && (u.pathname.startsWith('/api/') || u.pathname.startsWith('/auth/') || u.pathname.startsWith('/chat/') || u.pathname.startsWith('/ai/')) && !originOk(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'bad origin' })); }
+  if (req.method === 'POST' && u.pathname.startsWith('/ai/') && u.pathname !== '/ai/health') { const heavy = ['/ai/image', '/ai/image-room', '/ai/doc', '/ai/look'].includes(u.pathname); if (!gxRate('ai:' + clientIp(req), heavy ? 10 : 30, 60000)) { res.writeHead(429, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'slow down twin' })); } }
   // maintenance mode (cfg:sitecfg): owner + moderators keep full access,
   // everyone else gets the maintenance page on page routes. APIs, auth,
   // admin/mod pages, assets and proxy infra stay reachable so staff can
@@ -25509,9 +25583,10 @@ const server = http.createServer(async (req, res) => {
   // v412: user sites live on their own subdomain (<slug>.usareme.site) via
   // the wildcard — the /s/<slug> path stays as the fallback door. reserved
   // slugs can never be sites, so real subdomains (s, www, api) never match.
-  if (req.method === 'GET') {
+  {
     const hm = /^([a-z0-9][a-z0-9-]{2,23})\.usareme\.site$/.exec(String(req.headers.host || '').split(':')[0].toLowerCase());
     if (hm && SITES.has(hm[1])) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
       const hsite = SITES.get(hm[1]);
       if (hsite.kind === 'studio') {
         const pvm = /^\/__pv\/([a-z0-9_-]+)(?:\/(.*))?$/i.exec(u.pathname);
@@ -25668,7 +25743,7 @@ const server = http.createServer(async (req, res) => {
     let out = [];
     if (q) {
       try {
-        const r = await fetch('https://ac.duckduckgo.com/ac/?q=' + encodeURIComponent(q) + '&type=list', { headers: { 'user-agent': BROWSER_UA, 'accept': 'application/json' } });
+        const r = await fetch('https://ac.duckduckgo.com/ac/?q=' + encodeURIComponent(q) + '&type=list', { headers: { 'user-agent': BROWSER_UA, 'accept': 'application/json' }, signal: AbortSignal.timeout(6000) });
         const j = await r.json();
         if (Array.isArray(j) && Array.isArray(j[1])) out = j[1].slice(0, 8).map(String);
       } catch {}
@@ -25703,7 +25778,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
     return res.end(CLOAK_JS);
   }
-  const ACCT_PAGES = { '/ai': 'six ai', '/chat': '6ixchat', '/chat/call': '6ixchat calls', '/forge': 'the game forge', '/hw': 'hw helper' };
+  const ACCT_PAGES = { '/ai': 'six ai', '/chat': '6ixchat', '/chat/call': '6ixchat calls', '/forge': 'the game forge', '/hw': 'hw helper', '/doc': 'hw helper' };
   if ((ACCT_PAGES[u.pathname] || u.pathname.startsWith('/ai/') || u.pathname.startsWith('/chat/')) && u.pathname !== '/ai/health' && !voterUser(req)) {
     if (ACCT_PAGES[u.pathname]) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(needAccountPage(ACCT_PAGES[u.pathname])); }
     res.writeHead(401, { 'content-type': 'application/json' });
@@ -25863,7 +25938,7 @@ const server = http.createServer(async (req, res) => {
     const b = await readJsonBody(req);
     await confLoad();
     const it = (confList || []).find(function (c) { return c.id === String(b.id || ''); });
-    if (it) { it.hot = (it.hot || 0) + 1; confPersist(); }
+    if (it && gxRate('confhot:' + clientIp(req) + ':' + it.id, 1, 3600000)) { it.hot = (it.hot || 0) + 1; confPersist(); }
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, hot: it ? it.hot : 0 }));
   }
@@ -25901,8 +25976,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/admin/confess/auto') { await confAutoLoad(); const m = [0, 60, 1440].includes(b.mins) ? b.mins : 0; confAuto.mins = m; confAuto.last = Date.now(); confAutoSave(); return done({ ok: true, confessAuto: m }); }
     if (u.pathname === '/api/admin/chat/clear') { chatClearRoom(cleanRoom(b.room)); return done(); }
     if (u.pathname === '/api/admin/chat/del') { const drn = cleanRoom(b.room); if (roleOf(actor) !== 'owner' && (drn.startsWith('dm-') || drn.startsWith('p-'))) return done({ ok: false, err: 'public rooms only' }); return done({ ok: chatDelMsg(drn, String(b.id || '')) }); }
-    if (u.pathname === '/api/admin/chat/mute') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); if (un) CHAT_MUTES.set(un, Date.now() + mins * 60000); return done({ ok: !!un }); }
-    if (u.pathname === '/api/admin/chat/unmute') { CHAT_MUTES.delete(String(b.user || '').toLowerCase()); return done(); }
+    if (u.pathname === '/api/admin/chat/mute') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); if (un) CHAT_MUTES.set(un, Date.now() + mins * 60000); mutesSave(); return done({ ok: !!un }); }
+    if (u.pathname === '/api/admin/chat/unmute') { CHAT_MUTES.delete(String(b.user || '').toLowerCase()); mutesSave(); return done(); }
     if (u.pathname === '/api/admin/chat/kick') { const un = String(b.user || '').toLowerCase(); return done({ ok: true, kicked: un ? chatKickUser(un) : 0 }); }
     if (u.pathname === '/api/admin/chat/ban') { const un = String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); if (un && !isProtectedTarget(un)) { await chatBansLoad(); CHAT_BANS.add(un); chatBansSave(); chatKickUser(un); } return done({ ok: !!un && !isProtectedTarget(un) }); }
     if (u.pathname === '/api/admin/chat/unban') { const un = String(b.user || '').toLowerCase(); await chatBansLoad(); CHAT_BANS.delete(un); chatBansSave(); return done(); }
@@ -25953,10 +26028,10 @@ const server = http.createServer(async (req, res) => {
     const done = (o) => { const out = o || { ok: true }; audit(actor, 'mod.' + u.pathname.slice('/api/mod/'.length), (b && (b.user || b.id)) || '', out.ok !== false, ''); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(out)); };
     const tgtUser = () => String(b.user || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
     if (u.pathname === '/api/mod/chat/del') { const rn = cleanRoom(b.room); if (rn.startsWith('dm-') || rn.startsWith('p-')) return done({ ok: false, err: 'public rooms only' }); return done({ ok: chatDelMsg(rn, String(b.id || '')) }); }
-    if (u.pathname === '/api/mod/chat/mute') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only mute regular users' }); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); CHAT_MUTES.set(un, Date.now() + mins * 60000); return done({ ok: true, mins }); }
-    if (u.pathname === '/api/mod/chat/unmute') { CHAT_MUTES.delete(tgtUser()); return done(); }
+    if (u.pathname === '/api/mod/chat/mute') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only mute regular users' }); const mins = Math.max(1, Math.min(1440, parseInt(b.mins, 10) || 10)); CHAT_MUTES.set(un, Date.now() + mins * 60000); mutesSave(); return done({ ok: true, mins }); }
+    if (u.pathname === '/api/mod/chat/unmute') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only unmute regular users' }); CHAT_MUTES.delete(un); mutesSave(); return done(); }
     if (u.pathname === '/api/mod/chat/tempban') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only temp-ban regular users' }); const mins = Math.max(1, Math.min(10080, parseInt(b.mins, 10) || 60)); await tempBansLoad(); TEMP_BANS.set(un, Date.now() + mins * 60000); tempBansSave(); chatKickUser(un); return done({ ok: true, mins }); }
-    if (u.pathname === '/api/mod/chat/untempban') { const un = tgtUser(); await tempBansLoad(); TEMP_BANS.delete(un); tempBansSave(); return done(); }
+    if (u.pathname === '/api/mod/chat/untempban') { const un = tgtUser(); if (!un || roleOf(un) !== 'user') return done({ ok: false, err: 'mods can only lift temp-bans on regular users' }); await tempBansLoad(); TEMP_BANS.delete(un); tempBansSave(); return done(); }
     if (u.pathname === '/api/mod/dm/dismiss') { await dmRepLoad(); const rid = String(b.id || ''); const dx = DMREPORTS.findIndex(r => r.id === rid); if (dx >= 0) { DMREPORTS.splice(dx, 1); dmRepSave(); } return done({ ok: dx >= 0 }); }
     if (u.pathname === '/api/mod/vid/dismiss') { await vidDataLoad(); const rid = String(b.id || ''); const ix = VIDREPORTS.findIndex(r => r.id === rid); if (ix >= 0) { VIDREPORTS.splice(ix, 1); vidDataSave(); } return done({ ok: ix >= 0 }); }
     res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{"ok":false}');
@@ -25981,6 +26056,7 @@ const server = http.createServer(async (req, res) => {
     } catch { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false })); }
   }
   if (u.pathname === '/api/jfstream' && req.method === 'GET') {
+    if (!voterUser(req)) { res.writeHead(401, { 'content-type': 'text/plain' }); return res.end('login first'); }
     // v272: his own jellyfin files, piped through the network — the
     // api key never leaves the server, range passes through so the
     // native player can seek like any file stream.
@@ -26146,7 +26222,7 @@ const server = http.createServer(async (req, res) => {
       if (sec === 'bangers') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list: BANGERS.map(b => ({ id: b.id, t: b.t, y: b.y, img: b.img ? proxied(b.img) : '', kind: 'movie' })) })); }
       if (sec === 'trending') { const list = await cinemetaList('movie', '', '', 'old', u.searchParams.get('page')); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list })); }
       if (sec === 'ytfree') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list: await ytfreeList() })); }
-      if (sec === 'jelly') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list: await jellyList() })); }
+      if (sec === 'jelly') { if (!voterUser(req)) { res.writeHead(401, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, list: [] })); } res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list: await jellyList() })); }
       if (sec === 'vault') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list: VAULT.map(v => ({ id: v.id, t: v.t, y: v.y, img: proxied('https://archive.org/services/img/' + v.id), kind: 'arc' })) })); }
       if (sec === 'arc') { const list = await arcList(u.searchParams.get('c') || '', u.searchParams.get('page') || '1', u.searchParams.get('q') || ''); res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify({ ok: true, list })); }
       const gnr = u.searchParams.get('g') || '';
@@ -26236,7 +26312,7 @@ const server = http.createServer(async (req, res) => {
     if (kind === 'forgot' && req.method === 'POST') {
       const b = await readJsonBody(req);
       const who = String(b.user || '').trim().toLowerCase();
-      const ip = String(req.socket && req.socket.remoteAddress || '');
+      const ip = clientIp(req);
       const hk = ip + ':' + who; const now = Date.now();
       const hits = (FORGOT_HITS.get(hk) || []).filter((t) => now - t < 3600e3);
       if (who && hits.length < 3) {
@@ -26247,13 +26323,13 @@ const server = http.createServer(async (req, res) => {
           const token = randHex(24);
           RESETS.set(token, { name: rec.name, exp: now + 30 * 60e3 });
           storeSet('rst:' + token, JSON.stringify(RESETS.get(token)));
-          const host = String(req.headers.host || 'sixn.usareme.site');
-          const link = 'https://' + host + '/reset?token=' + token;
+          const host = String(req.headers.host || '');
+          const link = (/^(s|sixn|www)\.usareme\.site$/.test(host.split(':')[0].toLowerCase()) ? 'https://' + host.split(':')[0].toLowerCase() : 'https://s.usareme.site') + '/reset?token=' + token;
           const sent = await sendMail(rec.email, 'reset ur 6ixnetworks password', 'yo \u2014 someone (hopefully u) asked to reset the password for "' + rec.name + '".\n\ntap to set a new one (the link dies in 30 min):\n' + link + '\n\nif that wasnt u, ignore this \u2014 nothing changes til the link gets used.\n\u2014 six \u2726');
           if (!sent && /localhost|127\./.test(host)) console.log('[mail dev] reset link for ' + rec.name + ': ' + link);
         }
       }
-      FORGOT_HITS.set(hk, hits);
+      FORGOT_HITS.set(hk, hits); if (FORGOT_HITS.size > 1000) FORGOT_HITS.delete(FORGOT_HITS.keys().next().value);
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ ok: true }));
     }
@@ -26269,7 +26345,7 @@ const server = http.createServer(async (req, res) => {
         const rec = ACCOUNTS.get(r.name.toLowerCase());
         if (!rec) out = { ok: false, err: 'that account is gone' };
         else {
-          rec.salt = randHex(16); rec.hash = await sha256hex(rec.salt + ':' + pass); persistAcct(rec.name.toLowerCase());
+          rec.salt = randHex(16); rec.hash = await passHash(rec.salt, pass); persistAcct(rec.name.toLowerCase());
           RESETS.delete(token); storeDel('rst:' + token);
           for (const [tk, ss] of SESSIONS) if (ss.name === rec.name) { SESSIONS.delete(tk); storeDel('sess:' + tk); }
           out = { ok: true };
@@ -26283,7 +26359,7 @@ const server = http.createServer(async (req, res) => {
       const hits = (POW_HITS.get(ip) || []).filter((t) => now - t < 3600e3);
       res.writeHead(200, { 'content-type': 'application/json' });
       if (hits.length >= 120) return res.end(JSON.stringify({ ok: false, err: 'slow down' }));
-      hits.push(now); POW_HITS.set(ip, hits);
+      hits.push(now); POW_HITS.set(ip, hits); if (POW_HITS.size > 1000) POW_HITS.delete(POW_HITS.keys().next().value);
       if (POW_CHAL.size > 500) { for (const [k, v] of POW_CHAL) if (v <= now) POW_CHAL.delete(k); }
       const c = randHex(16); POW_CHAL.set(c, now + 120e3);
       return res.end(JSON.stringify({ ok: true, c, d: POW_DIFF }));
@@ -26291,7 +26367,7 @@ const server = http.createServer(async (req, res) => {
     if ((kind === 'signup' || kind === 'login') && req.method === 'POST') {
       const b = await readJsonBody(req);
       const name = String(b.user || '').trim(); const lower = name.toLowerCase(); const pass = String(b.pass || '');
-      const lkey = kind === 'login' ? String(req.socket && req.socket.remoteAddress || '') + ':' + lower : '';
+      const lkey = kind === 'login' ? clientIp(req) + ':' + lower : '';
       const lf = lkey ? LOGIN_FAILS.get(lkey) : null;
       const locked = !!(lf && Date.now() - lf.at < 600e3 && lf.n >= 10);
       let out;
@@ -26303,18 +26379,19 @@ const server = http.createServer(async (req, res) => {
         else if (pass.length < 8) out = { ok: false, err: 'password needs 8+ characters' };
         else if (b.email && !validEmail(b.email)) out = { ok: false, err: 'that email looks off — fix it or leave it blank' };
         else if (ACCOUNTS.has(lower)) out = { ok: false, err: 'that name is taken — log in instead' };
-        else { const salt = randHex(16); ACCOUNTS.set(lower, { name, salt, hash: await sha256hex(salt + ':' + pass), disp: '', bio: '', hue: null, av: '', status: '', banner: null, email: validEmail(b.email) || '', created: Date.now(), role: 'user', suspended: false }); persistAcct(lower); try { signupAlert(name); } catch (e) {} const token = randHex(24); SESSIONS.set(token, { name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: name, token }; }
+        else if (b.email && validEmail(b.email) && [...ACCOUNTS.values()].some((r) => r && r.email === validEmail(b.email))) out = { ok: false, err: 'that email is already on an account' };
+        else { const salt = randHex(16); const _rec = { name, salt, hash: '', disp: '', bio: '', hue: null, av: '', status: '', banner: null, email: validEmail(b.email) || '', created: Date.now(), role: 'user', suspended: false }; ACCOUNTS.set(lower, _rec); _rec.hash = await passHash(salt, pass); ACCOUNTS.set(lower, Object.assign(_rec, { disp: '', bio: '', hue: null, av: '', status: '', banner: null, email: validEmail(b.email) || '', created: Date.now(), role: 'user', suspended: false })); persistAcct(lower); try { signupAlert(name); } catch (e) {} const token = randHex(24); SESSIONS.set(token, { name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: name, token }; }
       } else {
         const rec = ACCOUNTS.get(lower);
         if (locked) out = { ok: false, err: 'too many tries — wait a few minutes' };
-        else if (!rec) out = { ok: false, err: 'no account with that name — sign up first' };
-        else if (rec.hash !== await sha256hex(rec.salt + ':' + pass)) out = { ok: false, err: 'wrong password' };
+        else if (!rec) out = { ok: false, err: 'wrong name or password' };
+        else if (!(await passVerify(rec, pass))) out = { ok: false, err: 'wrong name or password' };
         else if (rec.suspended) out = { ok: false, err: 'this account is suspended — talk to deion' };
         else { const token = randHex(24); SESSIONS.set(token, { name: rec.name, exp: Date.now() + 30 * 24 * 3600e3 }); persistSess(token); out = { ok: true, user: rec.name, token }; }
       }
       if (kind === 'login' && lkey && !gateErr) { if (out.ok) LOGIN_FAILS.delete(lkey); else if (!locked) { const e = lf && Date.now() - lf.at < 600e3 ? lf : { n: 0, at: Date.now() }; e.n++; e.at = Date.now(); LOGIN_FAILS.set(lkey, e); if (LOGIN_FAILS.size > 500) LOGIN_FAILS.delete(LOGIN_FAILS.keys().next().value); } }
       const headers = { 'content-type': 'application/json' };
-      if (out.ok && out.token) headers['set-cookie'] = 'six_sess=' + out.token + '; Path=/' + cookieDomain(req) + '; HttpOnly; SameSite=Lax; Max-Age=2592000';
+      if (out.ok && out.token) headers['set-cookie'] = 'six_sess=' + out.token + '; Path=/' + cookieDomain(req) + '; HttpOnly; SameSite=Lax; Max-Age=2592000' + (cookieDomain(req) ? '; Secure' : '');
       res.writeHead(200, headers);
       return res.end(JSON.stringify(out.ok ? { ok: true, user: out.user } : out));
     }
@@ -26328,7 +26405,7 @@ const server = http.createServer(async (req, res) => {
       if ('hue' in b) rec.hue = validHue(b.hue);
       if ('status' in b) rec.status = cleanText(b.status).slice(0, 40);
       if ('banner' in b) rec.banner = validHue(b.banner);
-      if ('email' in b) { if (b.email) { const em = validEmail(b.email); if (!em) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'that email looks off' })); } rec.email = em; } else rec.email = ''; }
+      if ('email' in b) { if (b.email) { const em = validEmail(b.email); if (em && [...ACCOUNTS.entries()].some(([k2, r2]) => k2 !== s.name.toLowerCase() && r2 && r2.email === em)) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'that email is already on an account' })); } if (!em) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'that email looks off' })); } rec.email = em; } else rec.email = ''; }
       if ('av' in b) { const av = validAv(b.av); if (av === null) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'avatar too big or not an image' })); } rec.av = av; }
       let newBannerImg, newSong, newClip, newShowcase;
       if ('bannerImg' in b) { const bi = validBannerImg(b.bannerImg); if (bi === null) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: false, err: 'banner pic too big or not an image' })); } newBannerImg = bi; }
@@ -26411,6 +26488,7 @@ const server = http.createServer(async (req, res) => {
     const q = cleanText(b.question).slice(0, 300);
     const roomName = cleanRoom(b.room);
     if (!dmAccess(req, roomName, b.peer)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"dm locked"}'); }
+    if (ipBanned(req) || chatBanned(voterUser(req)) || chatMuteLeft(voterUser(req)) > 0) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"muted/banned"}'); }
     if (q) {
       chatBroadcast(chatRoomOf(roomName), { type: 'sixtyping' });
       const hist = chatRoomOf(roomName).msgs.slice(-14).map(m => (m.bot ? 'six (you)' : m.name) + ': ' + m.text).join('\n').slice(-1800);
@@ -26441,7 +26519,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}');
   }
   if (u.pathname === '/chat/ice-report' && req.method === 'GET') {
-    if (!voterUser(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false}'); }
+    if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"ok":false}'); }
     res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, reports: ICE_REPORTS }));
   }
     if (u.pathname === '/api/push/key' && req.method === 'GET') {
@@ -26501,6 +26579,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (ex && ex.state === 'accepted') return res.end('{"ok":false,"error":"they are on another call"}');
     for (const [callee, cc] of CALLS) { if (cc.from === myLower && callee !== peer && (cc.state === 'ringing' || cc.state === 'accepted')) return res.end('{"ok":false,"error":"u are already in a call"}'); }
+    if (!gxRate('ring:' + myLower + ':' + peer, 6, 60000)) return res.end('{"ok":false,"error":"slow down — give them a sec"}');
     const rec = { id: randHex(8), from: myLower, fromName: myName, room, mode, ts: Date.now(), state: 'ringing', ver: 1 };
     CALLS.set(peer, rec);
     sendCallPush(peer, { id: rec.id, from: myLower, fromName: myName, mode, room });
@@ -26550,9 +26629,10 @@ const server = http.createServer(async (req, res) => {
     if (ipBanned(req)) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"ip banned"}'); }
     if (chatBanned(voterUser(req)) || chatBanned(chatProfileNode(req, b.name, b.hue).name)) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"banned from chat"}'); }
     if (chatMuteLeft(voterUser(req)) > 0 || chatMuteLeft(chatProfileNode(req, b.name, b.hue).name) > 0) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"muted"}'); }
+    if (!gxRate('chatsend:' + (voterUser(req) || clientIp(req)), 20, 10000)) { res.writeHead(429, { 'content-type': 'application/json' }); return res.end('{"ok":false,"error":"slow down"}'); }
     const text = cleanText(b.text);
     let img = null;
-    if (typeof b.img === 'string' && b.img.startsWith('data:image/') && b.img.length <= 2800000) img = b.img;
+    if (typeof b.img === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/.test(b.img) && b.img.length <= 2800000) img = b.img;
     if (text || img) { const rn = cleanRoom(b.room); const msg = stampMsg({ name: cleanName(chatProfileNode(req, b.name, b.hue).name), text, ts: Date.now(), bot: false }, chatProfileNode(req, b.name, b.hue)); if (img) msg.img = img; fxStamp(msg, voterUser(req)); chatPost(rn, msg); socialOnChat(rn, voterUser(req), text); if (rn.indexOf('dm-') === 0 && b.peer) { const vu = voterUser(req); if (vu) pushNotif(String(b.peer).toLowerCase(), { type: 'dm', from: vu.toLowerCase(), fromName: (ACCOUNTS.get(vu.toLowerCase()) || {}).disp || vu, room: rn, text: msg.text || (msg.img ? 'sent an image' : '') }); } chatRoomOf(rn).pollAct = Date.now(); }
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end('{"ok":true}');
@@ -26891,7 +26971,7 @@ const server = http.createServer(async (req, res) => {
     const ytN = nu ? ytMirror(nu) : null; if (ytN) { res.writeHead(302, { location: ytN }); return res.end(); }
     const nck = String(req.headers.cookie || '');
     if (staleVdGate(req, res, u)) return;
-    const neng = (/(?:^|;\s*)gx_eng=(sj|uv|vd)/.exec(nck) || [])[1] || 'sj';
+    const neng = isVdHost(nu) ? 'vd' : ((['sj','uv','vd'].includes(u.searchParams.get('eng')) ? u.searchParams.get('eng') : null) || (/(?:^|;\s*)gx_eng=(sj|uv|vd)/.exec(nck) || [])[1] || 'sj');
     if (nu && (neng === 'vd' || u.searchParams.get('eng') === 'vd')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(appPlayPage(nu, nt, '/news', 'news')); }
     if (nu && neng === 'sj' && SJ_OK()) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' }); return res.end(appPlayPageSj(nu, nt, '/news', 'news')); }
     if (UV_OK() && nu) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(appPlayPageUv(nu, nt, '/news', 'news')); }
@@ -26901,7 +26981,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/appplay') {
     const ytA = u.searchParams.get('u') ? ytMirror(u.searchParams.get('u')) : null; if (ytA) { res.writeHead(302, { location: ytA }); return res.end(); }
     if (staleVdGate(req, res, u)) return;
-    const aeng = ((String(req.headers.cookie || '').match(/(?:^|;\s*)gx_eng=(sj|uv|vd)/) || [])[1]) || 'sj';
+    const aeng = isVdHost(u.searchParams.get('u') || '') ? 'vd' : ((['sj','uv','vd'].includes(u.searchParams.get('eng')) ? u.searchParams.get('eng') : null) || ((String(req.headers.cookie || '').match(/(?:^|;\s*)gx_eng=(sj|uv|vd)/) || [])[1]) || 'sj');
     if (u.searchParams.get('u') && (aeng === 'vd' || u.searchParams.get('eng') === 'vd')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(appPlayPage(u.searchParams.get('u') || '', u.searchParams.get('t') || 'App')); }
     if (u.searchParams.get('u') && aeng === 'sj' && SJ_OK()) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' }); return res.end(appPlayPageSj(u.searchParams.get('u') || '', u.searchParams.get('t') || 'App')); }
     if (UV_OK() && u.searchParams.get('u')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(appPlayPageUv(u.searchParams.get('u') || '', u.searchParams.get('t') || 'App')); }
@@ -26915,18 +26995,16 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify({ ok: !!feed, vids: feed ? feed.vids : [], cont: feed ? feed.cont : '' }));
   }
   if (u.pathname === '/api/albums' && req.method === 'POST') {
-    let body = ''; req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
-    req.on('end', async () => {
+    {
       let artists = [];
-      try { const b = JSON.parse(body || '{}'); artists = (Array.isArray(b.artists) ? b.artists : []).map(x => fyCleanStr(x, 60)).filter(Boolean).slice(0, 3); } catch (e) {}
+      try { const b = await readJsonBody(req, 20000); artists = (Array.isArray(b.artists) ? b.artists : []).map(x => fyCleanStr(x, 60)).filter(Boolean).slice(0, 3); } catch (e) {}
       if (!artists.length) artists = ['Drake', 'LUCKI', 'Bruno Mars'];
       let out = [];
       for (const a of artists) { const l = await fetchAlbumsFor(a); out = out.concat(l); }
       const seen = new Set(); out = out.filter(x => { if (seen.has(x.bid)) return false; seen.add(x.bid); return true; }).slice(0, 12);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ok: true, albums: out }));
-    });
-    return;
+      return res.end(JSON.stringify({ ok: true, albums: out }));
+    }
   }
   if (u.pathname === '/api/album') {
     const bid = (u.searchParams.get('id') || '').trim();
@@ -27098,24 +27176,28 @@ const server = http.createServer(async (req, res) => {
   const tfm = /^\/tube-file\/([a-z0-9._-]+)$/i.exec(u.pathname);
   if (tfm) {
     const fname = tfm[1];
-    const vid = [...TVIDEOS.values()].find(v => v.file === fname);
-    if (vid && vid.vis === 'priv' && voterUser(req) !== vid.owner && !isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('private'); }
+    const vid = [...TVIDEOS.values()].find(v => v.file === fname) || TVIDEOS.get(fname.replace(/-th\.jpg$/i, '').replace(/\.vtt$/i, ''));
+    if (!vid) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('no file'); }
+    if (!canSee(vid, voterUser(req)) && !isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('private'); }
+    const tfCache = vid.vis === 'pub' ? 'public, max-age=3600' : 'private, no-store';
     const fp = SITES_PATH.join(TUBE_DIR, fname);
     let st = null; try { st = SITES_FS.statSync(fp); } catch (e) {}
     if (!st || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('no file'); }
     const ct = { mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', jpg: 'image/jpeg', png: 'image/png', vtt: 'text/vtt; charset=utf-8' }[fname.split('.').pop().toLowerCase()] || 'application/octet-stream';
     const range = req.headers.range;
     if (range) {
-      const m = /bytes=(\d*)-(\d*)/.exec(range);
-      let start = m && m[1] ? parseInt(m[1], 10) : 0;
-      let end = m && m[2] ? parseInt(m[2], 10) : st.size - 1;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (!m || (!m[1] && !m[2])) { res.writeHead(416, { 'content-range': 'bytes */' + st.size }); return res.end(); }
+      let start, end;
+      if (!m[1]) { const suf = parseInt(m[2], 10); if (!suf) { res.writeHead(416, { 'content-range': 'bytes */' + st.size }); return res.end(); } start = Math.max(0, st.size - suf); end = st.size - 1; }
+      else { start = parseInt(m[1], 10); end = m[2] ? parseInt(m[2], 10) : st.size - 1; }
       if (isNaN(start) || start < 0) start = 0;
       if (isNaN(end) || end >= st.size) end = st.size - 1;
       if (start > end) { res.writeHead(416, { 'content-range': 'bytes */' + st.size }); return res.end(); }
-      res.writeHead(206, { 'content-type': ct, 'content-length': end - start + 1, 'content-range': 'bytes ' + start + '-' + end + '/' + st.size, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' });
+      res.writeHead(206, { 'content-type': ct, 'content-length': end - start + 1, 'content-range': 'bytes ' + start + '-' + end + '/' + st.size, 'accept-ranges': 'bytes', 'cache-control': tfCache, 'x-content-type-options': 'nosniff' });
       return SITES_FS.createReadStream(fp, { start, end }).pipe(res);
     }
-    res.writeHead(200, { 'content-type': ct, 'content-length': st.size, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' });
+    res.writeHead(200, { 'content-type': ct, 'content-length': st.size, 'accept-ranges': 'bytes', 'cache-control': tfCache, 'x-content-type-options': 'nosniff' });
     return SITES_FS.createReadStream(fp).pipe(res);
   }
   if (await partyApi(req, res, u)) return;
@@ -27538,9 +27620,8 @@ const server = http.createServer(async (req, res) => {
             status = 206;
             hhS['content-range'] = 'bytes ' + start + '-' + end + '/' + N;
           }
-          await job.waitFor(end + 1);
+          await job.waitFor(start + 1);
           if (job.have <= start) { res.writeHead(502); return res.end('audio unavailable'); }
-          if (job.have - 1 < end) end = job.have - 1;
           hhS['content-length'] = String(end - start + 1);
           res.writeHead(status, hhS);
           let closed = false;
@@ -27555,7 +27636,7 @@ const server = http.createServer(async (req, res) => {
             const chunk = Buffer.concat(pieces);
             if (!chunk.length) { if (job.done) break; await job.waitFor(pos + 1); continue; }
             pos += chunk.length;
-            if (!res.write(chunk)) await new Promise(r => res.once('drain', r));
+            if (!res.write(chunk)) await new Promise(r => { const dn = () => r(); res.once('drain', dn); res.once('close', dn); });
           }
           return res.end();
         }
@@ -27599,6 +27680,7 @@ const server = http.createServer(async (req, res) => {
               if (up.body) await new Promise(done => { try { pipeline(Readable.fromWeb(up.body), res, () => done()); } catch (e) { done(); } });
               return;
             }
+            if (up.status === 416) { res.writeHead(416, { 'content-range': up.headers.get('content-range') || 'bytes */*' }); return res.end(); }
             tried.add('file:' + hit2.client);
           } catch { tried.add('file:' + hit2.client); /* next lane / round / legacy chain */ }
         } else if (hit2.lane === 'remux') {
@@ -27644,14 +27726,14 @@ const server = http.createServer(async (req, res) => {
         const pf = ph ? pickPipedFile(ph.data) : null;
         if (!pf) break;
         try {
-          const up = await fetch(pf.url, { headers: { 'user-agent': BROWSER_UA, ...(range ? { range } : {}) } });
+          const up = await fetch(pf.url, { headers: { 'user-agent': BROWSER_UA, ...(range ? { range } : {}) }, signal: AbortSignal.timeout(20000) });
           if (up.status === 200 || up.status === 206) {
             const hh = {};
             for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) { const v = up.headers.get(h); if (v && !(h === 'content-length' && up.headers.get('content-encoding'))) hh[h] = v; }
             if (wantDl && up.status === 200) { const nm = String((ph && ph.data && ph.data.title) || '').replace(/[^\w \-\.]/g, '').trim().slice(0, 80); hh['content-disposition'] = 'attachment; filename="' + (nm || ('video-' + vidId)) + '.mp4"'; }
             res.writeHead(up.status, hh);
-            if (up.body) { const reader = up.body.getReader(); while (true) { const { done, value } = await reader.read(); if (done) break; res.write(Buffer.from(value)); } }
-            return res.end();
+            if (up.body) await new Promise(done => { try { pipeline(Readable.fromWeb(up.body), res, () => done()); } catch (e) { done(); } });
+            return;
           }
         } catch { /* retry fresh once, then fall through */ }
       }
@@ -27662,13 +27744,13 @@ const server = http.createServer(async (req, res) => {
       if (!fmt) break;
       let absUrl; try { absUrl = new URL(fmt.url, hit.inst).href; } catch { absUrl = fmt.url; }
       try {
-        const up = await fetch(absUrl, { headers: { 'user-agent': BROWSER_UA, ...(range ? { range } : {}) } });
+        const up = await fetch(absUrl, { headers: { 'user-agent': BROWSER_UA, ...(range ? { range } : {}) }, signal: AbortSignal.timeout(20000) });
         if ((up.status === 403 || up.status === 500 || up.status === 502) && attempt === 0) { hit = await fetchVideoInfo(vidId, true); continue; }
         const hh = {};
         for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) { const v = up.headers.get(h); if (v && !(h === 'content-length' && up.headers.get('content-encoding'))) hh[h] = v; }
         res.writeHead(up.status, hh);
-        if (up.body) { const reader = up.body.getReader(); while (true) { const { done, value } = await reader.read(); if (done) break; res.write(Buffer.from(value)); } }
-        return res.end();
+        if (up.body) await new Promise(done => { try { pipeline(Readable.fromWeb(up.body), res, () => done()); } catch (e) { done(); } });
+        return;
       } catch { if (attempt === 0) { hit = await fetchVideoInfo(vidId, true); continue; } }
     }
     res.writeHead(502); return res.end('stream unavailable');
@@ -27683,7 +27765,7 @@ const server = http.createServer(async (req, res) => {
     const ytM = ytMirror(dest); if (ytM) { res.writeHead(302, { location: ytM }); return res.end(); }
     if (u.searchParams.get('classic') === '1') { res.writeHead(302, { location: proxied(dest) }); return res.end(); }
     if (staleVdGate(req, res, u)) return;
-    const engPick = (u.searchParams.get('eng') === 'uv' || u.searchParams.get('eng') === 'sj' || u.searchParams.get('eng') === 'vd') ? u.searchParams.get('eng') : (((String(req.headers.cookie || '').match(/(?:^|;\s*)gx_eng=(sj|uv|vd)/) || [])[1]) || 'sj');
+    const engPick = isVdHost(dest) ? 'vd' : ((u.searchParams.get('eng') === 'uv' || u.searchParams.get('eng') === 'sj' || u.searchParams.get('eng') === 'vd') ? u.searchParams.get('eng') : (((String(req.headers.cookie || '').match(/(?:^|;\s*)gx_eng=(sj|uv|vd)/) || [])[1]) || 'sj')) ;
     if (engPick === 'vd') { if (String(req.headers['sec-fetch-dest'] || '') === 'iframe') { res.writeHead(302, { location: gproxied(dest) }); return res.end(); } res.writeHead(302, { location: '/appplay?u=' + encodeURIComponent(dest) + '&t=' + encodeURIComponent(new URL(dest).hostname.replace(/^www\./, '')) }); return res.end(); }
     if (engPick === 'sj' && SJ_OK()) { res.writeHead(302, { location: '/sj/service/' + sjEncodeUrl(dest) }); return res.end(); }
     if (UV_OK()) { res.writeHead(302, { location: '/uv/service/' + uvEncodeUrl(dest) }); return res.end(); }
@@ -27754,7 +27836,7 @@ const server = http.createServer(async (req, res) => {
     if (u.search) targetStr += (targetStr.includes('?') ? '&' : '?') + u.search.slice(1);
     return handleProxy(req, res, targetStr);
   }
-  if (u.pathname === '/uv-test') {
+  if (u.pathname === '/uv-test') { if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('nope'); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
     return res.end('<!doctype html><meta charset="utf-8"><title>uv test</title><div id="out">running</div>' +
     '<script src="/uv-assets/baremux/index.js?e=68"></' + 'script>' +
@@ -27875,10 +27957,10 @@ const server = http.createServer(async (req, res) => {
   }
   if (u.pathname === '/healthz') {
     res.writeHead(200, { 'content-type': 'text/plain' });
-    return res.end('ok store=' + (STORE_ON ? 'on' : 'off') + ' hydrated=' + (storeHydrated ? '1' : '0') + ' accounts=' + ACCOUNTS.size + ' sessions=' + SESSIONS.size + ' requests=' + GAME_REQUESTS.size);
+    return res.end(isAdminReq(req) ? ('ok store=' + (STORE_ON ? 'on' : 'off') + ' hydrated=' + (storeHydrated ? '1' : '0') + ' accounts=' + ACCOUNTS.size + ' sessions=' + SESSIONS.size + ' requests=' + GAME_REQUESTS.size) : 'ok');
   }
   if (u.pathname === '/wisp-test') {
-    if (!/\bsix_in=/.test(req.headers.cookie || '')) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('nope'); }
+    if (!isAdminReq(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('nope'); }
     res.writeHead(200, { 'content-type': 'application/json' });
     const stage = { impl: SJ_WISP_IMPL, step: 'start' };
     let done = false;
@@ -27904,7 +27986,7 @@ const server = http.createServer(async (req, res) => {
   }
   res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
   res.end('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — 6ixNetworks</title><style>' + GALAXY_CSS + '</style></head><body><div style="text-align:center;max-width:440px;margin:auto;padding:32px 20px"><svg width="46" height="46" viewBox="0 0 24 24" fill="rgb(var(--star))" aria-hidden="true"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg><h1 style="font-size:68px;margin:10px 0 2px">404</h1><p class="sub" style="margin-bottom:26px">this page is not on the network.<br>six checked everywhere. everywhere.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="/" style="background:#fafafa;color:#0a0a0b;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">go home</a><a href="/gs" style="background:#17171a;color:#f4f4f5;border:1px solid rgba(255,255,255,.16);padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px">play games</a></div></div></body></html>');
-});
+}
 
 // v208: generic websocket proxy for proxied pages — the shim rewrites
 // ws/wss urls on classic-proxy pages to /wsx?u=<b64 target>, and the
@@ -27954,7 +28036,7 @@ server.on('upgrade', (req, socket, head) => {
   try { const p = new URL(req.url, 'http://x').pathname; if (SJ_WISP && (p === '/wisp' || p === '/wisp/')) { if (!wispAllowed(req)) { try { socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); socket.destroy(); } catch (e) {} return; } return SJ_WISP.routeRequest(req, socket, head); } if (p === '/wsx') return handleWsx(req, socket, head); } catch (e) {}
   return chatUpgrade(req, socket, head);
 });
-server.keepAliveTimeout = 75000; server.headersTimeout = 80000;
+server.keepAliveTimeout = 75000; server.headersTimeout = 80000; server.requestTimeout = 300000;
 setInterval(() => { if (STORE_ON && (!storeHydrated || ACCOUNTS.size === 0)) hydrateStore().catch(() => {}); }, 60000);
 // ---------- v433: built-in tunnel — `node server.js` is the whole host.
 // On boot the server launches cloudflared itself, so there is no second

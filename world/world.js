@@ -2223,8 +2223,8 @@ function createWorld(ctx) {
 
     if (u.pathname === '/api/world/race-start' && req.method === 'POST') {
       const cid = String(b.course || '');
-      const C = RACE_COURSES[cid];
-      if (!C) { J({ ok: false, err: 'no such course' }, 400); return true; }
+      const C = Object.hasOwn(RACE_COURSES, cid) ? RACE_COURSES[cid] : null;
+      if (!C || !Array.isArray(C.pts)) { J({ ok: false, err: 'no such course' }, 400); return true; }
       const p = P.get(me);
       if (!p || p.house || p.inst) { J({ ok: false, err: 'not out in the world rn' }, 400); return true; }
       if (dist(p.x, p.y, C.pts[0][0], C.pts[0][1]) > 300) { J({ ok: false, err: 'get to the start first — ' + C.startLabel }, 400); return true; }
@@ -2433,8 +2433,8 @@ function createWorld(ctx) {
       }
       if (act === 'cancel') {
         const lid = String(b.lid || '');
-        const l = reg.list[lid];
-        if (!l) { J({ ok: false, err: 'that listing is gone' }, 400); return true; }
+        const l = Object.hasOwn(reg.list, lid) ? reg.list[lid] : null;
+        if (!l || !Number.isFinite(l.price)) { J({ ok: false, err: 'that listing is gone' }, 400); return true; }
         if (l.seller !== me) { J({ ok: false, err: 'not ur listing' }, 403); return true; }
         if (MKT_INFLIGHT.has(lid)) { J({ ok: false, err: 'that listing is mid-sale — try again in a sec' }, 409); return true; }
         delete reg.list[lid]; mktSave(reg);
@@ -2445,8 +2445,8 @@ function createWorld(ctx) {
       }
       if (act === 'buy') {
         const lid = String(b.lid || '');
-        const l = reg.list[lid];
-        if (!l) { J({ ok: false, err: 'that listing just sold or expired' }, 400); return true; }
+        const l = Object.hasOwn(reg.list, lid) ? reg.list[lid] : null;
+        if (!l || !Number.isFinite(l.price)) { J({ ok: false, err: 'that listing just sold or expired' }, 400); return true; }
         if (l.seller === me) { J({ ok: false, err: 'thats ur own listing' }, 400); return true; }
         if (MKT_INFLIGHT.has(lid)) { J({ ok: false, err: 'someone is buying that right now' }, 409); return true; }
         let bal0 = 0; try { bal0 = ctx.getCents(me) || 0; } catch { }
@@ -3023,9 +3023,9 @@ function createWorld(ctx) {
       if (BUYLOCK.has(me)) { J({ ok: false, err: 'one purchase at a time' }, 429); return true; }
       const kind = String(b.kind || ''), id = String(b.id || '');
       let price = -1, label = '';
-      if (kind === 'style' && HOUSE_STYLES[id]) { price = HOUSE_STYLES[id].price; label = HOUSE_STYLES[id].name; }
+      if (kind === 'style' && Object.hasOwn(HOUSE_STYLES, id)) { price = HOUSE_STYLES[id].price; label = HOUSE_STYLES[id].name; }
       else if (kind === 'size' && HOUSE_SIZES[Number(id)]) { price = HOUSE_SIZES[Number(id)].price; label = HOUSE_SIZES[Number(id)].name + ' room'; }
-      else if (kind === 'furn' && FURN[id]) { price = FURN[id].price; label = FURN[id].name; }
+      else if (kind === 'furn' && Object.hasOwn(FURN, id)) { price = FURN[id].price; label = FURN[id].name; }
       if (price < 0) { J({ ok: false, err: 'bad item' }, 400); return true; }
       if (kind === 'style' && houseOf(me).style === id) { J({ ok: false, err: 'ur house already looks like that' }); return true; }
       if (kind === 'size') { const curS = houseSize(houseOf(me)); if (Number(id) !== curS + 1) { J({ ok: false, err: Number(id) <= curS ? 'ur house is already that big' : 'expand one step at a time' }); return true; } }
@@ -3245,8 +3245,8 @@ function createWorld(ctx) {
       if (BUYLOCK.has(me)) { J({ ok: false, err: 'one purchase at a time' }, 429); return true; }
       BUYLOCK.add(me);
       try {
-        const it = SHOP.BY_ID[String(b.id || '')];
-        if (!it) { J({ ok: false, err: 'no such item' }, 400); return true; }
+        const it = Object.hasOwn(SHOP.BY_ID, String(b.id || '')) ? SHOP.BY_ID[String(b.id || '')] : null;
+        if (!it || !Number.isFinite(it.price)) { J({ ok: false, err: 'no such item' }, 400); return true; }
         if (it.vaultOnly) { J({ ok: false, err: 'that one is not for sale — it waits somewhere hidden' }); return true; }
         if (it.craftOnly) { J({ ok: false, err: 'that one is crafted, not bought — open the crafting panel' }); return true; }
         let inv = [];
@@ -3318,7 +3318,7 @@ function createWorld(ctx) {
       return true;
     }
     if (u.pathname === '/api/world/door' && req.method === 'POST') {
-      const d = DOORS[String(b.id || '')];
+      const d = Object.hasOwn(DOORS, String(b.id || '')) ? DOORS[String(b.id || '')] : null;
       const p = P.get(me);
       if (!d || !p) { J({ ok: false, err: 'no door here' }); return true; }
       if (dist(p.x, p.y, d.fx, d.fy) > 110) { J({ ok: false, err: 'stand at the door first' }); return true; }
