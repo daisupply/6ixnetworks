@@ -14786,8 +14786,8 @@ function itPick(sd) {
   fmts.sort((a, b) => (b.height || 0) - (a.height || 0));
   const muxed = fmts.find(f => (f.height || 0) <= 720) || fmts[fmts.length - 1] || null;
   const ad = (sd.adaptiveFormats || []).filter(f => f && f.url);
-  const vids = ad.filter(f => /video\/mp4/.test(f.mimeType || '') && (f.mimeType || '').includes('avc1')).sort((a, b) => (b.height || 0) - (a.height || 0));
-  const v = vids.find(f => (f.height || 0) <= 720) || vids[0] || null;
+  const vids = ad.filter(f => /video\/mp4/.test(f.mimeType || '') && (f.mimeType || '').includes('avc1')).sort((a, b) => ((b.height || 0) - (a.height || 0)) || ((a.fps || 30) - (b.fps || 30)));
+  const v = vids.find(f => (f.height || 0) <= 720 && (f.fps || 30) <= 30) || vids.find(f => (f.height || 0) <= 720) || vids[0] || null;
   const a = ad.filter(f => /audio\/mp4/.test(f.mimeType || '')).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0] || null;
   return { muxed: muxed ? { url: muxed.url, h: muxed.height || 0 } : null, pair: (v && a) ? { v: { url: v.url, h: v.height || 0 }, a: { url: a.url } } : null };
 }
@@ -14835,7 +14835,7 @@ async function ytResolve(vidId, fresh, exclude) {
     if (exclude && exclude.has(cand.lane + ':' + cand.client)) continue;
     if (cand.lane === 'remux') {
       if (!await ffmpegBin()) continue;
-      if (await ytProbe(cand.pair.v.url, cand.ua) && await ytProbe(cand.pair.a.url, cand.ua)) { const hit = { ...cand }; itFileCache.set(vidId, { at: Date.now(), hit }); if (itFileCache.size > 60) itFileCache.delete(itFileCache.keys().next().value); return hit; }
+      if ((await Promise.all([ytProbe(cand.pair.v.url, cand.ua), ytProbe(cand.pair.a.url, cand.ua)])).every(Boolean)) { const hit = { ...cand }; itFileCache.set(vidId, { at: Date.now(), hit }); if (itFileCache.size > 60) itFileCache.delete(itFileCache.keys().next().value); return hit; }
     } else if (await ytProbe(cand.muxed.url, cand.ua)) {
       const hit = { ...cand }; itFileCache.set(vidId, { at: Date.now(), hit }); if (itFileCache.size > 60) itFileCache.delete(itFileCache.keys().next().value); return hit;
     }
@@ -14883,6 +14883,7 @@ function ytAudioJob(vidId) {
   job.waitFor = (n) => new Promise(res => { const chk = () => { if (job.done || job.err || job.have >= n) res(); else job.waiters.push(chk); }; chk(); });
   (async () => {
     let ah = await ytResolveMuxed(vidId);
+    if (!ah) ah = await ytResolveAudio(vidId);
     if (!ah) { job.err = true; job.done = true; wake(); itJobCache.delete(vidId); return; }
     job.title = ah.title || '';
     try {
@@ -14894,7 +14895,7 @@ function ytAudioJob(vidId) {
         const CH = job.have === 0 ? 65536 : 524288;
         let b = null, st = 0;
         for (let att = 0; att < 3 && !b; att++) {
-          if (att > 0) { itMuxCache.delete(vidId); const nah = await ytResolveMuxed(vidId); if (nah) ah = nah; }
+          if (att > 0) { itMuxCache.delete(vidId); itAudioCache.delete(vidId); const nah = (await ytResolveMuxed(vidId)) || (await ytResolveAudio(vidId)); if (nah) ah = nah; }
           try {
             const r = await fetch(ah.url, { headers: { 'user-agent': ah.ua, range: 'bytes=' + job.have + '-' + (job.have + CH - 1) }, signal: AbortSignal.timeout(30000) });
             if (r.status === 206 || r.status === 200) {
@@ -14941,6 +14942,40 @@ async function ytResolveAudio(vidId) {
     }
   }
   return null;
+}
+// v620 own backend: googlevideo 403s ffmpeg's own http client on
+// many adaptive urls (60fps itags especially) while node's fetch
+// with a Range header gets 206s from the same urls. so WE fetch:
+// ranged chunks in node, pumped into ffmpeg over fd pipes 3/4,
+// ffmpeg only muxes. nothing is saved to disk.
+async function ytPumpTo(url, ua, out, alive) {
+  let pos = 0;
+  try {
+    for (let guard = 0; guard < 4000; guard++) {
+      if (alive && !alive()) break;
+      const CH = pos === 0 ? 262144 : 1048576;
+      let b = null, st = 0, total = 0;
+      for (let att = 0; att < 3 && !b; att++) {
+        try {
+          const r = await fetch(url, { headers: { 'user-agent': ua, range: 'bytes=' + pos + '-' + (pos + CH - 1) }, signal: AbortSignal.timeout(30000) });
+          if (r.status === 206 || r.status === 200) {
+            const cr = r.headers.get('content-range') || '';
+            if (cr.indexOf('/') >= 0) total = parseInt(cr.split('/')[1], 10) || 0;
+            b = Buffer.from(await r.arrayBuffer());
+            st = r.status;
+          }
+        } catch (e) { /* retry chunk */ }
+      }
+      if (!b || !b.length) break;
+      pos += b.length;
+      if (!out.write(b)) await new Promise(r => { out.once('drain', r); out.once('error', r); out.once('close', r); });
+      if (st === 200) break;
+      if (total && pos >= total) break;
+      if (b.length < CH && !total) break;
+    }
+  } catch (e) { /* client gone / ffmpeg killed */ }
+  try { out.end(); } catch (e) {}
+  return pos;
 }
 // ffmpeg powers the remux lane. on the windows host it is fetched
 // once, on first need, into bin/ next to server.js (static essentials
@@ -27448,7 +27483,7 @@ const server = http.createServer(async (req, res) => {
       // goes straight to the job, which resolves once, inside.
       let ah = null;
       if (wantDl) {
-        ah = await ytResolveMuxed(vidId);
+        ah = (await ytResolveMuxed(vidId)) || (await ytResolveAudio(vidId));
         if (!ah) { res.writeHead(502); return res.end('audio unavailable'); }
       }
       if (wantDl) {
@@ -27456,8 +27491,12 @@ const server = http.createServer(async (req, res) => {
         if (bin) {
           const { spawn } = require('child_process');
           const nm = String(ah.title || '').replace(/[^\w \-\.]/g, '').trim().slice(0, 80) || ('song-' + vidId);
-          const ff = spawn(bin, ['-loglevel', 'error', '-rw_timeout', '20000000', '-user_agent', ah.ua, '-i', ah.url, '-vn', '-c:a', 'libmp3lame', '-q:a', '2', '-f', 'mp3', 'pipe:1'], { stdio: ['ignore', 'pipe', 'ignore'] });
-          res.on('close', () => { try { ff.kill('SIGKILL'); } catch { } });
+          const ff = spawn(bin, ['-loglevel', 'error', '-i', 'pipe:3', '-vn', '-c:a', 'libmp3lame', '-q:a', '2', '-f', 'mp3', 'pipe:1'], { stdio: ['ignore', 'pipe', 'ignore', 'pipe'] });
+          let ffAlive = true;
+          ff.on('close', () => { ffAlive = false; });
+          ff.stdio[3].on('error', () => {});
+          ytPumpTo(ah.url, ah.ua, ff.stdio[3], () => ffAlive).catch(() => {});
+          res.on('close', () => { ffAlive = false; try { ff.kill('SIGKILL'); } catch { } });
           const firstChunk = await new Promise(done => {
             let settled = false;
             const to = setTimeout(() => { if (!settled) { settled = true; done(null); } }, 15000);
@@ -27568,15 +27607,20 @@ const server = http.createServer(async (req, res) => {
             const { spawn } = require('child_process');
             const hh = { 'content-type': 'video/mp4', 'cache-control': 'no-store' };
             if (wantDl) { const nm = String(hit2.title || '').replace(/[^\w \-\.]/g, '').trim().slice(0, 80); hh['content-disposition'] = 'attachment; filename="' + (nm || ('video-' + vidId)) + '.mp4"'; }
-            const ff = spawn(bin, ['-loglevel', 'error', '-rw_timeout', '20000000', '-user_agent', hit2.ua, '-i', hit2.pair.v.url, '-user_agent', hit2.ua, '-i', hit2.pair.a.url, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1'], { stdio: ['ignore', 'pipe', 'ignore'] });
-            res.on('close', () => { try { ff.kill('SIGKILL'); } catch { } });
+            const ff = spawn(bin, ['-loglevel', 'error', '-i', 'pipe:3', '-i', 'pipe:4', '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1'], { stdio: ['ignore', 'pipe', 'ignore', 'pipe', 'pipe'] });
+            let ffAlive = true;
+            ff.on('close', () => { ffAlive = false; });
+            ff.stdio[3].on('error', () => {}); ff.stdio[4].on('error', () => {});
+            ytPumpTo(hit2.pair.v.url, hit2.ua, ff.stdio[3], () => ffAlive).catch(() => {});
+            ytPumpTo(hit2.pair.a.url, hit2.ua, ff.stdio[4], () => ffAlive).catch(() => {});
+            res.on('close', () => { ffAlive = false; try { ff.kill('SIGKILL'); } catch { } });
             // v273: the probe fetches with plain http — ffmpeg is a
             // different animal and some pairs die in its hands. never
             // commit the response until ffmpeg itself produces bytes;
             // a dead lane gets excluded and the walk tries the next.
             const firstChunk = await new Promise(done => {
               let settled = false;
-              const to = setTimeout(() => { if (!settled) { settled = true; done(null); } }, 12000);
+              const to = setTimeout(() => { if (!settled) { settled = true; done(null); } }, 20000);
               ff.stdout.once('data', (chunk) => { if (!settled) { settled = true; clearTimeout(to); try { ff.stdout.pause(); } catch { } done(chunk); } });
               ff.on('error', () => { if (!settled) { settled = true; clearTimeout(to); done(null); } });
               ff.on('close', () => { if (!settled) { settled = true; clearTimeout(to); done(null); } });
@@ -27614,7 +27658,7 @@ const server = http.createServer(async (req, res) => {
     }
     let hit = await fetchVideoInfo(vidId);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const fmt = hit ? pickStreams(hit.data)[kind] : null;
+      const fmt = hit ? pickStreams(hit.data)[kind === 'p' ? 'p' : kind] : null;
       if (!fmt) break;
       let absUrl; try { absUrl = new URL(fmt.url, hit.inst).href; } catch { absUrl = fmt.url; }
       try {
