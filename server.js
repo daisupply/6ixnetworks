@@ -14820,7 +14820,7 @@ function itPick(sd) {
   const vids = ad.filter(f => /video\/mp4/.test(f.mimeType || '') && (f.mimeType || '').includes('avc1')).sort((a, b) => ((b.height || 0) - (a.height || 0)) || ((a.fps || 30) - (b.fps || 30)));
   const v = vids.find(f => (f.height || 0) <= 720 && (f.fps || 30) <= 30) || vids.find(f => (f.height || 0) <= 720) || vids[0] || null;
   const a = ad.filter(f => /audio\/mp4/.test(f.mimeType || '')).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0] || null;
-  return { muxed: muxed ? { url: muxed.url, h: muxed.height || 0 } : null, pair: (v && a) ? { v: { url: v.url, h: v.height || 0 }, a: { url: a.url } } : null };
+  return { muxed: muxed ? { url: muxed.url, h: muxed.height || 0, len: +muxed.contentLength || 0 } : null, pair: (v && a) ? { v: { url: v.url, h: v.height || 0, len: +v.contentLength || 0 }, a: { url: a.url, len: +a.contentLength || 0 } } : null };
 }
 async function itClientFile(cl, vidId) {
   const r = await fetch('https://www.youtube.com/youtubei/v1/player?key=' + cl.key + '&prettyPrint=false', {
@@ -15011,6 +15011,349 @@ async function ytPumpTo(url, ua, out, alive) {
   try { out.end(); } catch (e) {}
   return pos;
 }
+// v622 local-save playback: the live fragmented remux had no known
+// duration (player showed 3s, then 10s, always ~2s ahead of the
+// playhead) and any upstream hiccup ended the stream mid-video, which
+// the browser read as "ended" ~20-60s in. so stream mode now SAVES
+// LOCALLY first: tracks download in parallel ranged chunks to disk,
+// ffmpeg muxes a complete faststart mp4 (moov up front, real
+// duration), and playback serves that file with Content-Length +
+// Accept-Ranges. cache hits are instant + seekable. first play waits
+// for the save (player polls kind=s and shows %) — correctness over
+// a fake-instant start that restarts. warm starts the save early.
+const ytLocalJobs = new Map();      // vidId -> job (shared by all waiters)
+const ytLocalFails = new Map();     // vidId -> failed-at (short cooldown)
+const ytLocalServing = new Map();   // vidId -> open response count
+let ytLocalRunning = 0;
+const ytLocalQueue = [];
+let ytLocalInited = false;
+function ytCacheDir() {
+  const path = require('path');
+  return process.env.YT_CACHE_DIR || path.join(__dirname, 'yt-cache');
+}
+function ytCacheCapBytes() { return Math.max(16, +process.env.YT_CACHE_MAX_MB || 4096) * 1024 * 1024; }
+function ytCacheFileCapBytes() { return Math.max(16, +process.env.YT_CACHE_FILE_MAX_MB || 1024) * 1024 * 1024; }
+function ytCacheInit() {
+  if (ytLocalInited) return;
+  ytLocalInited = true;
+  try {
+    const fs = require('fs'), path = require('path');
+    const dir = ytCacheDir();
+    fs.mkdirSync(dir, { recursive: true });
+    // crash/restart leftovers: partial downloads are never playable
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith('.part')) { try { fs.unlinkSync(path.join(dir, f)); } catch (e) {} }
+    }
+    ytCacheEvict(null);
+  } catch (e) { /* cache is best-effort; legacy lanes still work */ }
+}
+function ytCachePaths(vidId) {
+  const path = require('path');
+  const dir = ytCacheDir();
+  return { dir, file: path.join(dir, vidId + '.mp4'), meta: path.join(dir, vidId + '.json') };
+}
+function ytCacheEntry(vidId) {
+  if (!/^[\w-]{6,20}$/.test(vidId)) return null;
+  ytCacheInit();
+  try {
+    const fs = require('fs');
+    const p = ytCachePaths(vidId);
+    const st = fs.statSync(p.file);
+    if (!st.isFile() || st.size < 65536) return null;
+    let meta = {};
+    try { meta = JSON.parse(fs.readFileSync(p.meta, 'utf8')) || {}; } catch (e) {}
+    return { file: p.file, size: st.size, dur: +meta.dur || 0, title: meta.title || '', mtime: st.mtimeMs };
+  } catch (e) { return null; }
+}
+function ytCacheEvict(keepId) {
+  try {
+    const fs = require('fs'), path = require('path');
+    const dir = ytCacheDir();
+    const cap = ytCacheCapBytes();
+    const items = [];
+    let total = 0;
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.mp4')) continue;
+      const fp = path.join(dir, f);
+      try { const st = fs.statSync(fp); items.push({ id: f.slice(0, -4), fp, size: st.size, mtime: st.mtimeMs }); total += st.size; } catch (e) {}
+    }
+    items.sort((a, b) => a.mtime - b.mtime); // LRU: oldest touch first
+    for (const it of items) {
+      if (total <= cap) break;
+      if (it.id === keepId || ytLocalJobs.has(it.id) || (ytLocalServing.get(it.id) || 0) > 0) continue;
+      try { fs.unlinkSync(it.fp); total -= it.size; } catch (e) {}
+      try { fs.unlinkSync(path.join(dir, it.id + '.json')); } catch (e) {}
+    }
+  } catch (e) {}
+}
+// parallel ranged download of one track to a local file. completeness
+// is verified against the upstream total — a short download is an
+// error, never a "complete" file (that was the restart bug).
+async function ytDlTrack(url, ua, dest, capBytes, onBytes, refresh) {
+  let curUrl = url, curUa = ua, lastRefresh = 0, refreshPromise = null;
+  const doRefresh = async () => {
+    if (!refresh) return;
+    if (refreshPromise) return refreshPromise;
+    if (Date.now() - lastRefresh < 8000) return;
+    lastRefresh = Date.now();
+    refreshPromise = (async () => {
+      try { const r = await refresh(); if (r && r.url) { curUrl = r.url; if (r.ua) curUa = r.ua; } } catch (e) {}
+      refreshPromise = null;
+    })();
+    return refreshPromise;
+  };
+  const fs = require('fs');
+  let total = 0;
+  {
+    const r = await fetch(curUrl, { headers: { 'user-agent': curUa, range: 'bytes=0-0' }, signal: AbortSignal.timeout(20000) });
+    if (r.status === 206) {
+      const cr = r.headers.get('content-range') || '';
+      if (cr.indexOf('/') >= 0) total = parseInt(cr.split('/')[1], 10) || 0;
+      try { if (r.body) await r.body.cancel(); } catch (e) {}
+    } else if (r.status === 200) {
+      // upstream ignored Range: stream the whole body sequentially
+      total = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+      if (total > capBytes) { try { if (r.body) await r.body.cancel(); } catch (e) {} throw new Error('toobig'); }
+      const fh = await fs.promises.open(dest, 'w');
+      let have = 0;
+      try {
+        for await (const chunk of r.body) {
+          have += chunk.length;
+          if (have > capBytes) throw new Error('toobig');
+          await fh.write(chunk);
+          if (onBytes) onBytes(chunk.length, total);
+        }
+      } finally { await fh.close().catch(() => {}); }
+      if (total && have < total) throw new Error('short');
+      return have;
+    } else {
+      try { if (r.body) await r.body.cancel(); } catch (e) {}
+      throw new Error('upstream ' + r.status);
+    }
+  }
+  if (!total) throw new Error('no total');
+  if (total > capBytes) throw new Error('toobig');
+  const fh = await fs.promises.open(dest, 'w');
+  try {
+    await fh.truncate(total);
+    const CH = 1024 * 1024;
+    const nChunks = Math.ceil(total / CH);
+    let next = 0, have = 0, failed = null;
+    // googlevideo 403s some large/parallel range asks: subdivide a
+    // refused chunk into smaller pieces instead of dying on it
+    const fetchRange = async (start, end) => {
+      const want = end - start + 1;
+      let lastErr = null;
+      // burst-quota 403s refill over time: ride them out with
+      // escalating backoff instead of failing the whole save
+      for (let att = 0; att < 7; att++) {
+        try {
+          const r = await fetch(curUrl, { headers: { 'user-agent': curUa, range: 'bytes=' + start + '-' + end }, signal: AbortSignal.timeout(45000) });
+          if (r.status !== 206 && r.status !== 200) { try { if (r.body) await r.body.cancel(); } catch (e) {} throw new Error('chunk ' + r.status); }
+          let b = Buffer.from(await r.arrayBuffer());
+          if (r.status === 200) b = b.subarray(start, end + 1);
+          if (b.length !== want) throw new Error('chunk short ' + b.length + '/' + want);
+          await fh.write(b, 0, b.length, start);
+          have += b.length;
+          if (onBytes) onBytes(b.length, total);
+          return;
+        } catch (e) { lastErr = e; if (att === 1) await doRefresh(); await sleep(Math.min(20000, 1000 * Math.pow(2, att))); }
+      }
+      if (want > 262144) {
+        const mid = start + Math.floor(want / 2) - 1;
+        await fetchRange(start, mid);
+        await fetchRange(mid + 1, end);
+        return;
+      }
+      throw lastErr || new Error('chunk failed');
+    };
+    const worker = async () => {
+      while (!failed) {
+        const i = next++;
+        if (i >= nChunks) return;
+        const start = i * CH, end = Math.min(total - 1, start + CH - 1);
+        try { await fetchRange(start, end); } catch (e) { failed = e; }
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    if (failed) throw failed;
+    if (have !== total) throw new Error('short ' + have + '/' + total);
+    return total;
+  } finally { await fh.close().catch(() => {}); }
+}
+function ytFfmpegRun(bin, args, timeoutMs) {
+  return new Promise(resolve => {
+    const { spawn } = require('child_process');
+    let errTail = '', done = false;
+    const ff = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+    const to = setTimeout(() => { try { ff.kill('SIGKILL'); } catch (e) {} }, timeoutMs || 600000);
+    ff.stderr.on('data', d => { errTail = (errTail + d.toString()).slice(-8192); });
+    ff.on('error', () => { if (!done) { done = true; clearTimeout(to); resolve({ code: -1, err: errTail }); } });
+    ff.on('close', code => { if (!done) { done = true; clearTimeout(to); resolve({ code, err: errTail }); } });
+  });
+}
+async function ytProbeDur(bin, file) {
+  if (!bin) return 0;
+  const r = await ytFfmpegRun(bin, ['-i', file], 30000);
+  const m = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(r.err || '');
+  return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : 0;
+}
+async function ytLocalBuild(vidId, job) {
+  const fs = require('fs'), path = require('path');
+  ytCacheInit();
+  const p = ytCachePaths(vidId);
+  fs.mkdirSync(p.dir, { recursive: true });
+  const tag = vidId + '.' + process.pid + '.' + Math.random().toString(36).slice(2, 8);
+  const tmpOut = path.join(p.dir, tag + '.out.part');
+  const tmpV = path.join(p.dir, tag + '.v.part');
+  const tmpA = path.join(p.dir, tag + '.a.part');
+  const cleanup = () => { for (const f of [tmpOut, tmpV, tmpA]) { try { fs.unlinkSync(f); } catch (e) {} } };
+  const cap = ytCacheFileCapBytes();
+  const tried = new Set();
+  try {
+    for (let round = 0; round < 5; round++) {
+      const hit = await ytResolve(vidId, round > 0, tried);
+      if (!hit) {
+        // upstream walls are flaky per-attempt (legacy fresh-walk often
+        // lands seconds later) — retry resolve before giving up
+        console.log('[yt-local] resolve null', vidId, 'round', round);
+        if (round < 2) { await sleep(2000); continue; }
+        break;
+      }
+      job.title = hit.title || job.title || '';
+      try {
+        job.state = 'caching'; job.have = 0; job.total = 0;
+        const trackTotals = {};
+        const onBytes = (key) => (n, tot) => {
+          if (tot) trackTotals[key] = tot;
+          job.have += n;
+          job.total = Object.values(trackTotals).reduce((a, b) => a + b, 0);
+        };
+        const bin = await ffmpegBin();
+        if (hit.lane === 'remux') {
+          if (!bin) { tried.add('remux:' + hit.client); continue; }
+          const mkRefresh = (track) => async () => {
+            const h2 = await ytResolve(vidId, true);
+            if (!h2 || h2.lane !== 'remux' || !h2.pair) return null;
+            const t = track === 'v' ? h2.pair.v : h2.pair.a;
+            return t && t.url ? { url: t.url, ua: h2.ua } : null;
+          };
+          await Promise.all([
+            ytDlTrack(hit.pair.v.url, hit.ua, tmpV, cap, onBytes('v'), mkRefresh('v')),
+            ytDlTrack(hit.pair.a.url, hit.ua, tmpA, cap, onBytes('a'), mkRefresh('a')),
+          ]);
+          job.state = 'muxing';
+          const r = await ytFfmpegRun(bin, ['-y', '-loglevel', 'error', '-i', tmpV, '-i', tmpA, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags', '+faststart', '-f', 'mp4', tmpOut]);
+          if (r.code !== 0) throw new Error('mux failed: ' + String(r.err || '').slice(-200));
+        } else {
+          await ytDlTrack(hit.muxed.url, hit.ua, tmpV, cap, onBytes('v'), async () => {
+            const h2 = await ytResolve(vidId, true);
+            return (h2 && h2.lane === 'file' && h2.muxed && h2.muxed.url) ? { url: h2.muxed.url, ua: h2.ua } : null;
+          });
+          job.state = 'muxing';
+          if (bin) {
+            const r = await ytFfmpegRun(bin, ['-y', '-loglevel', 'error', '-i', tmpV, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', '-movflags', '+faststart', '-f', 'mp4', tmpOut]);
+            if (r.code !== 0) throw new Error('remux failed: ' + String(r.err || '').slice(-200));
+          } else {
+            fs.renameSync(tmpV, tmpOut);
+          }
+        }
+        const st = fs.statSync(tmpOut);
+        if (!st.size || st.size < 65536) throw new Error('tiny output');
+        if (st.size > cap) throw new Error('toobig');
+        const dur = await ytProbeDur(bin, tmpOut);
+        if (bin && !(dur > 1)) throw new Error('no duration');
+        fs.renameSync(tmpOut, p.file);
+        try { fs.writeFileSync(p.meta, JSON.stringify({ dur, title: job.title || '', at: Date.now() })); } catch (e) {}
+        cleanup();
+        ytCacheEvict(vidId);
+        console.log('[yt-local] saved', vidId, st.size, 'bytes dur', Math.round(dur));
+        return ytCacheEntry(vidId);
+      } catch (e) {
+        console.log('[yt-local] save failed', vidId, hit.lane + ':' + hit.client, e && e.message);
+        cleanup();
+        tried.add(hit.lane + ':' + hit.client);
+        itFileCache.delete(vidId);
+        if (e && e.message === 'toobig' && round >= 2) break;
+      }
+    }
+    return null;
+  } finally { cleanup(); }
+}
+// returns { entry } on cache hit, { job } while saving, or null when
+// the queue is full / in fail cooldown (caller falls to legacy lanes)
+function ytLocalJob(vidId, opts) {
+  if (!/^[\w-]{6,20}$/.test(vidId)) return null;
+  const entry = ytCacheEntry(vidId);
+  if (entry) return { entry };
+  let job = ytLocalJobs.get(vidId);
+  if (job) return { job };
+  const failedAt = ytLocalFails.get(vidId) || 0;
+  if (!(opts && opts.fresh) && Date.now() - failedAt < 20000) return null;
+  if (ytLocalQueue.length >= 8) return null;
+  job = { state: 'queued', have: 0, total: 0, title: '', startedAt: Date.now(), promise: null };
+  ytLocalJobs.set(vidId, job);
+  job.promise = new Promise(resolve => {
+    const start = async () => {
+      ytLocalRunning++;
+      try {
+        const built = await ytLocalBuild(vidId, job);
+        if (built) { job.state = 'ready'; ytLocalFails.delete(vidId); resolve(built); }
+        else { job.state = 'error'; ytLocalFails.set(vidId, Date.now()); resolve(null); }
+      } catch (e) {
+        job.state = 'error'; ytLocalFails.set(vidId, Date.now()); resolve(null);
+      } finally {
+        ytLocalRunning--;
+        ytLocalJobs.delete(vidId);
+        const nxt = ytLocalQueue.shift();
+        if (nxt) nxt();
+      }
+    };
+    if (ytLocalRunning < 2) start();
+    else ytLocalQueue.push(start);
+  });
+  return { job };
+}
+function ytLocalStatus(vidId) {
+  const entry = ytCacheEntry(vidId);
+  if (entry) return { state: 'ready', pct: 100, dur: entry.dur || 0, size: entry.size };
+  const job = ytLocalJobs.get(vidId);
+  if (job) return { state: job.state, pct: job.total ? Math.min(99, Math.floor(job.have * 100 / job.total)) : 0, have: job.have, total: job.total };
+  if (Date.now() - (ytLocalFails.get(vidId) || 0) < 20000) return { state: 'error', pct: 0 };
+  return { state: 'idle', pct: 0 };
+}
+function ytServeLocal(req, res, vidId, entry, opts) {
+  const fs = require('fs');
+  const N = entry.size;
+  const hh = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'no-store', 'x-6ix-cache': (opts && opts.hit) ? 'hit' : 'miss' };
+  if (opts && opts.dl) {
+    const nm = String(entry.title || '').replace(/[^\w \-\.]/g, '').trim().slice(0, 80);
+    hh['content-disposition'] = 'attachment; filename="' + (nm || ('video-' + vidId)) + '.mp4"';
+  }
+  let status = 200, start = 0, end = N - 1;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers['range'] || '');
+  if (m && !(opts && opts.dl)) {
+    if (m[1] === '' && m[2] !== '') { start = Math.max(0, N - (+m[2])); }
+    else { start = +m[1] || 0; if (m[2]) end = Math.min(N - 1, +m[2]); }
+    if (start > end || start >= N) { res.writeHead(416, { 'content-range': 'bytes */' + N }); return res.end(); }
+    status = 206;
+    hh['content-range'] = 'bytes ' + start + '-' + end + '/' + N;
+  }
+  hh['content-length'] = String(end - start + 1);
+  // LRU touch (throttled) so eviction keeps what actually gets watched
+  try { if (Date.now() - (entry.mtime || 0) > 60000) { const now = new Date(); fs.utimesSync(entry.file, now, now); } } catch (e) {}
+  res.writeHead(status, hh);
+  if (req.method === 'HEAD') return res.end();
+  ytLocalServing.set(vidId, (ytLocalServing.get(vidId) || 0) + 1);
+  let released = false;
+  const release = () => { if (!released) { released = true; ytLocalServing.set(vidId, Math.max(0, (ytLocalServing.get(vidId) || 1) - 1)); } };
+  res.on('close', release);
+  const rs = fs.createReadStream(entry.file, { start, end });
+  rs.on('error', () => { release(); try { res.destroy(); } catch (e) {} });
+  rs.pipe(res);
+  rs.on('end', release);
+}
+
 // ffmpeg powers the remux lane. on the windows host it is fetched
 // once, on first need, into bin/ next to server.js (static essentials
 // build); anywhere it already exists in PATH it is used as-is. any
@@ -15101,7 +15444,7 @@ async function fetchYtMetaIt(id) {
     if (pj && pj.videoDetails) {
       const vd = pj.videoDetails;
       const th = (vd.thumbnail && vd.thumbnail.thumbnails) || [];
-      meta = { title: vd.title || '', author: vd.author || '', poster: th.length ? th[th.length - 1].url : ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'), recs: [] };
+      meta = { title: vd.title || '', author: vd.author || '', dur: +vd.lengthSeconds || 0, poster: th.length ? th[th.length - 1].url : ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'), recs: [] };
       break;
     }
   }
@@ -15288,6 +15631,7 @@ function ytWatchPage(id, hit, phit) {
       return `<a class="card" href="/yt/watch?v=${encodeURIComponent(rid)}">${rv.thumbnail ? `<img loading="lazy" src="${proxied(rv.thumbnail)}" alt="">` : '<div class="noimg">✦</div>'}<div class="gt">${escHtml(rv.title || '')}</div></a>`;
     }).join('');
   }
+  const durS = Math.floor((hit && hit.data && +hit.data.lengthSeconds) || (phit && phit.data && +phit.data.duration) || 0);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
@@ -15482,9 +15826,10 @@ ${CLOAK_BAR}
   }, 1000);
   function placeTicks() { if (!vp.duration) return; document.querySelectorAll('.gx-tick').forEach(function(tk){ tk.style.left = ((+tk.getAttribute('data-t')) * 100 / vp.duration) + '%'; }); }
   function drawProg() {
-    if (!vp.duration) return;
-    $('gxPlay2').style.width = (vp.currentTime * 100 / vp.duration) + '%';
-    $('tLab2').textContent = fmtD(vp.currentTime) + ' / ' + fmtD(vp.duration);
+    var dur = (isFinite(vp.duration) && vp.duration > 0) ? vp.duration : (window.__ytExpected || 0);
+    if (!dur) return;
+    $('gxPlay2').style.width = (vp.currentTime * 100 / dur) + '%';
+    $('tLab2').textContent = fmtD(vp.currentTime) + ' / ' + fmtD(dur);
     if (CHAPS.length) { var cur = ''; for (var i = 0; i < CHAPS.length; i++) if (vp.currentTime >= CHAPS[i].t) cur = CHAPS[i].label; var gc = $('gxChap'); if (gc && gc.textContent !== cur) gc.textContent = cur; }
   }
   vp.addEventListener('timeupdate', drawProg);
@@ -15566,6 +15911,14 @@ ${CLOAK_BAR}
   $('gxCancel').addEventListener('click', function(){ clearInterval(cdTimer); showEnd(); });
   $('gxGoNow').addEventListener('click', function(){ clearInterval(cdTimer); if (pendingHref) location.href = pendingHref; });
   vp.addEventListener('ended', function(){
+    if (!vp.loop && window.__ytExpected && vp.currentTime < window.__ytExpected - 3 && (window.__ytResume || 0) < 2 && window.__ytId) {
+      window.__ytResume = (window.__ytResume || 0) + 1;
+      var rt = vp.currentTime;
+      var onMeta = function(){ vp.removeEventListener('loadedmetadata', onMeta); try { vp.currentTime = rt; } catch (e) {} vp.play(); };
+      vp.addEventListener('loadedmetadata', onMeta);
+      vp.src = '/yt/stream?v=' + encodeURIComponent(window.__ytId) + '&kind=p&n=resume' + window.__ytResume;
+      return;
+    }
     var rec = firstRec();
     if (autoOn() && rec) {
       pendingHref = rec.href;
@@ -15616,6 +15969,9 @@ document.addEventListener('pointerdown', function(e){
 }, true);
 var EMBED=document.getElementById('ytembed'), VID=document.getElementById('vid'), STAT=document.getElementById('ytstat'), PILL=document.getElementById('ytretry');
 var PROG=${JSON.stringify(progUrl).replace(/</g, '\\u003c')}, EMBEDSRC=${JSON.stringify(embedSrc).replace(/</g, '\\u003c')};
+var EXPECTED=${durS};
+window.__ytExpected = EXPECTED; window.__ytId = ${JSON.stringify(id).replace(/</g, '\\u003c')};
+if (EXPECTED) { var _tl = document.getElementById('tLab2'); if (_tl) { var _m = Math.floor(EXPECTED / 60), _x = EXPECTED % 60; _tl.textContent = '0:00 / ' + _m + ':' + (_x < 10 ? '0' : '') + _x; } }
 var VIDID=${JSON.stringify(id).replace(/</g, '\\u003c')};
 var mode='stream', retries=0, embedWatch=null, eChecks=0;
 var walked = {}, stallTimer = null;
@@ -15685,9 +16041,27 @@ function streamFail(){
 }
 function armStall(){
   if(stallTimer) clearTimeout(stallTimer);
-  stallTimer=setTimeout(function(){
-    if(mode==='stream' && VID.readyState<2 && !VID.error) streamFail();
-  }, 14000);
+  var waited = 0;
+  var poll = function(){
+    if(mode!=='stream' || VID.readyState>=2) return;
+    waited += 2;
+    fetch('/yt/stream?v=' + encodeURIComponent(VIDID) + '&kind=s').then(function(r){ return r.json(); }).then(function(o){
+      if(mode!=='stream' || VID.readyState>=2) return;
+      if(o.state==='caching' || o.state==='queued' || o.state==='muxing'){
+        setStat('saving this one to the network first so it plays clean\u2026 ' + (o.pct || 0) + '%');
+        stallTimer=setTimeout(poll, 2000);
+      } else if(o.state==='ready'){
+        if(waited > 40) streamFail(); else stallTimer=setTimeout(poll, 2000);
+      } else if(o.state==='error'){
+        streamFail();
+      } else {
+        if(waited > 20) streamFail(); else stallTimer=setTimeout(poll, 2000);
+      }
+    }).catch(function(){
+      if(waited > 20) streamFail(); else stallTimer=setTimeout(poll, 2000);
+    });
+  };
+  stallTimer=setTimeout(poll, 1200);
 }
 VID.addEventListener('error', function(){
   if(mode==='stream') streamFail();
@@ -15767,6 +16141,7 @@ function ytWatchPage2(id, hit, phit, uvUrl, meta) {
     if (meta.poster) poster = proxied(meta.poster);
     if (meta.recs && meta.recs.length) author = meta.author || author; recs = meta.recs.map(rv => `<a class="card" href="/yt/watch?v=${encodeURIComponent(rv.videoId)}"><img loading="lazy" src="${proxied('https://i.ytimg.com/vi/' + rv.videoId + '/hqdefault.jpg')}" alt=""><div><div class="gt">${escHtml(rv.title || '')}</div><div class="gm">${escHtml([rv.author, rv.views, rv.published].filter(Boolean).join(' · '))}</div></div></a>`).join('');
   }
+  const durS = Math.floor((meta && +meta.dur) || (hit && hit.data && +hit.data.lengthSeconds) || (phit && phit.data && +phit.data.duration) || 0);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="6ixNetworks"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script><title>6ixtube — 6ix</title><link rel="icon" href="/logo-blue-192.png?v=2">
@@ -15963,9 +16338,10 @@ ${CLOAK_BAR}
   }, 1000);
   function placeTicks() { if (!vp.duration) return; document.querySelectorAll('.gx-tick').forEach(function(tk){ tk.style.left = ((+tk.getAttribute('data-t')) * 100 / vp.duration) + '%'; }); }
   function drawProg() {
-    if (!vp.duration) return;
-    $('gxPlay2').style.width = (vp.currentTime * 100 / vp.duration) + '%';
-    $('tLab2').textContent = fmtD(vp.currentTime) + ' / ' + fmtD(vp.duration);
+    var dur = (isFinite(vp.duration) && vp.duration > 0) ? vp.duration : (window.__ytExpected || 0);
+    if (!dur) return;
+    $('gxPlay2').style.width = (vp.currentTime * 100 / dur) + '%';
+    $('tLab2').textContent = fmtD(vp.currentTime) + ' / ' + fmtD(dur);
     if (CHAPS.length) { var cur = ''; for (var i = 0; i < CHAPS.length; i++) if (vp.currentTime >= CHAPS[i].t) cur = CHAPS[i].label; var gc = $('gxChap'); if (gc && gc.textContent !== cur) gc.textContent = cur; }
   }
   vp.addEventListener('timeupdate', drawProg);
@@ -16047,6 +16423,14 @@ ${CLOAK_BAR}
   $('gxCancel').addEventListener('click', function(){ clearInterval(cdTimer); showEnd(); });
   $('gxGoNow').addEventListener('click', function(){ clearInterval(cdTimer); if (pendingHref) location.href = pendingHref; });
   vp.addEventListener('ended', function(){
+    if (!vp.loop && window.__ytExpected && vp.currentTime < window.__ytExpected - 3 && (window.__ytResume || 0) < 2 && window.__ytId) {
+      window.__ytResume = (window.__ytResume || 0) + 1;
+      var rt = vp.currentTime;
+      var onMeta = function(){ vp.removeEventListener('loadedmetadata', onMeta); try { vp.currentTime = rt; } catch (e) {} vp.play(); };
+      vp.addEventListener('loadedmetadata', onMeta);
+      vp.src = '/yt/stream?v=' + encodeURIComponent(window.__ytId) + '&kind=p&n=resume' + window.__ytResume;
+      return;
+    }
     var rec = firstRec();
     if (autoOn() && rec) {
       pendingHref = rec.href;
@@ -16097,6 +16481,9 @@ document.addEventListener('pointerdown', function(e){
 }, true);
 var EMBED=document.getElementById('ytembed'), VID=document.getElementById('vid'), STAT=document.getElementById('ytstat'), PILL=document.getElementById('ytretry');
 var PROG=${JSON.stringify(progUrl).replace(/</g, '\\u003c')}, EMBEDSRC=${JSON.stringify(embedSrc).replace(/</g, '\\u003c')};
+var EXPECTED=${durS};
+window.__ytExpected = EXPECTED; window.__ytId = ${JSON.stringify(id).replace(/</g, '\\u003c')};
+if (EXPECTED) { var _tl = document.getElementById('tLab2'); if (_tl) { var _m = Math.floor(EXPECTED / 60), _x = EXPECTED % 60; _tl.textContent = '0:00 / ' + _m + ':' + (_x < 10 ? '0' : '') + _x; } }
 var VIDID=${JSON.stringify(id).replace(/</g, '\\u003c')};
 var mode='stream', retries=0, embedWatch=null, eChecks=0;
 var walked = {}, stallTimer = null;
@@ -16171,9 +16558,27 @@ function streamFail(){
 }
 function armStall(){
   if(stallTimer) clearTimeout(stallTimer);
-  stallTimer=setTimeout(function(){
-    if(mode==='stream' && VID.readyState<2 && !VID.error) streamFail();
-  }, 14000);
+  var waited = 0;
+  var poll = function(){
+    if(mode!=='stream' || VID.readyState>=2) return;
+    waited += 2;
+    fetch('/yt/stream?v=' + encodeURIComponent(VIDID) + '&kind=s').then(function(r){ return r.json(); }).then(function(o){
+      if(mode!=='stream' || VID.readyState>=2) return;
+      if(o.state==='caching' || o.state==='queued' || o.state==='muxing'){
+        setStat('saving this one to the network first so it plays clean\u2026 ' + (o.pct || 0) + '%');
+        stallTimer=setTimeout(poll, 2000);
+      } else if(o.state==='ready'){
+        if(waited > 40) streamFail(); else stallTimer=setTimeout(poll, 2000);
+      } else if(o.state==='error'){
+        streamFail();
+      } else {
+        if(waited > 20) streamFail(); else stallTimer=setTimeout(poll, 2000);
+      }
+    }).catch(function(){
+      if(waited > 20) streamFail(); else stallTimer=setTimeout(poll, 2000);
+    });
+  };
+  stallTimer=setTimeout(poll, 1200);
 }
 VID.addEventListener('error', function(){
   if(mode==='stream') streamFail();
@@ -27545,7 +27950,7 @@ async function gxDispatch(req, res) {
     if (!tunOk(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('tunnel locked - open the site first'); }
     const wv = (u.searchParams.get('v') || '').trim();
     const wk = u.searchParams.get('kind') || 'a';
-    if (/^[\w-]{6,20}$/.test(wv)) { try { if (wk === 'v') { ytResolve(wv).catch(() => {}); } else { ytAudioJob(wv); } } catch (e) {} }
+    if (/^[\w-]{6,20}$/.test(wv)) { try { if (wk === 'v' || wk === 'p') { ytLocalJob(wv); } else { ytAudioJob(wv); } } catch (e) {} }
     res.writeHead(204); return res.end();
   }
   if (u.pathname === '/yt/stream') {
@@ -27659,12 +28064,22 @@ async function gxDispatch(req, res) {
 
 
     }
+    if (kind === 's') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(ytLocalStatus(vidId)));
+    }
     if (kind === 'p') {
-      // v270 downloader lanes: remux (ffmpeg merges the 720p video +
-      // audio tracks into ONE mp4 while it streams — nothing saved)
-      // or file (a single muxed mp4 relayed with full range/seek).
-      // both were probe-validated by ytResolve before we commit.
+      // v622: save locally first, serve the complete file (real
+      // duration, range/seek, no mid-video restart). legacy live
+      // lanes below remain the fallback when the save cannot land.
       const wantFresh = u.searchParams.get('fresh') === '1';
+      const local = ytLocalJob(vidId, { fresh: wantFresh });
+      if (local && local.entry) { ytServeLocal(req, res, vidId, local.entry, { dl: wantDl, hit: true }); return; }
+      if (local && local.job) {
+        const built = await local.job.promise;
+        if (res.destroyed) return;
+        if (built) { ytServeLocal(req, res, vidId, built, { dl: wantDl, hit: false }); return; }
+      }
       const tried = new Set();
       for (let round = 0; round < 5; round++) {
         const hit2 = await ytResolve(vidId, wantFresh || round > 0, tried);
